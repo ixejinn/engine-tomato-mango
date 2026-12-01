@@ -2,6 +2,7 @@
 #define MANGO_NETWORKPANEL_H
 
 #include "EditorPanel.h"
+#include "EditorEvents.h"
 
 namespace tomato
 {
@@ -12,6 +13,8 @@ namespace tomato
 
 		void Draw(EditorContext&) override;
 		const char* GetName() const { return "NetworkPanel"; }
+
+		void OnSetOpen(const Event::OnShowNetworkHUD& event);
 
 	private:
 		void DrawNetworkModeButton();

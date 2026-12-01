@@ -244,7 +244,7 @@ set(ENGINE_HEADERS
 		Source/Runtime/Engine/Public/ECS/Systems/ParticleSimulationSystem.h
 		Source/Runtime/Engine/Public/Particle/ParticleFwd.h
 		Source/Runtime/Engine/Public/ECS/Systems/TargetSystem.h
- )
+   "Source/Runtime/Editor/Public/EditorEvents.h")
 
 set(ENGINE_SOURCES
 		Source/Runtime/Engine/Private/Collision/Layer/CollisionLayerMatrix.cpp

@@ -99,7 +99,7 @@ namespace tomato
 
 	void Editor::Draw(uint64_t tick, State* state, RunMode& mode)
 	{
-		// ImGui::ShowDemoWindow();
+		 ImGui::ShowDemoWindow();
         eCtx.tick = tick;
 		if (eCtx.currentState != state)
 		{
@@ -112,7 +112,10 @@ namespace tomato
 
 		mainMenu_.Draw(eCtx, mode);
 		for (auto& panel : panels)
+		{
+			if (!panel->open_) continue;
 			panel->Draw(eCtx);
+		}
 		
 		if (InputState::GetInstance().IsKeyPressed(Key::LeftMouseButton))
 		{
