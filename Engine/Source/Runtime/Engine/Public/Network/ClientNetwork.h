@@ -75,6 +75,7 @@ namespace tomato
 
         PlayerId GetMyPlayerID() const { return playerID_; }
         PlayerId GetPeerPlayerID(const SocketAddress& addr); // no use
+        int GetPlayerCount() const { return static_cast<int>(peerConnected.size()); }
 
         ClientNetworkState GetNetState() const { return netState_; }
         ServerTimeMs GetLocalStartTime() const { return localStartTime; }

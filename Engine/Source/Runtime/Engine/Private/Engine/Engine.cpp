@@ -29,7 +29,7 @@ namespace tomato
     {
         ConnectInputChain();
 
-        localPlayers_.reserve(MAX_PLAYER_NUM);
+        localPlayers_.reserve(MAX_MATCH_PLAYERS);
         localPlayers_.emplace_back(0);
 
         InitializeSerialization();
@@ -124,7 +124,7 @@ namespace tomato
         if (netMode_ == NetMode::NM_Client)
             return nullptr;
 
-        if (playerIdx < 0 || playerIdx >= MAX_PLAYER_NUM)
+        if (playerIdx < 0 || playerIdx >= MAX_MATCH_PLAYERS)
             return nullptr;
 
         for (const auto& localPlayer : localPlayers_)
@@ -313,6 +313,7 @@ namespace tomato
         if (netMode_ == NetMode::NM_Client)
         {
             netSession_->SetState(currState_.get());
+            netSession_->BeginMatch(simCtx.tick);
             rollbackManager_->Capture(simCtx);
         }
     }

@@ -10,7 +10,7 @@ namespace tomato
 {
     class State;
 
-    using PlayerInputTimelines = std::array<Timeline<ActionSnapshot>, MAX_PLAYER_NUM>;
+    using PlayerInputTimelines = std::array<Timeline<ActionSnapshot>, MAX_MATCH_PLAYERS>;
 
     namespace Event
     {

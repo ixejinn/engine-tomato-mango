@@ -66,7 +66,7 @@ namespace tomato
         return engine_.GetCharacterInputActions();
     }
 
-    void State::SetPlayerInput(uint32_t tick, ActionSnapshot input, int playerID)
+    void State::SetPlayerInput(int64_t tick, ActionSnapshot input, int playerID)
     {
         playerInputs_[playerID].SetData(tick, input);
     }

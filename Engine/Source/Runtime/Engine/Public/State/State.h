@@ -36,7 +36,7 @@ namespace tomato
         PlayerInputTimelines& GetPlayerInputTimelines() { return playerInputs_; }
         const CharacterInputActions& GetCharacterInputActions() const;
 
-        void SetPlayerInput(uint32_t tick, ActionSnapshot input, int playerID);
+        void SetPlayerInput(int64_t tick, ActionSnapshot input, int playerID);
 
     protected:
         Engine& engine_;
