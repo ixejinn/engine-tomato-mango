@@ -80,7 +80,7 @@ namespace tomato
 
             // *---------- Rollback and resimulate
             auto currT = tickClock.GetTick();
-            auto lateT = inputSync_->GetRollbackTick();
+            auto lateT = netSession_->GetRollbackTick();
             if (currT > lateT &&
                 currT - lateT <= ROLLBACK_WINDOW)
             {
@@ -237,7 +237,7 @@ namespace tomato
             currState_->Update();   // !!!!!! temporary !!!!!!
 
             if (network_->GetNetState() == ClientNetworkState::NSS_Playing)
-                inputSync_->SendLocalInput(simCtx.tick);
+                netSession_->SendLocalInput(simCtx.tick);
 
             ++simCtx.tick;
             tc.AddTick();
@@ -312,14 +312,14 @@ namespace tomato
 
         if (netMode_ == NetMode::NM_Client)
         {
-            inputSync_->SetState(currState_.get());
+            netSession_->SetState(currState_.get());
             rollbackManager_->Capture(simCtx);
         }
     }
 
     void Engine::ProcessQueuedPackets(TickClock& tc)
     {
-        inputSync_->ResetRollbackTick(tc.GetTick()); // for rollback
+        netSession_->ResetRollbackTick(tc.GetTick()); // for rollback
         network_->Update();
     }
 
@@ -351,9 +351,9 @@ namespace tomato
     void Engine::InitializeNetwork()
     {
         network_ = std::make_unique<ClientNetwork>();
-        inputSync_ = std::make_unique<NetInputSync>(currState_.get());
-        network_->SetGameplaySystem(inputSync_.get());
-        inputSync_->SetNetwork(network_.get());
+        netSession_ = std::make_unique<NetSession>(currState_.get());
+        network_->SetSession(netSession_.get());
+        netSession_->SetNetwork(network_.get());
 
         if (!rollbackManager_)
             rollbackManager_ = std::make_unique<RollbackManager>();

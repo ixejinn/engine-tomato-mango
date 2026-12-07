@@ -20,7 +20,7 @@
 #include "Simulation/Tick/TickFwd.h"
 
 #include "Network/ClientNetwork.h"
-#include "GameNetwork/NetInputSync.h"
+#include "GameNetwork/NetSession.h"
 #include "GameNetwork/Rollback/RollbackManager.h"
 
 #include "Editor.h"
@@ -81,7 +81,7 @@ namespace tomato
 
         void ProcessQueuedPackets(TickClock& tc);
         std::unique_ptr<ClientNetwork> network_{nullptr};
-        std::unique_ptr<NetInputSync> inputSync_{nullptr};
+        std::unique_ptr<NetSession> netSession_{nullptr};
         NetMode netMode_;
 
         void Rollback(SimContext& simCtx);

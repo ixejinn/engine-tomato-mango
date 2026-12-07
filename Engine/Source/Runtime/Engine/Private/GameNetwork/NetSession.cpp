@@ -1,4 +1,4 @@
-﻿#include "GameNetwork/NetInputSync.h"
+﻿#include "GameNetwork/NetSession.h"
 #include "Network/ClientNetwork.h"
 
 #include "GameNetwork/Message/NetMessage.h"
@@ -9,16 +9,16 @@
 
 namespace tomato
 {
-	NetInputSync::NetInputSync(State* state) : currentStatePtr_(state) {}
+	NetSession::NetSession(State* state) : currentStatePtr_(state) {}
 
-	void NetInputSync::OnInputReceived(const InputCommand& inputCmd)
+	void NetSession::OnInputReceived(const InputCommand& inputCmd)
 	{
 		if (!currentStatePtr_) return;
 		currentStatePtr_->SetPlayerInput(inputCmd.snapshot.tick, inputCmd.snapshot, inputCmd.id);
         rollbackTick_ = std::min(rollbackTick_, inputCmd.snapshot.tick);
 	}
 
-	void NetInputSync::SendLocalInput(uint32_t tick)
+	void NetSession::SendLocalInput(uint32_t tick)
 	{
 		if (!currentStatePtr_ || !network_ || !network_->IsPlaying()) return;
 

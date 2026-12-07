@@ -35,7 +35,7 @@ namespace tomato
 
         if (pendingReset_)
         {
-            if (gameNetSystem_) gameNetSystem_->OnMatchEnded();
+            if (session_) session_->OnMatchEnded();
             ResetMatchState();
             pendingReset_ = false;
         }
@@ -145,14 +145,14 @@ namespace tomato
         case UDPPacketType::INPUT:
         {
             PlayerId id;
-            if (!gameNetSystem_ || !TryGetPeerPlayerID(inToAddress, id)) // reset 후 늦게 온 패킷 무시
+            if (!session_ || !TryGetPeerPlayerID(inToAddress, id)) // reset 후 늦게 온 패킷 무시
                 break;
 
             InputCommand inputCmd;
             inputCmd.Read(reader);
             inputCmd.id = id;
             
-            gameNetSystem_->OnInputReceived(inputCmd);
+            session_->OnInputReceived(inputCmd);
             break;
         }
         }
