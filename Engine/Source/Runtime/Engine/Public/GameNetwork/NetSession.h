@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdint>
 #include "Network/NetworkFwd.h"
+#include "Network/NetTypes.h"
 #include "GameNetwork/GameNetworkFwd.h"
 #include "State/StateFwd.h"
 
@@ -30,7 +31,17 @@ namespace tomato
 		void BeginMatch(int64_t startTick);
 		void OnMatchEnded();
 
+		/**
+		 * 원격 입력을 State의 입력 타임라인에 기록한다.
+		 * 예측과 실제 원격 입력이 다르면 롤백 틱을 갱신한다.
+		 */
 		void OnInputReceived(const InputCommand& inputCmd);
+		/**
+		 * 시뮬레이션 전, 아직 받지 못한 원격 플레이어 입력을 예측하여 State의 입력 타임라인에 기록한다.
+		 * @param tick 시뮬레이션 할 틱
+		 * @remark tick 이전에 받은 가장 최근 실제 입력의 down 만을 유지한다.
+		 */
+		void PredictRemoteInputs(int64_t tick);
 
 		void SendLocalInput(int64_t tick);
 
@@ -38,7 +49,10 @@ namespace tomato
 		void SetNetwork(ClientNetwork* network) { network_ = network; }
 
         void ResetRollbackTick(int64_t t) { rollbackTick_ = t; }
-        int64_t GetRollbackTick() const { return rollbackTick_; }
+		/**
+		 * @return 이번 프레임에 롤백할 틱 (처음 예측이 틀린 틱이 반환되며, 없는 경우 현재 틱이 반환됨)
+		 */
+		int64_t GetRollbackTick() const { return rollbackTick_; }
 
 		/**
 		 * 모든 원격 플레이어의 입력을 빠짐없이 받은 가장 마지막 틱(최대 틱).
@@ -52,14 +66,26 @@ namespace tomato
 		struct PeerInputStatus
 		{
 			bool active{false};
+
 			/// 연속 수신 마지막 틱
 			int64_t confirmedTick{-1};
+			/// confirmedTick의 실제 입력
+			ActionSnapshot confirmedInput;
+
 			/// 수신 여부 확인용 (received[t] == t 이면 t틱의 입력 수신 완료)
 			Timeline<int64_t> received;
 		};
 
-		/// PeerInputStatus의 received를 참고하여 confirmedTick를 연속 수신된 곳까지 전진
-		static void AdvanceConfirmedTick(PeerInputStatus& peer);
+		static bool IsReceived(const PeerInputStatus& peer, const int64_t tick)
+		{
+			return peer.received[tick] == tick;
+		}
+
+		/// PeerInputStatus의 received를 참고하여 confirmedTick과 confirmedInput을 업데이트
+		void AdvanceConfirmedTick(PlayerId id);
+
+		/// tick 이전에 받았던 가장 최근의 실제 원격 입력을 반환 (예측 기준으로 사용하기 위함)
+		ActionSnapshot FindLatestReceivedInput(PlayerId id, int64_t tick) const;
 
 		std::array<PeerInputStatus, MAX_MATCH_PLAYERS> peers_;
 

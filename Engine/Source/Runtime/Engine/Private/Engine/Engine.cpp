@@ -230,6 +230,7 @@ namespace tomato
             TICK_LOG("\n *--------- " << simCtx.tick << " ---------*\n");
 
             UpdateLocalPlayerInputs(simCtx.tick);
+            netSession_->PredictRemoteInputs(simCtx.tick);
 
             systemManager_.FixedUpdate(simCtx, mode);
 
@@ -335,6 +336,8 @@ namespace tomato
         while (simCtx.tick < currT)
         {
             // std::cout << "        --------- " << rbSimCtx.tick << " ---------\n";
+            netSession_->PredictRemoteInputs(simCtx.tick);
+
             systemManager_.FixedUpdate(simCtx, RunMode::Rollback);
             EventDispatcher::GetInstance().Update();
             currState_->Update();   // !!!!!! temporary !!!!!!
