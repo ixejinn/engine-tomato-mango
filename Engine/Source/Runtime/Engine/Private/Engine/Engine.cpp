@@ -108,6 +108,8 @@ namespace tomato
 
             FixedUpdate(tickClock, tickPolicy, simCtx, runMode);
 
+            netSession_->SendLocalInput(tickClock.GetTick() - 1);   // 시뮬레이션 된 틱까지 보냄
+
             Update(simCtx, runMode);
             UpdateEditor(tickClock, runMode);
 
@@ -257,9 +259,6 @@ namespace tomato
 
             EventDispatcher::GetInstance().Update();
             currState_->Update();   // !!!!!! temporary !!!!!!
-
-            if (network_->GetNetState() == ClientNetworkState::NSS_Playing)
-                netSession_->SendLocalInput(simCtx.tick);
 
             ++simCtx.tick;
             tc.AddTick();

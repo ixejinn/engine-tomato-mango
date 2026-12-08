@@ -9,7 +9,13 @@
 
 namespace tomato
 {
-	NetSession::NetSession(State* state) : currentStatePtr_(state) {}
+	namespace
+	{
+		// 로컬 시뮬레이션 틱이 진행되지 않을 때 미확인 입력과 ack를 재전송하는 간격
+		constexpr std::chrono::milliseconds RESEND_INTERVAL{16};
+	}
+
+	NetSession::NetSession(State* state) : state_(state) {}
 
 	void NetSession::BeginMatch(const int64_t startTick)
 	{
@@ -17,6 +23,8 @@ namespace tomato
 			peer.active = false;
 
 		rollbackTick_ = startTick;
+		lastSentTick_ = startTick - 1;
+		lastSendTime_ = {};
 
 		if (!network_ || !network_->IsPlaying())
 			return;
@@ -33,6 +41,7 @@ namespace tomato
 			peer.active = true;
 			peer.confirmedTick = startTick - 1;
 			peer.confirmedInput = {};
+			peer.ackedTick = startTick - 1;
 			for (int i = 0; i < ROLLBACK_WINDOW; ++i)
 				peer.received[i] = -1;
 		}
@@ -40,60 +49,28 @@ namespace tomato
 
 	void NetSession::OnMatchEnded()
 	{
-		currentStatePtr_ = nullptr;
+		state_ = nullptr;
 		for (auto& peer : peers_)
 			peer.active = false;
 	}
 
 	void NetSession::OnInputReceived(const InputCommand& inputCmd)
 	{
-		if (!currentStatePtr_ || inputCmd.id >= MAX_MATCH_PLAYERS)
-		{
-			std::cout << "[Drop] no state or bad id " << int(inputCmd.id) << "\n";
+		if (!state_ || inputCmd.id >= MAX_MATCH_PLAYERS)
 			return;
-		}
 
 		auto& peer = peers_[inputCmd.id];
 		if (!peer.active)
-		{
-			std::cout << "[Drop] inactive peer " << int(inputCmd.id) << " tick " << inputCmd.snapshot.tick << "\n";
-			return;
-		}
-
-		const int64_t tick = inputCmd.snapshot.tick;
-		// 이미 확정된 입력
-		if (tick <= peer.confirmedTick)
 			return;
 
-		// ROLLBACK_WINDOW 크기를 넘는 미래 틱의 입력은 확정되지 않은 슬롯을 덮어쓰게 되므로 버림
-		if (tick - peer.confirmedTick > ROLLBACK_WINDOW)
-		{
-			TMT_WARN << "Input too far ahead (player: " << static_cast<int>(inputCmd.id)
-				<< ", tick: " << tick
-				<< ", confirmed: " << peer.confirmedTick << ")";
-			return;
-		}
-
-		// 이미 받은 틱의 입력
-		if (IsReceived(peer, tick))
-			return;
-
-		const auto& stored = currentStatePtr_->GetPlayerInputTimelines()[inputCmd.id][tick];
-		const bool mispredicted = (stored.tick == tick)	// 일치하는 경우 이 틱은 예측 입력으로 이미 시뮬레이션 됨
-			&& (stored.down != inputCmd.snapshot.down || stored.pressed != inputCmd.snapshot.pressed);
-
-		peer.received[tick] = tick;
-		currentStatePtr_->SetPlayerInput(tick, inputCmd.snapshot, inputCmd.id);
-		AdvanceConfirmedTick(inputCmd.id);
-
-		// 예측이 틀렸을 때만 롤백 틱 갱신
-		if (mispredicted)
-			rollbackTick_ = std::min(rollbackTick_, tick);
+		peer.ackedTick = std::max(peer.ackedTick, inputCmd.ackTick);	// 패킷 순서가 꼬여도 더 큰 ack가 저장됨
+		for (int i = 0; i < inputCmd.count; ++i)
+			StoreRemoteInput(inputCmd.id, inputCmd.inputs[i]);
 	}
 
 	void NetSession::PredictRemoteInputs(const int64_t tick)
 	{
-		if (!currentStatePtr_)
+		if (!state_)
 			return;
 
 		for (PlayerId id = 0; id < MAX_MATCH_PLAYERS; ++id)
@@ -107,22 +84,59 @@ namespace tomato
 			predicted.down = FindLatestReceivedInput(id, tick).down;
 			predicted.pressed = InputAction::None;
 
-			currentStatePtr_->SetPlayerInput(tick, predicted, id);
+			state_->SetPlayerInput(tick, predicted, id);
 		}
 	}
 
-	void NetSession::SendLocalInput(int64_t tick)
+	void NetSession::SendLocalInput(const int64_t tick)
 	{
-		if (!currentStatePtr_ || !network_ || !network_->IsPlaying())
+		if (!state_ || !network_ || !network_->IsPlaying())
 			return;
 
-		PlayerId myId = network_->GetMyPlayerID();
-		auto currInput = currentStatePtr_->GetPlayerInputTimelines()[myId][tick];
+		// 로컬 시뮬레이션이 진행되지 않는 경우 RESEND_INTERVAL 마다 재전송
+		const auto now = std::chrono::steady_clock::now();
+		if (tick == lastSentTick_ && now - lastSendTime_ < RESEND_INTERVAL)
+			return;
 
-		InputCommand inputCmd{myId, currInput};
+		lastSentTick_ = tick;
+		lastSendTime_ = now;
 
-		if(currInput.tick == tick)
-			network_->SendUDPInputPacket(inputCmd);
+		const PlayerId myId = network_->GetMyPlayerID();
+		const auto& myTimeline = state_->GetPlayerInputTimelines()[myId];
+
+		// 각 피어에게 로컬 입력을 보냄
+		for (PlayerId id = 0; id < MAX_MATCH_PLAYERS; ++id)
+		{
+			const auto& peer = peers_[id];
+			if (!peer.active)
+				continue;
+
+			// 상대가 받지 못한 틱부터 최신 틱까지 (payload 한도 내에서)
+			const int64_t start = std::max(peer.ackedTick + 1, tick - MAX_INPUTS_PER_MESSAGE + 1);
+			if (start > peer.ackedTick + 1)
+			{
+				TMT_WARN << "Unacked inputs exceed message capacity (player: " << id
+				<< ", acked: " << peer.ackedTick << ", tick: " << tick << ")";
+			}
+
+			InputCommand inputCmd;
+			inputCmd.ackTick = peer.confirmedTick;
+			inputCmd.startTick = start;
+			inputCmd.count = 0;
+			for (int64_t t = start; t <= tick; ++t)
+			{
+				const auto& input = myTimeline[t];
+				if (input.tick != t)
+				{
+					TMT_WARN << "Local input missing in timeline (tick: " << t << ")";
+					break;
+				}
+
+				inputCmd.inputs[inputCmd.count++] = input;
+			}
+
+			network_->SendUDPInputPacket(id, inputCmd);
+		}
 	}
 
 	int64_t NetSession::GetConfirmedTick() const
@@ -160,6 +174,41 @@ namespace tomato
 		}
 	}
 
+	void NetSession::StoreRemoteInput(PlayerId id, const ActionSnapshot& input)
+	{
+		auto& peer = peers_[id];
+		const int64_t tick = input.tick;
+
+		// 이미 확정된 입력
+		if (tick <= peer.confirmedTick)
+			return;
+
+		// ROLLBACK_WINDOW 크기를 넘는 미래 틱의 입력은 확정되지 않은 슬롯을 덮어쓰게 되므로 버림
+		if (tick - peer.confirmedTick > ROLLBACK_WINDOW)
+		{
+			TMT_WARN << "Input too far ahead (player: " << static_cast<int>(id)
+				<< ", tick: " << tick
+				<< ", confirmed: " << peer.confirmedTick << ")";
+			return;
+		}
+
+		// 이미 받은 틱의 입력
+		if (IsReceived(peer, tick))
+			return;
+
+		const auto& stored = state_->GetPlayerInputTimelines()[id][tick];
+		const bool mispredicted = (stored.tick == tick)	// 일치하는 경우 이 틱은 예측 입력으로 이미 시뮬레이션 됨
+			&& (stored.down != input.down || stored.pressed != input.pressed);
+
+		peer.received[tick] = tick;
+		state_->SetPlayerInput(tick, input, id);
+		AdvanceConfirmedTick(id);
+
+		// 예측이 틀렸을 때만 롤백 틱 갱신
+		if (mispredicted)
+			rollbackTick_ = std::min(rollbackTick_, tick);
+	}
+
 	void NetSession::AdvanceConfirmedTick(const PlayerId id)
 	{
 		auto& peer = peers_[id];
@@ -172,13 +221,13 @@ namespace tomato
 			return;
 
 		peer.confirmedTick = next - 1;
-		peer.confirmedInput = currentStatePtr_->GetPlayerInputTimelines()[id][peer.confirmedTick];
+		peer.confirmedInput = state_->GetPlayerInputTimelines()[id][peer.confirmedTick];
 	}
 
 	ActionSnapshot NetSession::FindLatestReceivedInput(const PlayerId id, const int64_t tick) const
 	{
 		const auto& peer = peers_[id];
-		const auto& timeline = currentStatePtr_->GetPlayerInputTimelines()[id];
+		const auto& timeline = state_->GetPlayerInputTimelines()[id];
 
 		// confirmed tick보다 더 후에 도착한 실제 입력이 있으면 그 입력을 반환
 		for (int64_t t = tick - 1; t > peer.confirmedTick; --t)

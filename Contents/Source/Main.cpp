@@ -2,7 +2,7 @@
 #include "Engine/Engine.h"
 #include "Engine/EngineConfig.h"
 
-//#define TOMATO_LOG_OUTPUT
+// #define TOMATO_LOG_OUTPUT
 #ifdef TOMATO_LOG_OUTPUT
 #include <cstdio>
 #endif

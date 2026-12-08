@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstdint>
+#include <chrono>
 #include "Network/NetworkFwd.h"
 #include "Network/NetTypes.h"
 #include "GameNetwork/GameNetworkFwd.h"
@@ -15,8 +16,8 @@ namespace tomato
 	 *
 	 * 하나의 매치 동안 ClientNetwork와 게임 시뮬레이션 사이를 잇는다.
 	 * - 로컬 입력 송신, 원격 입력 수신
-	 * TODO:
 	 * - 플레이어별 입력 확정/예측, confirmed tick, 롤백할 틱 계산
+	 * TODO:
 	 * - 연결이 끊긴 플레이어의 제거 틱 관리
 	 */
 	class NetSession
@@ -32,7 +33,7 @@ namespace tomato
 		void OnMatchEnded();
 
 		/**
-		 * 원격 입력을 State의 입력 타임라인에 기록한다.
+		 * 상대의 ack를 갱신하고, 원격 입력을 State의 입력 타임라인에 기록한다.
 		 * 예측과 실제 원격 입력이 다르면 롤백 틱을 갱신한다.
 		 */
 		void OnInputReceived(const InputCommand& inputCmd);
@@ -43,9 +44,14 @@ namespace tomato
 		 */
 		void PredictRemoteInputs(int64_t tick);
 
+		/**
+		 * 각 피어마다 아직 ack 받지 못한 틱부터 tick까지의 로컬 입력, 해당 피어 입력에 대한 ack를 보낸다.
+		 * 매 프레임 (스톨 중에도) 호출한다.
+		 * @param tick 가장 최근 시뮬레이션 된 틱
+		 */
 		void SendLocalInput(int64_t tick);
 
-		void SetState(State* newState) { currentStatePtr_ = newState; }
+		void SetState(State* newState) { state_ = newState; }
 		void SetNetwork(ClientNetwork* network) { network_ = network; }
 
         void ResetRollbackTick(int64_t t) { rollbackTick_ = t; }
@@ -80,6 +86,9 @@ namespace tomato
 			/// confirmedTick의 실제 입력
 			ActionSnapshot confirmedInput;
 
+			/// 상대가 내 입력을 빠짐없이 받은 가장 마지막 틱
+			int64_t ackedTick{-1};
+
 			/// 수신 여부 확인용 (received[t] == t 이면 t틱의 입력 수신 완료)
 			Timeline<int64_t> received;
 		};
@@ -89,6 +98,9 @@ namespace tomato
 			return peer.received[tick] == tick;
 		}
 
+		/// 원격 입력 하나를 기록하고, 예측과 다르면 롤백 틱 갱신
+		void StoreRemoteInput(PlayerId id, const ActionSnapshot& input);
+
 		/// PeerInputStatus의 received를 참고하여 confirmedTick과 confirmedInput을 업데이트
 		void AdvanceConfirmedTick(PlayerId id);
 
@@ -97,10 +109,13 @@ namespace tomato
 
 		std::array<PeerInputStatus, MAX_MATCH_PLAYERS> peers_;
 
-		State* currentStatePtr_{ nullptr };
+		State* state_{ nullptr };
 		ClientNetwork* network_{ nullptr };
 
-        int64_t rollbackTick_{0};
+		int64_t rollbackTick_{0};
+
+		int64_t lastSentTick_{-1};
+		std::chrono::steady_clock::time_point lastSendTime_;
 	};
 }
 #endif //MANGO_NETSESSION_H

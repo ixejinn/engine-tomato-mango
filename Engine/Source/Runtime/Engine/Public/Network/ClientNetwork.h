@@ -57,7 +57,7 @@ namespace tomato
         void BuildUDPPacketHeader(NetBitWriter& writer, UDPPacketType messageType);
         void BroadcastToPeers(const void* buffer);
         void SendUDPPacket(const UDPPacketType messageType, SendPolicy policy, const SocketAddress* inToAddress = nullptr);
-        void SendUDPInputPacket(InputCommand& inputCmd);
+        void SendUDPInputPacket(PlayerId to, const InputCommand& inputCmd);
         bool HandleWelcomePacket(const SocketAddress& inToAddress);
 
         void TCPNetRecvThreadLoop();

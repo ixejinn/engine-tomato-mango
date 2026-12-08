@@ -211,20 +211,23 @@ namespace tomato
             BroadcastToPeers(rawBuffer.data());
     }
 
-    void ClientNetwork::SendUDPInputPacket(InputCommand& inputCmd)
+    void ClientNetwork::SendUDPInputPacket(PlayerId to, const InputCommand& inputCmd)
     {
+        auto it = conn.find(to);
+        if (it == conn.end())
+            return;
+
+        if (it->second.state == PeerState::Left || it->second.state == PeerState::Disconnected)
+            return;
+
         RawBuffer rawBuffer{};
         NetBitWriter writer{ &rawBuffer };
 
         BuildUDPPacketHeader(writer, UDPPacketType::INPUT);
         inputCmd.Write(writer);
 
-        /*NetBitReader reader{ rawBuffer.data(), rawBuffer.size() };
-        uint16_t type;
-        reader.ReadInt(type, std::numeric_limits<uint16_t>::max());
-        std::cout << type << '\n';*/
-
-        BroadcastToPeers(rawBuffer.data());
+        int byteSentCount;
+        driver_.SendPacket(rawBuffer.data(), byteSentCount, it->second.addr);
     }
 
     bool ClientNetwork::HandleWelcomePacket(const SocketAddress& inToAddress)
