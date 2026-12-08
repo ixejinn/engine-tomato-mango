@@ -18,6 +18,7 @@
 #include "Network/NetworkRuntime.h"
 #include "Network/ClientNetwork.h"
 #include "Network/NetworkEvents.h"
+#include "Network/NetworkAPI.h"
 #include "GameNetwork/GamePlayNetSystem.h"
 #include "GameNetwork/Rollback/RollbackManager.h"
 
@@ -37,6 +38,7 @@ namespace tomato
         void Run();
 
         Window& GetWindow() { return window_;}
+        NetworkAPI& Network() { return networkApi_; }
 
         PlayerInput& GetInputRecorder() { return playerInput_; }
         Serialization::SerializeManager& GetSerializer() { return serializer_; }
@@ -45,8 +47,8 @@ namespace tomato
         template<typename Component>
         void SetRollbackComponent();
 
-        void RequestMatchToServer();
-        void SendTCPPacketToServer(TCPPacketType type);
+        //void RequestMatchToServer();
+        //void SendTCPPacketToServer(TCPPacketType type);
         void TryStartGame(std::unique_ptr<State>&& newState);
         void SetLobbyFactory(std::function<std::unique_ptr<State>(Engine&)> f) { lobbyFactory_ = std::move(f); }
 
@@ -75,6 +77,7 @@ namespace tomato
 
         void OnNetworkModeRequest(const Event::NetworkModeRequest& event);
         NetworkRuntime networkRuntime_;
+        NetworkAPI networkApi_{ networkRuntime_ };
 
         void Rollback(SimContext& simCtx);
         void Resimulate(SimContext& simCtx, uint32_t currT);

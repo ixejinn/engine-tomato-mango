@@ -110,7 +110,7 @@ void GameState::Init()
     mouseEvt.onClick =
         [this](const MouseClickEvent& e)
         {
-            engine_.SendTCPPacketToServer(TCPPacketType::MATCH_LEAVE);
+            engine_.Network().LeaveMatch();
             if(engine_.GetNetMode() == NetMode::NM_Alone)
                 engine_.SetNextState(std::make_unique<LobbyState>(engine_));
         };

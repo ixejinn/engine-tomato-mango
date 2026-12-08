@@ -75,10 +75,11 @@ namespace tomato
         void ThreadStop();
 
         PlayerId GetMyPlayerID() const { return playerID_; }
-
+        uint16_t GetLocalUdpPort() { return static_cast<uint16_t>(driver_.GetPort()); }
         ClientNetworkState GetNetState() const { return netState_; }
         ServerTimeMs GetLocalStartTime() const { return localStartTime; }
         bool IsPlaying() const { return netState_ == ClientNetworkState::NSS_Playing && !pendingReset_; }
+        std::vector<PeerInfo> GetPeerInfos() const;
 
         void SetGameplaySystem(GamePlayNetSystem* gameNetSys) { gameNetSystem_ = gameNetSys; }
 

@@ -147,7 +147,7 @@ namespace tomato
         }
     }
 
-    void Engine::RequestMatchToServer()
+    /*void Engine::RequestMatchToServer()
     {
         if (!networkRuntime_.HasClient())
             return;
@@ -178,7 +178,7 @@ namespace tomato
         default:
             networkRuntime_.Client().Network().SendTCPPacket(type);
         }
-    }
+    }*/
 
     void Engine::ConnectInputChain()
     {

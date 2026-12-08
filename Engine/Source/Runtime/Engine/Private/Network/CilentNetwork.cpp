@@ -556,6 +556,14 @@ namespace tomato
         PrintNetConnection(); // debug
     }
 
+    std::vector<PeerInfo> ClientNetwork::GetPeerInfos() const
+    {
+        std::vector<PeerInfo> out;
+        for (const auto& [id, c] : conn)
+            out.push_back({ id, c.name, c.addr.ToString(), c.state });
+        return out;
+    }
+
     void ClientNetwork::ResetMatchState()
     {
         conn.clear();
