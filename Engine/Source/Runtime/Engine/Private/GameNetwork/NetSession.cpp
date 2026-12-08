@@ -130,6 +130,11 @@ namespace tomato
 		return confirmed;
 	}
 
+	bool NetSession::ShouldStall(const int64_t tick) const
+	{
+		return tick - GetConfirmedTick() > MAX_ROLLBACK_TICKS;
+	}
+
 	void NetSession::AdvanceConfirmedTick(const PlayerId id)
 	{
 		auto& peer = peers_[id];

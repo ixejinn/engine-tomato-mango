@@ -81,15 +81,18 @@ namespace tomato
             // *---------- Rollback and resimulate
             auto currT = tickClock.GetTick();
             auto lateT = netSession_->GetRollbackTick();
-            if (currT > lateT &&
-                currT - lateT <= ROLLBACK_WINDOW)
+            if (currT > lateT)
             {
-                // std::cout << "       Rollback " << lateT << "~" << currT << "\n";
-
-                SimContext rbSimCtx{ currState_.get(), lateT };
-                Rollback(rbSimCtx);
-                Resimulate(rbSimCtx, currT);
-                // std::cout << "       Rollback finish\n";
+                if (currT - lateT < ROLLBACK_WINDOW)
+                {
+                    // std::cout << "       Rollback " << lateT << "~" << currT << "\n";
+                    SimContext rbSimCtx{currState_.get(), lateT};
+                    Rollback(rbSimCtx);
+                    Resimulate(rbSimCtx, currT);
+                    // std::cout << "       Rollback finish\n";
+                }
+                else
+                    TMT_ERR << "Rollback out of window (from: " << lateT << ", current: " << currT << ")";
             }
             // ----------* Rollback and resimulate
 
@@ -227,6 +230,12 @@ namespace tomato
         while (cnt--)
         {
             simCtx.tick = tc.GetTick();
+
+            // GetSimulateNum()에서 이번 프레임에 시뮬레이션 할 시간을 미리 소비하므로,
+            //  빠져나가면 남은 시간은 버려지기만 할 뿐, 프레임이 밀렸을 때처럼 몰아서 따라잡지 않음
+            if (netSession_->ShouldStall(simCtx.tick))
+                break;
+
             TICK_LOG("\n *--------- " << simCtx.tick << " ---------*\n");
 
             UpdateLocalPlayerInputs(simCtx.tick);

@@ -61,6 +61,12 @@ namespace tomato
 		 */
 		int64_t GetConfirmedTick() const;
 
+		/**
+		 * @param tick 로컬 시뮬레이션을 잠깐 멈춰야 할 지 확인할 틱
+		 * @return tick을 시뮬레이션하면 롤백 범위가 MAX_ROLLBACK_TICKS를 넘게 되는 경우 true
+		 */
+		bool ShouldStall(int64_t tick) const;
+
 	private:
 		/// 원격 플레이어 한 명에 대한 입력 수신 상태
 		struct PeerInputStatus

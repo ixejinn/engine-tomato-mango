@@ -1,18 +1,19 @@
 #ifndef MANGO_ROLLBACKCONFIG_H
 #define MANGO_ROLLBACKCONFIG_H
 
-namespace tomato {
-    /// @brief Maximum number of ticks retained for rollback.
-    /// 롤백을 위해 과거 상태를 보존하는 최대 틱 수.
-    /// @note Must be a power of 2, as this value is used as the RingArray size.
-    ///
-    /// @note 추후 수정 필요한 임시 값
+namespace tomato
+{
+    /// 롤백 후 한 번에 재시뮬레이션할 수 있는 최대 틱 수
+    /// 현재 틱과 confirmed tick의 차가 MAX_ROLLBACK_TICKS를 넘으면 로컬 시뮬레이션을 멈추고 원격 입력을 기다림
+    inline constexpr int MAX_ROLLBACK_TICKS{16};    // (60틱 기준 약 0.27초)
 
-    // TODO: 네트워크 지연 커버리지 기준으로 수정
-    // 100틱 - 1.67초 (최소한의 롤백 보장)
-    // 300틱 - 5초
-    // 500틱 - 8.33초
-    constexpr int ROLLBACK_WINDOW{128};
+    /// 입력 타임라인이 보존하는 틱 수
+    /// 과거 방향으로 MAX_ROLLBACK_TICKS와 미래 방향으로 앞서 도착하는 원격 입력을 함께 저장할 수 있는 크기여야 함
+    /// @note Must be a power of 2, as this value is used as the RingArray size.
+    inline constexpr int ROLLBACK_WINDOW{64};
+
+    static_assert(ROLLBACK_WINDOW >= 2 * MAX_ROLLBACK_TICKS,
+        "ROLLBACK_WINDOW must cover both past rollback range and early-arriving remote inputs");
 }
 
 #endif //MANGO_ROLLBACKCONFIG_H
