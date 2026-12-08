@@ -67,6 +67,8 @@ namespace tomato
 		 */
 		bool ShouldStall(int64_t tick) const;
 
+		void DebugPrintInputStatus(int64_t currT) const;	// for packet-loss test
+
 	private:
 		/// 원격 플레이어 한 명에 대한 입력 수신 상태
 		struct PeerInputStatus

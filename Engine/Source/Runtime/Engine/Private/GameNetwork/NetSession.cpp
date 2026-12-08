@@ -48,11 +48,17 @@ namespace tomato
 	void NetSession::OnInputReceived(const InputCommand& inputCmd)
 	{
 		if (!currentStatePtr_ || inputCmd.id >= MAX_MATCH_PLAYERS)
+		{
+			std::cout << "[Drop] no state or bad id " << int(inputCmd.id) << "\n";
 			return;
+		}
 
 		auto& peer = peers_[inputCmd.id];
 		if (!peer.active)
+		{
+			std::cout << "[Drop] inactive peer " << int(inputCmd.id) << " tick " << inputCmd.snapshot.tick << "\n";
 			return;
+		}
 
 		const int64_t tick = inputCmd.snapshot.tick;
 		// 이미 확정된 입력
@@ -133,6 +139,25 @@ namespace tomato
 	bool NetSession::ShouldStall(const int64_t tick) const
 	{
 		return tick - GetConfirmedTick() > MAX_ROLLBACK_TICKS;
+	}
+
+	void NetSession::DebugPrintInputStatus(const int64_t currT) const
+	{
+		std::cout << "[Stall] tick " << currT << " confirmed " << GetConfirmedTick() << "\n";
+		for (PlayerId id = 0; id < MAX_MATCH_PLAYERS; ++id)
+		{
+			const auto& peer = peers_[id];
+			if (!peer.active)
+				continue;
+
+			std::cout << " player " << int(id) << " confirmed " << peer.confirmedTick << " | received after: ";
+			for (int64_t t = peer.confirmedTick + 1; t <= peer.confirmedTick + ROLLBACK_WINDOW; ++t)
+			{
+				if (IsReceived(peer, t))
+					std::cout << " " << t;
+			}
+			std::cout << "\n";
+		}
 	}
 
 	void NetSession::AdvanceConfirmedTick(const PlayerId id)
