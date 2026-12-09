@@ -4,6 +4,7 @@
 #include <bitset>
 #include <map>
 #include <unordered_map>
+#include <optional>
 #include <string>
 #include <atomic>
 #include <thread>
@@ -64,12 +65,13 @@ namespace tomato
         void TCPNetRecvThreadLoop();
         void ProcessQueuedTCPPacket();
         void ProcessTCPPacket(const TCPPacketType& header, NetBitReader& reader);
-        void SendTCPPacket(TCPPacketType messageType);
+        void SendTCPPacket(TCPPacketType messageType, std::optional<PlayerId> peerId = std::nullopt);
 
         void HandleMatchIntroPacket(NetBitReader& reader);
         void HandleServerTimeSyncPacket(NetBitReader& reader);
         void HandleMatchStartPacket(NetBitReader& reader);
         void HandleMatchPeerStatePacket(NetBitReader& reader);
+        void HandleMatchPeerSyncPacket(NetBitReader& reader);
 
         void ThreadStart();
         void ThreadStop();
@@ -82,7 +84,7 @@ namespace tomato
         bool IsPlaying() const { return netState_ == ClientNetworkState::NSS_Playing && !pendingReset_; }
         std::vector<PeerInfo> GetPeerInfos() const;
 
-        void SetSession(GameNetSession* session) { session_ = session; }
+        void SetGameNet(GameNetSession* gameNet) { gameNet_ = gameNet; }
 
     private:
         void ResetMatchState();
@@ -121,7 +123,7 @@ namespace tomato
         ServerTimeMs sendTime{ 0 }, recvTime{ 0 };
         ServerTimeMs serverTimeOffset{ 0 }, localStartTime{ 0 };
 
-        GameNetSession* session_{ nullptr };
+        GameNetSession* gameNet_{ nullptr };
     };
 }
 

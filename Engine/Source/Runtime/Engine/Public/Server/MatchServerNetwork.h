@@ -30,6 +30,7 @@ namespace tomato
 		void ProcessQueuedPackets();
 		void ProcessPacket(TCPPacketType header, NetBitReader& reader, SessionId client);
 		void HandlePacketDisconnect(SessionId client);
+		void HandlePacketTickReport(TCPPacketType header, NetBitReader& reader, SessionId client);
 		void HandlePacketRequest(TCPPacketType header, NetBitReader& reader, SessionId client);
 		void HandlePacketTimeSync(TCPPacketType header, NetBitReader& reader, SessionId client);
 

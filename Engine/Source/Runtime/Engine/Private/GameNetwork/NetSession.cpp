@@ -151,6 +151,14 @@ namespace tomato
 		return confirmed;
 	}
 
+	int64_t GameNetSession::GetConfirmedTick(PlayerId playerId) const
+	{
+		if (playerId < 0 || peers_.size() <= playerId)
+			return -1;
+
+		return peers_[playerId].confirmedTick;
+	}
+
 	bool GameNetSession::ShouldStall(const int64_t tick) const
 	{
 		return tick - GetConfirmedTick() > MAX_ROLLBACK_TICKS;
@@ -173,6 +181,14 @@ namespace tomato
 			}
 			std::cout << "\n";
 		}
+	}
+
+	bool GameNetSession::IsPeerInputActive(PlayerId id)
+	{
+		if (id < 0 || id >= peers_.size())
+			return false;
+
+		return peers_[id].active;
 	}
 
 	void GameNetSession::StoreRemoteInput(PlayerId id, const ActionSnapshot& input)

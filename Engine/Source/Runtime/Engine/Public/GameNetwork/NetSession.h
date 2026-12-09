@@ -66,6 +66,7 @@ namespace tomato
 		 * @return 원격 플레이어가 없으면 INT64_MAX
 		 */
 		int64_t GetConfirmedTick() const;
+		int64_t GetConfirmedTick(PlayerId playerId) const;
 
 		/**
 		 * @param tick 로컬 시뮬레이션을 잠깐 멈춰야 할 지 확인할 틱
@@ -74,6 +75,8 @@ namespace tomato
 		bool ShouldStall(int64_t tick) const;
 
 		void DebugPrintInputStatus(int64_t currT) const;	// for packet-loss test
+
+		bool IsPeerInputActive(PlayerId id);
 
 	private:
 		/// 원격 플레이어 한 명에 대한 입력 수신 상태

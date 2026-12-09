@@ -29,8 +29,8 @@ namespace tomato
             return false;
 
         const bool hadMatch = (matchID_ != 0);
-        if (session_)
-            session_->OnMatchEnded();
+        if (gameNet_)
+            gameNet_->OnMatchEnded();
         ResetMatchState();
         pendingReset_ = false;
 
@@ -164,14 +164,14 @@ namespace tomato
         case UDPPacketType::INPUT:
         {
             PlayerId id;
-            if (!session_ || !TryGetPeerPlayerID(inToAddress, id)) // reset 후 늦게 온 패킷 무시
+            if (!gameNet_ || !TryGetPeerPlayerID(inToAddress, id)) // reset 후 늦게 온 패킷 무시
                 break;
 
             InputCommand inputCmd;
             inputCmd.Read(reader);
             inputCmd.id = id;
             
-            session_->OnInputReceived(inputCmd);
+            gameNet_->OnInputReceived(inputCmd);
             break;
         }
         }
@@ -373,11 +373,17 @@ namespace tomato
         case TCPPacketType::MATCH_PEER_STATUS:
             std::cout << "Receive MATCH_PEER_STATUS\n";
             HandleMatchPeerStatePacket(reader);
+
+            break;
+
+        case TCPPacketType::MATCH_PEER_TICK_SYNC:
+            std::cout << "Receive MATCH_PEER_TICK_SYNC\n";
+            HandleMatchPeerSyncPacket(reader);
             break;
         }
     }
 
-    void ClientNetwork::SendTCPPacket(TCPPacketType messageType)
+    void ClientNetwork::SendTCPPacket(TCPPacketType messageType, std::optional<PlayerId> peerId)
     {
         if (!connectedToServer) return;
         std::cout << "Send ";
@@ -428,6 +434,21 @@ namespace tomato
         case TCPPacketType::MATCH_LEAVE:
             std::cout << "GAME_END / MATCH_LEAVE\n";
             writer.WriteInt(matchID_, std::numeric_limits<MatchId>::max());
+            break;
+
+        case TCPPacketType::MATCH_PEER_TICK_REPORT:
+            std::cout << "MATCH_PEER_TICK_REPORT\n";
+
+            if (!peerId.has_value())
+            {
+                std::cout << "Invalid peer id.\n";
+                return;
+            }
+
+            const int64_t lastPeerTick = gameNet_->GetConfirmedTick(*peerId);
+
+            writer.WriteInt(*peerId, std::numeric_limits<PlayerId>::max());
+            writer.WriteInt(lastPeerTick, std::numeric_limits<int64_t>::max());
             break;
         }
 
@@ -556,7 +577,14 @@ namespace tomato
         it->second.state = static_cast<PeerState>(readPeerState);
         std::cout << "Player" << (int)readTargetPlayerId << " -> " << ToString(it->second.state) << " [match: " << readMatchId << "]\n";
 
+        SendTCPPacket(TCPPacketType::MATCH_PEER_TICK_REPORT, readTargetPlayerId);
+
         PrintNetConnection(); // debug
+    }
+
+    void ClientNetwork::HandleMatchPeerSyncPacket(NetBitReader& reader)
+    {
+
     }
 
     std::vector<PeerInfo> ClientNetwork::GetPeerInfos() const

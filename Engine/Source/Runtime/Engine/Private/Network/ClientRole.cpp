@@ -5,7 +5,7 @@ namespace tomato
 {
 	ClientRole::ClientRole() : gameNet_(nullptr)
 	{
-		network_.SetSession(&gameNet_);
+		network_.SetGameNet(&gameNet_);
 		gameNet_.SetNetwork(&network_);
 	}
 

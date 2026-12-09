@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_PACKET_TYPES_H
+#ifndef MANGO_PACKET_TYPES_H
 #define MANGO_PACKET_TYPES_H
 
 #include <vector>
@@ -77,6 +77,8 @@ namespace tomato
 		GAME_END,
 		MATCH_LEAVE,
 		MATCH_PEER_STATUS,
+		MATCH_PEER_TICK_REPORT,
+		MATCH_PEER_TICK_SYNC,
 
 		/* recv 스레드 -> 메인 스레드용 이벤트 (네트워크로 오가지 않음) */
 		SESSION_DISCONNECTED,

@@ -1,4 +1,4 @@
-﻿#include "Server/MatchServerNetwork.h"
+#include "Server/MatchServerNetwork.h"
 
 #include <iostream>
 #include <vector>
@@ -75,6 +75,10 @@ namespace tomato
 			std::cout << "::TIME_SYNC_REQ\n";
 			HandlePacketTimeSync(header, reader, client);
 			break;
+
+		case TCPPacketType::MATCH_PEER_TICK_REPORT:
+			HandlePacketTickReport(header, reader, client);
+			break;
 		}
 	}
 
@@ -84,6 +88,10 @@ namespace tomato
 		MatchRequestQueue.Emplace(client, SocketAddress{}, "", 0, MatchRequestAction::Disconnect);
 
 		sessionMgr_.RemoveSession(client);
+	}
+
+	void MatchServerNetwork::HandlePacketTickReport(TCPPacketType header, NetBitReader& reader, SessionId client)
+	{
 	}
 	
 	void MatchServerNetwork::HandlePacketRequest(TCPPacketType header, NetBitReader& reader, SessionId client)
