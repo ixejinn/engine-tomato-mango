@@ -25,6 +25,7 @@ namespace tomato
     Engine::Engine(const int width, const int height, const char* title, NetMode netMode)
         : window_(width, height, title)
         , input_(window_)
+        , netMode_(netMode)
     {
         ConnectInputChain();
 
@@ -196,9 +197,9 @@ namespace tomato
     {
         for (auto& localPlayer : localPlayers_)
         {
-            
             localPlayer.playerInput.UpdateSnapshot(tick);
-            currState_->SetPlayerInput(tick, localPlayer.playerInput.GetSnapshot(),
+            currState_->SetPlayerInput(
+                tick, localPlayer.playerInput.GetSnapshot(),
                 netMode_ == NetMode::NM_Client ? networkRuntime_.Client().Network().GetMyPlayerID() : localPlayer.playerIdx);
         }
     }
@@ -323,6 +324,8 @@ namespace tomato
         tc.ResetTick(PassKey<Engine>());
         SimContext simCtx{ currState_.get(), tc.GetTick() };
         systemManager_.Update(TickPhase::PostUpdate, simCtx, RunMode::Game | RunMode::Editor);
+
+        networkRuntime_.OnStateChanged(currState_.get(), simCtx);
     }
 
     void Engine::Rollback(SimContext& simCtx)

@@ -1,4 +1,4 @@
-﻿#include "Engine/Engine.h"
+#include "Engine/Engine.h"
 #include "State/State.h"
 #include "State/StateRegistry.h"
 #include "ECS/SystemFramework/SystemUpdateContexts.h"

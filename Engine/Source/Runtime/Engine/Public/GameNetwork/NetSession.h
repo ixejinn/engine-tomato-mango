@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_NETSESSION_H
+#ifndef MANGO_NETSESSION_H
 #define MANGO_NETSESSION_H
 
 #include <array>
@@ -20,10 +20,10 @@ namespace tomato
 	 * TODO:
 	 * - 연결이 끊긴 플레이어의 제거 틱 관리
 	 */
-	class NetSession
+	class GameNetSession
 	{
 	public:
-		NetSession(State* state);
+		GameNetSession(State* state);
 
 		/**
 		 * 새로운 매치 시작 전 각 원격 플레이어의 상태를 초기화

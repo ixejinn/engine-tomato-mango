@@ -1,4 +1,4 @@
-﻿#include "GameNetwork/NetSession.h"
+#include "GameNetwork/NetSession.h"
 #include "Network/ClientNetwork.h"
 
 #include "GameNetwork/Message/NetMessage.h"
@@ -15,9 +15,9 @@ namespace tomato
 		constexpr std::chrono::milliseconds RESEND_INTERVAL{16};
 	}
 
-	NetSession::NetSession(State* state) : state_(state) {}
+	GameNetSession::GameNetSession(State* state) : state_(state) {}
 
-	void NetSession::BeginMatch(const int64_t startTick)
+	void GameNetSession::BeginMatch(const int64_t startTick)
 	{
 		for (auto& peer : peers_)
 			peer.active = false;
@@ -47,15 +47,16 @@ namespace tomato
 		}
 	}
 
-	void NetSession::OnMatchEnded()
+	void GameNetSession::OnMatchEnded()
 	{
 		state_ = nullptr;
 		for (auto& peer : peers_)
 			peer.active = false;
 	}
 
-	void NetSession::OnInputReceived(const InputCommand& inputCmd)
+	void GameNetSession::OnInputReceived(const InputCommand& inputCmd)
 	{
+		//std::cout << "[Recv] from " << int(inputCmd.id) << " ack" << inputCmd.ackTick << " start" << inputCmd.startTick << " count" << inputCmd.count << '\n';
 		if (!state_ || inputCmd.id >= MAX_MATCH_PLAYERS)
 			return;
 
@@ -68,7 +69,7 @@ namespace tomato
 			StoreRemoteInput(inputCmd.id, inputCmd.inputs[i]);
 	}
 
-	void NetSession::PredictRemoteInputs(const int64_t tick)
+	void GameNetSession::PredictRemoteInputs(const int64_t tick)
 	{
 		if (!state_)
 			return;
@@ -88,7 +89,7 @@ namespace tomato
 		}
 	}
 
-	void NetSession::SendLocalInput(const int64_t tick)
+	void GameNetSession::SendLocalInput(const int64_t tick)
 	{
 		if (!state_ || !network_ || !network_->IsPlaying())
 			return;
@@ -134,12 +135,12 @@ namespace tomato
 
 				inputCmd.inputs[inputCmd.count++] = input;
 			}
-
+			//std::cout << "[Send] to " << int(id) << " ack " << inputCmd.ackTick << " start " << inputCmd.startTick << " count " << inputCmd.count << '\n';
 			network_->SendUDPInputPacket(id, inputCmd);
 		}
 	}
 
-	int64_t NetSession::GetConfirmedTick() const
+	int64_t GameNetSession::GetConfirmedTick() const
 	{
 		int64_t confirmed = std::numeric_limits<int64_t>::max();
 		for (const auto& peer : peers_)
@@ -150,12 +151,12 @@ namespace tomato
 		return confirmed;
 	}
 
-	bool NetSession::ShouldStall(const int64_t tick) const
+	bool GameNetSession::ShouldStall(const int64_t tick) const
 	{
 		return tick - GetConfirmedTick() > MAX_ROLLBACK_TICKS;
 	}
 
-	void NetSession::DebugPrintInputStatus(const int64_t currT) const
+	void GameNetSession::DebugPrintInputStatus(const int64_t currT) const
 	{
 		std::cout << "[Stall] tick " << currT << " confirmed " << GetConfirmedTick() << "\n";
 		for (PlayerId id = 0; id < MAX_MATCH_PLAYERS; ++id)
@@ -174,7 +175,7 @@ namespace tomato
 		}
 	}
 
-	void NetSession::StoreRemoteInput(PlayerId id, const ActionSnapshot& input)
+	void GameNetSession::StoreRemoteInput(PlayerId id, const ActionSnapshot& input)
 	{
 		auto& peer = peers_[id];
 		const int64_t tick = input.tick;
@@ -209,7 +210,7 @@ namespace tomato
 			rollbackTick_ = std::min(rollbackTick_, tick);
 	}
 
-	void NetSession::AdvanceConfirmedTick(const PlayerId id)
+	void GameNetSession::AdvanceConfirmedTick(const PlayerId id)
 	{
 		auto& peer = peers_[id];
 
@@ -224,7 +225,7 @@ namespace tomato
 		peer.confirmedInput = state_->GetPlayerInputTimelines()[id][peer.confirmedTick];
 	}
 
-	ActionSnapshot NetSession::FindLatestReceivedInput(const PlayerId id, const int64_t tick) const
+	ActionSnapshot GameNetSession::FindLatestReceivedInput(const PlayerId id, const int64_t tick) const
 	{
 		const auto& peer = peers_[id];
 		const auto& timeline = state_->GetPlayerInputTimelines()[id];

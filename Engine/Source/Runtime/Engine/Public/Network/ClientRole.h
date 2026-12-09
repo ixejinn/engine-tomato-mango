@@ -21,12 +21,12 @@ namespace tomato
 		bool PollIncoming(TickClock& tc);
 
 		ClientNetwork& Network() { return network_; }
-		NetSession& GameNet() { return gameNet_; }
+		GameNetSession& GameNet() { return gameNet_; }
 		RollbackManager& Rollback() { return rollbackManager_; }
 
 	private:
 		ClientNetwork		network_;
-		NetSession			gameNet_;
+		GameNetSession			gameNet_;
 		RollbackManager		rollbackManager_;
 	};
 }

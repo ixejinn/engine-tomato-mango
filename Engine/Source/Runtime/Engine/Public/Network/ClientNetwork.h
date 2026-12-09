@@ -82,7 +82,7 @@ namespace tomato
         bool IsPlaying() const { return netState_ == ClientNetworkState::NSS_Playing && !pendingReset_; }
         std::vector<PeerInfo> GetPeerInfos() const;
 
-        void SetSession(NetSession* session) { session_ = session; }
+        void SetSession(GameNetSession* session) { session_ = session; }
 
     private:
         void ResetMatchState();
@@ -121,7 +121,7 @@ namespace tomato
         ServerTimeMs sendTime{ 0 }, recvTime{ 0 };
         ServerTimeMs serverTimeOffset{ 0 }, localStartTime{ 0 };
 
-        NetSession* session_{ nullptr };
+        GameNetSession* session_{ nullptr };
     };
 }
 
