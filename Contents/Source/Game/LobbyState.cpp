@@ -45,7 +45,7 @@ void LobbyState::Init()
 		[this](const MouseClickEvent& e)
 		{
 			uiController_.onMatchRequest(e);
-			engine_.RequestMatchToServer();
+			engine_.Network().RequestMatch();
 		};
 
 	auto cancelBtn = UIPrefab::CreateButton(registry_, "Match Cancel", { 150.f, 80.f }, {0.f, 100.f});
@@ -53,7 +53,7 @@ void LobbyState::Init()
 	mouseCancelEvt.onClick =
 		[this](const MouseClickEvent& e)
 		{
-			engine_.SendTCPPacketToServer(TCPPacketType::MATCH_CANCEL);
+			engine_.Network().CancelMatch();
 		};
 }
 

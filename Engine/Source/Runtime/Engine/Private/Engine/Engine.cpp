@@ -1,4 +1,4 @@
-﻿#include "Engine/Engine.h"
+#include "Engine/Engine.h"
 #include "Engine/EngineConfig.h"
 #include "Engine/EngineDebug.h"
 #include "Event/EventDispatcher.h"
@@ -25,7 +25,6 @@ namespace tomato
     Engine::Engine(const int width, const int height, const char* title, NetMode netMode)
         : window_(width, height, title)
         , input_(window_)
-        , netMode_(netMode)
     {
         ConnectInputChain();
 
@@ -33,11 +32,11 @@ namespace tomato
         localPlayers_.emplace_back(0);
 
         InitializeSerialization();
-        InitializeNetwork();
 
         editor_.InitImGui(window_.GetHandle(), this);
 
         EventDispatcher::GetInstance().Connect<Event::ChangeStateRequest, &Engine::OnChangeStateRequest>(*this);
+        EventDispatcher::GetInstance().Connect<Event::NetworkModeRequest, &Engine::OnNetworkModeRequest>(*this);
     }
 
     Engine::~Engine()
@@ -63,8 +62,6 @@ namespace tomato
         window_.SetWindowUserPointer(input_);
         GarbageEntityCollectionSystem garbageCollectionSystem;
 
-        network_->ThreadStart();
-
         auto& profiler = Profiler::GetInstance();
 
         ChangeState(tickClock);
@@ -73,30 +70,26 @@ namespace tomato
             if (nextState_)
                 ChangeState(tickClock);
 
+            // std::cout << "       *========== " << tickClock.GetTick() << " ==========*\n";
             CPU_PROFILER_TOTAL_BEGIN()
 
-            // std::cout << "       *========== " << tickClock.GetTick() << " ==========*\n";
-            ProcessQueuedPackets(tickClock);
+            /*if (network_->IsPlaying() && tickClock.GetTick() % 60 == 0)
+                std::cout << "lag " << tickClock.GetTick() - netSession_->GetConfirmedTick() << "\n";*/
 
-            if (network_->IsPlaying() && tickClock.GetTick() % 60 == 0)
-                std::cout << "lag " << tickClock.GetTick() - netSession_->GetConfirmedTick() << "\n";
+            networkRuntime_.ApplyPending(currState_.get()); // 네트워크 모드 지연 적용
+            if (networkRuntime_.PollIncoming(tickClock)) // 패킷 처리
+                OnMatchEnded();
 
             // *---------- Rollback and resimulate
             auto currT = tickClock.GetTick();
-            auto lateT = netSession_->GetRollbackTick();
-            if (currT > lateT)
+            int64_t lateT;
+            if (networkRuntime_.ShouldRollback(currT, lateT))
             {
-                if (currT - lateT < ROLLBACK_WINDOW)
-                {
-                    std::cout << "Rollback len " << (currT - lateT) << "\n";
-                    // std::cout << "       Rollback " << lateT << "~" << currT << "\n";
-                    SimContext rbSimCtx{currState_.get(), lateT};
-                    Rollback(rbSimCtx);
-                    Resimulate(rbSimCtx, currT);
-                    // std::cout << "       Rollback finish\n";
-                }
-                else
-                    TMT_ERR << "Rollback out of window (from: " << lateT << ", current: " << currT << ")";
+                // std::cout << "       Rollback " << lateT << "~" << currT << "\n";
+                SimContext rbSimCtx{ currState_.get(), lateT };
+                Rollback(rbSimCtx);
+                Resimulate(rbSimCtx, currT);
+                // std::cout << "       Rollback finish\n";
             }
             // ----------* Rollback and resimulate
 
@@ -108,7 +101,7 @@ namespace tomato
 
             FixedUpdate(tickClock, tickPolicy, simCtx, runMode);
 
-            netSession_->SendLocalInput(tickClock.GetTick() - 1);   // 시뮬레이션 된 틱까지 보냄
+            networkRuntime_.ProcessOutgoingMessages(tickClock.GetTick() - 1);
 
             Update(simCtx, runMode);
             UpdateEditor(tickClock, runMode);
@@ -118,8 +111,6 @@ namespace tomato
             window_.SwapBuffers();
             // ----------* Simulate and render
         }
-
-        network_->ThreadStop();
 
         if (profiler.IsActive())
         {
@@ -150,34 +141,15 @@ namespace tomato
         nextState_ = std::move(newState);
     }
 
-    void Engine::RequestMatchToServer()
-    {
-        network_->ConnectToServer();
-        network_->RequestMatch();
-    }
-
-    void Engine::SendTCPPacketToServer(TCPPacketType type)
-    {
-        switch (type)
-        {
-        case TCPPacketType::MATCH_LEAVE:
-            network_->LeaveMatch();
-            break;
-
-        case TCPPacketType::GAME_END:
-            network_->EndGame();
-            break;
-
-        default:
-            network_->SendTCPPacket(type);
-        }
-    }
-
     void Engine::TryStartGame(std::unique_ptr<State>&& newState)
     {
-        if (network_->GetNetState() == ClientNetworkState::NSS_Starting)
+        if (!networkRuntime_.HasClient())
+            return;
+
+        auto& network_ = networkRuntime_.Client().Network();
+        if (network_.GetNetState() == ClientNetworkState::NSS_Starting)
         {
-            ServerTimeMs startTime = network_->GetLocalStartTime();
+            ServerTimeMs startTime = network_.GetLocalStartTime();
             if (startTime == 0) return;
             auto now = static_cast<ServerTimeMs>(
                 duration_cast<std::chrono::milliseconds>(
@@ -185,7 +157,7 @@ namespace tomato
 
             if (static_cast<int32_t>(now - startTime) >= 0)
             {
-                network_->SetNetState(ClientNetworkState::NSS_Playing);
+                network_.SetNetState(ClientNetworkState::NSS_Playing);
                 SetNextState(std::move(newState));
                 std::cout << now << "\n##### Game Start #####\n\n";
             }
@@ -224,9 +196,10 @@ namespace tomato
     {
         for (auto& localPlayer : localPlayers_)
         {
+            
             localPlayer.playerInput.UpdateSnapshot(tick);
             currState_->SetPlayerInput(tick, localPlayer.playerInput.GetSnapshot(),
-                netMode_ == NetMode::NM_Client ? network_->GetMyPlayerID() : localPlayer.playerIdx);
+                netMode_ == NetMode::NM_Client ? networkRuntime_.Client().Network().GetMyPlayerID() : localPlayer.playerIdx);
         }
     }
 
@@ -239,21 +212,24 @@ namespace tomato
 
             // GetSimulateNum()에서 이번 프레임에 시뮬레이션 할 시간을 미리 소비하므로,
             //  빠져나가면 남은 시간은 버려지기만 할 뿐, 프레임이 밀렸을 때처럼 몰아서 따라잡지 않음
-            if (netSession_->ShouldStall(simCtx.tick))
+            if (networkRuntime_.HasClient())
             {
-                static int64_t lastPrintedStallTick = -1;
-                if (simCtx.tick != lastPrintedStallTick)
+                auto& netSession_ = networkRuntime_.Client().GameNet();
+                if (netSession_.ShouldStall(simCtx.tick))
                 {
-                    netSession_->DebugPrintInputStatus(simCtx.tick);
-                    lastPrintedStallTick = simCtx.tick;
+                    static int64_t lastPrintedStallTick = -1;
+                    if (simCtx.tick != lastPrintedStallTick)
+                    {
+                        netSession_.DebugPrintInputStatus(simCtx.tick);
+                        lastPrintedStallTick = simCtx.tick;
+                    }
+                    break;
                 }
-                break;
+                TICK_LOG("\n *--------- " << simCtx.tick << " ---------*\n");
+
+                UpdateLocalPlayerInputs(simCtx.tick);
+                netSession_.PredictRemoteInputs(simCtx.tick);
             }
-
-            TICK_LOG("\n *--------- " << simCtx.tick << " ---------*\n");
-
-            UpdateLocalPlayerInputs(simCtx.tick);
-            netSession_->PredictRemoteInputs(simCtx.tick);
 
             systemManager_.FixedUpdate(simCtx, mode);
 
@@ -263,7 +239,7 @@ namespace tomato
             ++simCtx.tick;
             tc.AddTick();
 
-            rollbackManager_->Capture(simCtx);
+            networkRuntime_.CaptureSnapshot(simCtx);
         }
     }
 
@@ -301,6 +277,23 @@ namespace tomato
         serializer_.LoadState(*this, event.filepath.string().c_str());
     }
 
+    void Engine::OnMatchEnded()
+    {
+        if (nextState_) return;
+        if (!lobbyFactory_)
+        {
+            //TMT_WARN << "Lobby factory is not set.";
+            return;
+        }
+        SetNextState(lobbyFactory_(*this));
+    }
+
+    void Engine::OnNetworkModeRequest(const Event::NetworkModeRequest& event)
+    {
+        networkRuntime_.RequestClient(event.client);
+        networkRuntime_.RequestServer(event.server);
+    }
+
     void Engine::ChangeState(TickClock& tc)
     {
         if (!nextState_)
@@ -330,24 +323,11 @@ namespace tomato
         tc.ResetTick(PassKey<Engine>());
         SimContext simCtx{ currState_.get(), tc.GetTick() };
         systemManager_.Update(TickPhase::PostUpdate, simCtx, RunMode::Game | RunMode::Editor);
-
-        if (netMode_ == NetMode::NM_Client)
-        {
-            netSession_->SetState(currState_.get());
-            netSession_->BeginMatch(simCtx.tick);
-            rollbackManager_->Capture(simCtx);
-        }
-    }
-
-    void Engine::ProcessQueuedPackets(TickClock& tc)
-    {
-        netSession_->ResetRollbackTick(tc.GetTick()); // for rollback
-        network_->Update();
     }
 
     void Engine::Rollback(SimContext& simCtx)
     {
-        rollbackManager_->Rollback(simCtx);
+        networkRuntime_.RollBack(simCtx);
         systemManager_.Update(TickPhase::PostUpdate, simCtx, RunMode::Rollback);
     }
 
@@ -356,14 +336,18 @@ namespace tomato
         while (simCtx.tick < currT)
         {
             // std::cout << "        --------- " << rbSimCtx.tick << " ---------\n";
-            netSession_->PredictRemoteInputs(simCtx.tick);
+            if (!networkRuntime_.HasClient())
+                break;
+
+            auto& netSession_ = networkRuntime_.Client().GameNet();
+            netSession_.PredictRemoteInputs(simCtx.tick);
 
             systemManager_.FixedUpdate(simCtx, RunMode::Rollback);
             EventDispatcher::GetInstance().Update();
             currState_->Update();   // !!!!!! temporary !!!!!!
 
             ++simCtx.tick;
-            rollbackManager_->Capture(simCtx);
+            networkRuntime_.CaptureSnapshot(simCtx);
         }
     }
 
@@ -372,14 +356,4 @@ namespace tomato
         Serialization::ComponentRegistry::GetInstance().Init();
     }
 
-    void Engine::InitializeNetwork()
-    {
-        network_ = std::make_unique<ClientNetwork>();
-        netSession_ = std::make_unique<NetSession>(currState_.get());
-        network_->SetSession(netSession_.get());
-        netSession_->SetNetwork(network_.get());
-
-        if (!rollbackManager_)
-            rollbackManager_ = std::make_unique<RollbackManager>();
-    }
 }

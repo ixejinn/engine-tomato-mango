@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_CLIENTNETWORK_H
+#ifndef MANGO_CLIENTNETWORK_H
 #define MANGO_CLIENTNETWORK_H
 
 #include <bitset>
@@ -14,7 +14,7 @@
 #include "ECS/Forward/SystemFwd.h"
 #include "Network/NetTypes.h"
 #include "Network/NetworkFwd.h"
-#include "Network/WinsockInitializer.h"
+
 #include "Network/UDPNetDriver.h"
 #include "Network/TCPNetDriver.h"
 #include "Network/NetConnection.h"
@@ -41,9 +41,10 @@ namespace tomato
         explicit ClientNetwork();
         ~ClientNetwork();
 
-        void Update();
+        bool Update();
 
-        void ConnectToServer();
+        bool ConnectToServer(const SocketAddress* addr = nullptr);
+
         void RequestMatch();
         void LeaveMatch();
         void EndGame();
@@ -74,12 +75,12 @@ namespace tomato
         void ThreadStop();
 
         PlayerId GetMyPlayerID() const { return playerID_; }
-        PlayerId GetPeerPlayerID(const SocketAddress& addr); // no use
+        uint16_t GetLocalUdpPort() { return static_cast<uint16_t>(driver_.GetPort()); }
         int GetPlayerCount() const { return static_cast<int>(peerConnected.size()); }
-
         ClientNetworkState GetNetState() const { return netState_; }
         ServerTimeMs GetLocalStartTime() const { return localStartTime; }
         bool IsPlaying() const { return netState_ == ClientNetworkState::NSS_Playing && !pendingReset_; }
+        std::vector<PeerInfo> GetPeerInfos() const;
 
         void SetSession(NetSession* session) { session_ = session; }
 
@@ -91,13 +92,13 @@ namespace tomato
         const char* ToString(PeerState state);
 
     private:
-        WinsockInitializer winsockInit_;
         UDPNetDriver driver_;
         TCPNetDriver server_;
-        bool connectedToServer{ false };
+
+        std::atomic<bool> connectedToServer{ false };
 
         std::thread TCPRecvThread, UDPRecvThread;
-        bool TCPRecvThreadRunning_{ false }, UDPRecvThreadRunning_{ false };
+        std::atomic<bool> TCPRecvThreadRunning_{ false }, UDPRecvThreadRunning_{ false };
 
         std::vector<uint8_t> recvBuffer;
         SPSCQueue<std::unique_ptr<TCPPacket>, 256> pendingTCPPackets_;

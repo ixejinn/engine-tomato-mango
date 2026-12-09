@@ -22,6 +22,7 @@ namespace tomato
 
 	private:
 		void MenuFile(EditorContext&);
+		void MenuView(EditorContext&);
 		void MenuTools(EditorContext&);
 		void MenuProject(EditorContext&);
 
@@ -49,6 +50,7 @@ namespace tomato
 
 		bool modeBtnClicked = false;
 
+		bool showNetworkHUD = false;
 		bool showCPUProfiler = false;
 	};
 }

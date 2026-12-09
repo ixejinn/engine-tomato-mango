@@ -1,4 +1,4 @@
-﻿#include "Editor.h"
+#include "Editor.h"
 #include "Engine/Engine.h"
 
 #include <entt/entt.hpp>
@@ -27,18 +27,19 @@
 #include "EditorPanel.h"
 #include "HierarchyPanel.h"
 #include "InspectorPanel.h"
+#include "NetworkPanel.h"
 
 #include "Math/Geometry.h"
 
 namespace tomato
 {
-    bool Editor::OnKeyEvent(const KeyEvent& event)
-    {
-    	if (event.key <= Key::RightMouseButton)
-    		return !ImGui::GetIO().WantCaptureMouse;
-    	else
+	bool Editor::OnKeyEvent(const KeyEvent& event)
+	{
+		if (event.key <= Key::RightMouseButton)
+			return !ImGui::GetIO().WantCaptureMouse;
+		else
 			return !ImGui::GetIO().WantCaptureKeyboard;
-    }
+	}
 
 	void Editor::InitImGui(GLFWwindow* wnd, Engine* engine)
 	{
@@ -50,7 +51,7 @@ namespace tomato
 
 		// Setup ImPlot context
 		ImPlot::CreateContext();
-		
+
 		// Setup Platform/Renderer backends
 		ImGui_ImplGlfw_InitForOpenGL(wnd, true);
 		ImGui_ImplOpenGL3_Init();
@@ -75,6 +76,7 @@ namespace tomato
 		LoadResources();
 		panels.push_back(std::make_unique<HierarchyPanel>(300.f, 300.f, Window::GetWidth(), 0.f));
 		panels.push_back(std::make_unique<InspectorPanel>(300.f, 600.f, Window::GetWidth(), 300.f));
+		panels.push_back(std::make_unique<NetworkPanel>(300.f, 400.f, 0.f, 0.f));
 	}
 
 	void Editor::ShutdownImGui()
@@ -95,8 +97,8 @@ namespace tomato
 
 	void Editor::Draw(uint64_t tick, State* state, RunMode& mode)
 	{
-		 ImGui::ShowDemoWindow();
-        eCtx.tick = tick;
+		ImGui::ShowDemoWindow();
+		eCtx.tick = tick;
 		if (eCtx.currentState != state)
 		{
 			eCtx.currentState = state;
@@ -108,14 +110,19 @@ namespace tomato
 
 		mainMenu_.Draw(eCtx, mode);
 		for (auto& panel : panels)
-			panel->Draw(eCtx);
+		{
+			if (!panel->open_)
+				continue;
 
-    	auto& keyStateMap = KeyStateMap::GetInstance();
+			panel->Draw(eCtx);
+		}
+
+		auto& keyStateMap = KeyStateMap::GetInstance();
 		if (keyStateMap.IsKeyDown(Key::LeftMouseButton))
 		{
 			if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::GetIO().WantCaptureMouse)
 				PickObject(eCtx.currentState->GetRegistry(),
-					{keyStateMap.GetKeyValue(Key::MouseX), keyStateMap.GetKeyValue(Key::MouseY)});
+					{ keyStateMap.GetKeyValue(Key::MouseX), keyStateMap.GetKeyValue(Key::MouseY) });
 		}
 	}
 
@@ -125,7 +132,7 @@ namespace tomato
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 	}
 
-	void Editor::PickObject(entt::registry& reg, glm::vec2 mousePos)
+	void Editor::PickObject(entt::registry & reg, glm::vec2 mousePos)
 	{
 		// Check UI
 		if (TrySelectUI(reg, glm::vec2(mousePos.x, Window::GetHeight() - mousePos.y)))
@@ -166,7 +173,7 @@ namespace tomato
 		Texture::Create(PathManager::RuntimeIcon("more_vert.png"));
 	}
 
-	void Editor::ResetEditorContext(State* newState)
+	void Editor::ResetEditorContext(State * newState)
 	{
 		//eCtx.currentScenePath = "";
 		eCtx.currentState = newState;
@@ -174,7 +181,7 @@ namespace tomato
 		eCtx.selectedEntity = entt::null;
 	}
 
-	bool Editor::TrySelectUI(entt::registry& reg, glm::vec2 mousePos)
+	bool Editor::TrySelectUI(entt::registry & reg, glm::vec2 mousePos)
 	{
 		auto& uiCtx = reg.ctx().get<UIContext>();
 

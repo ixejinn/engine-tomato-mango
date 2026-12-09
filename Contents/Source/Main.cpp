@@ -1,4 +1,4 @@
-﻿#include <memory>
+#include <memory>
 #include "Engine/Engine.h"
 #include "Engine/EngineConfig.h"
 
@@ -37,7 +37,7 @@ int main() {
 
     PathManager::SetProjectRoot(TMT_PROJECT_ROOT);
 
-    Engine engine(1920, 1080, "TOMATO", NetMode::NM_Client);
+    Engine engine(1920, 1080, "TOMATO", NetMode::NM_Alone);
     SetDefaultGameInput(engine, false);
 
 #if defined(TOMATO_GREENTEA)

@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_ENGINE_H
+#ifndef MANGO_ENGINE_H
 #define MANGO_ENGINE_H
 
 #include <memory>
@@ -19,7 +19,11 @@
 #include "State/StateFwd.h"
 #include "Simulation/Tick/TickFwd.h"
 
+#include "Network/NetworkRuntime.h"
 #include "Network/ClientNetwork.h"
+#include "Network/NetworkEvents.h"
+#include "Network/NetworkAPI.h"
+
 #include "GameNetwork/NetSession.h"
 #include "GameNetwork/Rollback/RollbackManager.h"
 
@@ -37,6 +41,7 @@ namespace tomato
         void Run();
 
         Window& GetWindow() { return window_;}
+        NetworkAPI& Network() { return networkApi_; }
 
         /// @return i번째 LocalPlayer (0번은 항상 있음)
         LocalPlayer& GetLocalPlayer(std::size_t i) { return localPlayers_.at(i); }
@@ -52,10 +57,10 @@ namespace tomato
         template<typename Component>
         void SetRollbackComponent();
 
-        void RequestMatchToServer();
-        void SendTCPPacketToServer(TCPPacketType type);
         void TryStartGame(std::unique_ptr<State>&& newState);
+        void SetLobbyFactory(std::function<std::unique_ptr<State>(Engine&)> f) { lobbyFactory_ = std::move(f); }
 
+        NetMode GetNetMode() { return networkRuntime_.GetMode(); }
         CollisionLayerMatrix collisionLayerMtx_;
 
     private:
@@ -79,14 +84,19 @@ namespace tomato
         std::unique_ptr<State> nextState_{nullptr};
         bool loaded{false};
 
-        void ProcessQueuedPackets(TickClock& tc);
-        std::unique_ptr<ClientNetwork> network_{nullptr};
-        std::unique_ptr<NetSession> netSession_{nullptr};
+        //std::unique_ptr<NetSession> netSession_{nullptr};
+
         NetMode netMode_;
+
+        void OnMatchEnded();
+        std::function<std::unique_ptr<State>(Engine&)> lobbyFactory_;
+
+        void OnNetworkModeRequest(const Event::NetworkModeRequest& event);
+        NetworkRuntime networkRuntime_;
+        NetworkAPI networkApi_{ networkRuntime_ };
 
         void Rollback(SimContext& simCtx);
         void Resimulate(SimContext& simCtx, uint32_t currT);
-        std::unique_ptr<RollbackManager> rollbackManager_{nullptr};
 
         void FixedUpdate(TickClock& tc, TickPolicy policy, SimContext& simCtx, RunMode mode);
         void Update(SimContext& simCtx, RunMode mode);
@@ -95,22 +105,20 @@ namespace tomato
         bool isRunning_{true};
 
         void InitializeSerialization(); ////
-        void InitializeNetwork();
 
         Serialization::SerializeManager serializer_;
-
     };
 
     template<typename Component>
     void Engine::SetRollbackComponent()
     {
-        if (netMode_ == NetMode::NM_Alone)
-            return;
+        /*if (netMode_ == NetMode::NM_Alone)
+            return;*/
 
-        if (!rollbackManager_)
-            rollbackManager_ = std::make_unique<RollbackManager>();
-
-        rollbackManager_->Register<Component>();
+        /*if (!networkRuntime_.Client().Rollback)
+            rollbackManager_ = std::make_unique<RollbackManager>();*/
+        if(networkRuntime_.HasClient())
+            networkRuntime_.Client().Rollback().Register<Component>();
     }
 }
 
