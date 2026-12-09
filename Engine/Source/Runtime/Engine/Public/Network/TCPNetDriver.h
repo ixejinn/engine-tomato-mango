@@ -2,8 +2,9 @@
 #define MANGO_TCPNETDRIVER_H
 
 #include "Network/NetworkFwd.h"
+#include "Network/NetworkConfig.h"
 #include "Network/NetTypes.h"
-
+#include "Network/SocketAddress.h"
 namespace tomato
 {
 	
@@ -14,19 +15,19 @@ namespace tomato
 		~TCPNetDriver();
 
 		bool InitDedicatedServerMode();
+		bool InitClientMode(const SocketAddress& serverAddr);
 		bool InitClientMode();
 
 		int SendPacket(uint8_t* buffer, int size);
 		int RecvPacket(uint8_t* buffer, int size);
 
-		const TCPSocketPtr GetSocket() const { return socket_; }
+		int WaitReable(int timeoutMs);
+		void Shutdown();
 
-		//bool IsConnectedToServer() const { return connectedToServer; }
+		const TCPSocketPtr GetSocket() const { return socket_; }
 
 	private:
 		TCPSocketPtr socket_;
-
-		//bool connectedToServer = false;
 	};
 
 }

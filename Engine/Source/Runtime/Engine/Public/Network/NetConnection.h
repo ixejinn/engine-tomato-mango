@@ -42,6 +42,15 @@ namespace tomato
 		std::string name{};
 		SocketAddress addr;
 	};
+	
+	/* NetworkAPI용 구조체 */
+	struct PeerInfo
+	{
+		PlayerId id;
+		std::string name;
+		std::string address;
+		PeerState state;
+	};
 }
 
 #endif // !MANGO_NETCONNECTION_H

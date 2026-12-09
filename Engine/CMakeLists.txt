@@ -1,4 +1,4 @@
-﻿set(THIRD_PARTY_SOURCES
+set(THIRD_PARTY_SOURCES
         Source/ThirdParty/glad/src/glad.c
         Source/ThirdParty/miniaudio/miniaudio.c
 		
@@ -113,6 +113,10 @@ set(ENGINE_HEADERS
         Source/Runtime/Engine/Public/Network/ClientNetwork.h
         Source/Runtime/Engine/Public/Network/WinsockInitializer.h
         Source/Runtime/Engine/Public/Network/NetTypes.h
+        Source/Runtime/Engine/Public/Network/NetworkRuntime.h
+        Source/Runtime/Engine/Public/Network/ClientRole.h
+        Source/Runtime/Engine/Public/Network/NetworkEvents.h
+        Source/Runtime/Engine/Public/Network/NetworkAPI.h
         Source/Runtime/Engine/Public/GameNetwork/Message/InputMessage.h
         Source/Runtime/Engine/Public/GameNetwork/Message/NetMessage.h
         Source/Runtime/Engine/Public/GameNetwork/NetInputSync.h
@@ -148,6 +152,7 @@ set(ENGINE_HEADERS
         Source/Runtime/Editor/Public/Editor.h
         Source/Runtime/Editor/Public/EditorPanel.h
         Source/Runtime/Editor/Public/HierarchyPanel.h
+        Source/Runtime/Editor/Public/NetworkPanel.h
         Source/Runtime/Editor/Public/EditorFwd.h
 		Source/Runtime/Engine/Public/GameObject/Character/MovementMode.h
         Source/Runtime/Engine/Public/Server/MatchServerNetwork.h
@@ -156,7 +161,7 @@ set(ENGINE_HEADERS
         Source/Runtime/Engine/Public/Server/SessionManager.h
         Source/Runtime/Engine/Public/Server/Match.h
         Source/Runtime/Engine/Public/Server/MatchManager.h
-        Source/Runtime/Engine/Public/Server/MatchServer.h
+        Source/Runtime/Engine/Public/Server/ServerRole.h
         Source/Runtime/Editor/Public/InspectorPanel.h
         Source/Runtime/Editor/Public/InspectorDraw.h
         Source/Runtime/Editor/Public/MainMenuBar.h
@@ -244,6 +249,7 @@ set(ENGINE_HEADERS
 		Source/Runtime/Engine/Public/Input/InputMappingContext.h
 		Source/Runtime/Engine/Public/GameObject/Character/CharacterFwd.h
 		Source/Runtime/Engine/Public/GameNetwork/GameNetworkFwd.h
+        Source/Runtime/Editor/Public/EditorEvents.h
 )
 
 set(ENGINE_SOURCES
@@ -288,7 +294,10 @@ set(ENGINE_SOURCES
         Source/Runtime/Engine/Private/Network/SocketUtil.cpp
         Source/Runtime/Engine/Private/Network/TCPNetDriver.cpp
         Source/Runtime/Engine/Private/Network/UDPNetDriver.cpp
-		Source/Runtime/Engine/Private/Network/ClientNetwork.cpp
+        Source/Runtime/Engine/Private/Network/ClientNetwork.cpp
+        Source/Runtime/Engine/Private/Network/ClientRole.cpp
+        Source/Runtime/Engine/Private/Network/NetworkRuntime.cpp
+        Source/Runtime/Engine/Private/Network/NetworkAPI.cpp
         Source/Runtime/Engine/Private/GameNetwork/Message/InputMessage.cpp
         Source/Runtime/Engine/Private/GameNetwork/NetInputSync.cpp
         Source/Runtime/Engine/Private/ECS/Systems/IntegrationSystem.cpp
@@ -304,17 +313,17 @@ set(ENGINE_SOURCES
         Source/Runtime/Engine/Private/GameNetwork/Rollback/RollbackManager.cpp
         Source/Runtime/Engine/Private/Prefab/UIPrefab.cpp
         Source/Runtime/Engine/Private/ECS/Systems/UITransformSystem.cpp
-        
 		Source/Runtime/Core/Private/Serialization/UUID.cpp
         Source/Runtime/Engine/Private/Serialization/ComponentRegistry.cpp
         Source/Runtime/Editor/Private/Editor.cpp
         Source/Runtime/Editor/Private/HierarchyPanel.cpp
+        Source/Runtime/Editor/Private/NetworkPanel.cpp
         Source/Runtime/Engine/Private/Server/MatchServerNetwork.cpp
         Source/Runtime/Engine/Private/Server/Session.cpp
         Source/Runtime/Engine/Private/Server/SessionManager.cpp
         Source/Runtime/Engine/Private/Server/Match.cpp
         Source/Runtime/Engine/Private/Server/MatchManager.cpp
-        Source/Runtime/Engine/Private/Server/MatchServer.cpp
+        Source/Runtime/Engine/Private/Server/ServerRole.cpp
         Source/Runtime/Editor/Private/InspectorPanel.cpp
         Source/Runtime/Editor/Private/InspectorDraw.cpp
 		Source/Runtime/Core/Private/Clock/Timer.cpp

@@ -1,5 +1,6 @@
 ﻿#include "MainMenuBar.h"
 
+#include <iostream>
 #include <string>
 #include <entt/entt.hpp>
 
@@ -22,10 +23,10 @@
 #include "Utils/Bitmask/BitmaskOperators.h"
 #include "Utils/FileDialog.h"
 #include "Resource/PathManager.h"
-#include <iostream>
 
 #include "Event/EventDispatcher.h"
 #include "ECS/SystemFramework/ChangeRunModeEvent.h"
+#include "EditorEvents.h"
 
 #include "Profiler/Profiler.h"
 #include "Profiler/ExecutionTime.h"
@@ -38,6 +39,7 @@ namespace tomato
 		if (ImGui::BeginMainMenuBar())
 		{
 			MenuFile(eCtx);
+			MenuView(eCtx);
 			MenuTools(eCtx);
 			MenuProject(eCtx);
 
@@ -82,6 +84,17 @@ namespace tomato
 			if (ImGui::MenuItem("Save As..."))
 				SaveAs(eCtx);
 			
+			ImGui::EndMenu();
+		}
+	}
+
+	void MainMenuBar::MenuView(EditorContext&)
+	{
+		if (ImGui::BeginMenu("View"))
+		{
+			if (ImGui::MenuItem("NetworkHUD", NULL, &showNetworkHUD))
+				EventDispatcher::GetInstance().Enqueue(Event::OnShowNetworkHUD{ showNetworkHUD });
+				
 			ImGui::EndMenu();
 		}
 	}
@@ -259,7 +272,8 @@ namespace tomato
 		auto& path = eCtx.currentScenePath;
 		if (!path.empty())
 		{
-			eCtx.engine_->GetSerializer().LoadState(*eCtx.engine_, path.string().c_str());
+			EventDispatcher::GetInstance().Enqueue(Event::ChangeStateRequest{ path });
+			//eCtx.engine_->GetSerializer().LoadState(*eCtx.engine_, path.string().c_str());
 			/*Serialization::LoadStateScene(
 				eCtx.currentState,
 				path.string().c_str()
