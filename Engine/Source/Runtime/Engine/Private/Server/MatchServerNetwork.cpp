@@ -77,8 +77,8 @@ namespace tomato
 			break;
 
 		case TCPPacketType::MATCH_PEER_TICK_REPORT:
+			std::cout << "::MATCH_PEER_TICK_REPORT\n";
 			HandlePacketRequest(header, reader, client);
-			
 			break;
 		}
 	}

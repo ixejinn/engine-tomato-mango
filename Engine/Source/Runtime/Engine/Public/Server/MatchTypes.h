@@ -3,6 +3,7 @@
 
 #include <typeinfo>
 #include <vector>
+#include <unordered_map>
 
 #include "Network/TCPSocket.h"
 #include "Network/PacketTypes.h"
@@ -14,6 +15,7 @@ namespace tomato
 		constexpr uint8_t		MAX_MATCH_PLAYER = 2;
 		constexpr float			MATCH_WAIT_TIME = 20.0f;
 		constexpr float			CONNECT_TIMEOUT_SEC = 10.0f;
+		constexpr float			TICK_SYNC_TIMEOUT_SEC = 3.0f;
 		constexpr ServerTimeMs	START_SERVER_TIME = 10000;
 	}
 
@@ -99,7 +101,9 @@ namespace tomato
 
 	struct TickSyncRound
 	{
-		std::unordered_map<SessionId, int64_t> reports;	// 누가 어떤 tick을 보고했는지
+		// 누가 어떤 tick을 보고했는지
+		// 첫 report만 인정하기 위해 try_emplace 사용
+		std::unordered_map<SessionId, int64_t> reports;
 		float elapsed{ 0.f };	// 타임아웃 확인
 	};
 

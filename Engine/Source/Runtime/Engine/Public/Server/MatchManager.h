@@ -38,6 +38,8 @@ namespace tomato
 		void FinishIfDone(MatchId matchId); // 끝난 게임 정리
 		void SendTickSync(SessionId to, MatchId matchId, PlayerId leftId, int64_t minTick);
 
+		void UpdateTickRounds(float dt);
+
 		bool CheckPopulation();
 		bool CheckMatchTime(float dt);
 		bool GetMatchRequestFromPQ(MatchRequest& req);

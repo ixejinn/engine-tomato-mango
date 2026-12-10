@@ -21,6 +21,7 @@ namespace tomato
 				std::cout << c.sessionId << " ";
 		}
 
+		UpdateTickRounds(dt);
 		ProcessMatchResult(dt);
 	}
 
@@ -31,26 +32,41 @@ namespace tomato
 			MatchRequestCommand reqCommand;
 			MatchRequestQueue.Dequeue(reqCommand);
 
-			if (reqCommand.action == MatchRequestAction::Enqueue)
+			switch (reqCommand.action)
+			{
+			case MatchRequestAction::Enqueue:
 				HandleEnqueue(reqCommand.sessionId, reqCommand.address, reqCommand.name);
+				break;
 
-			if (reqCommand.action == MatchRequestAction::Cancel)
+			case MatchRequestAction::Cancel:
 				HandleCancel(reqCommand.sessionId);
+				break;
 
-			if (reqCommand.action == MatchRequestAction::Success)
+			case MatchRequestAction::Success:
 				HandleIntroResult(reqCommand.sessionId, reqCommand.matchId, 1);
+				break;
 
-			if (reqCommand.action == MatchRequestAction::Failed)
+			case MatchRequestAction::Failed:
 				HandleIntroResult(reqCommand.sessionId, reqCommand.matchId, 0);
+				break;
 
-			if (reqCommand.action == MatchRequestAction::GameEnd)
+			case MatchRequestAction::GameEnd:
 				HandleGameEnd(reqCommand.sessionId, reqCommand.matchId);
+				break;
 
-			if (reqCommand.action == MatchRequestAction::Leave)
+			case MatchRequestAction::Leave:
 				HandleLeave(reqCommand.sessionId, reqCommand.matchId);
+				break;
 
-			if (reqCommand.action == MatchRequestAction::Disconnect)
+			case MatchRequestAction::Disconnect:
 				HandleDisconnect(reqCommand.sessionId);
+				break;
+
+			case MatchRequestAction::TickReport:
+				HandleTickReport(reqCommand.sessionId, reqCommand.matchId,
+					reqCommand.targetPlayerId, reqCommand.tick);
+				break;
+			}
 		}
 	}
 
@@ -198,18 +214,35 @@ namespace tomato
 
 		states[leftIdx] = MatchPlayerState::Left;
 
+		// InGame인 남은 peer에게 끊긴 peer 상태 정보 전송
 		bool hasInGame = false;
 		for (size_t i = 0; i < players.size(); ++i)
 		{
 			if (states[i] == MatchPlayerState::InGame)
 			{
-				SendPeerStatus(players[i], matchId, static_cast<uint8_t>(leftIdx), PeerState::Left);
+				SendPeerStatus(players[i], matchId, static_cast<PlayerId>(leftIdx), PeerState::Left);
 				hasInGame = true;
 			}
 		}
 
+		// InGame인 남은 peer가 존재하면 끊긴 peer의 tick sync를 위한 round 생성
+		// round(unordered_map): key = 끊긴 peer의 playerId, value = InGame인 peer들의 report
 		if (hasInGame)
-			it->second.tickRounds.try_emplace(static_cast<uint8_t>(leftIdx));
+		{
+			auto& rounds = it->second.tickRounds;
+
+			// leftIdx의 끊김으로 인해 다른 라운드의 완료 조건이 충족될 경우를 대비 기존 라운드 재확인
+			// ex) A가 끊겨서 B, C를 기다리는 중 C가 나간 경우 -> B report만 완료하면 조건 충족
+			// 재확인 과정에서 round가 삭제되므로 복사해서 확인
+			std::vector<PlayerId> pending;
+			for (auto& [id, _] : rounds)
+				pending.push_back(id);
+
+			rounds.try_emplace(static_cast<PlayerId>(leftIdx));
+
+			for (PlayerId id : pending)
+				TryFinishTickRound(matchId, id, false);
+		}
 
 		FinishIfDone(matchId);
 		clientInfo_.erase(client);
@@ -271,7 +304,19 @@ namespace tomato
 			}
 
 			if (hasInGame)
-				mit->second.tickRounds.try_emplace(static_cast<uint8_t>(leftIdx));
+			{
+				auto& rounds = mit->second.tickRounds;
+
+				// 기존 라운드 재확인 (키 복사)
+				std::vector<PlayerId> pending;
+				for (auto& [id, _] : rounds)
+					pending.push_back(id);
+
+				rounds.try_emplace(static_cast<uint8_t>(leftIdx));
+
+				for (PlayerId id : pending)
+					TryFinishTickRound(localMatchId, id, false);
+			}
 
 			FinishIfDone(localMatchId);
 			break;
@@ -319,16 +364,18 @@ namespace tomato
 		if (rit == mit->second.tickRounds.end())
 			return;
 
-		rit->second.reports.try_emplace(client, tick); // 첫 report만 인정
-		TryFinishTickRound(matchId, leftId, false);
+		rit->second.reports.try_emplace(client, tick);	// 첫 report만 인정
+		TryFinishTickRound(matchId, leftId, false);		// 해당 round의 report가 다 모였는지 확인
 	}
 
 	void MatchManager::TryFinishTickRound(MatchId matchId, PlayerId leftId, bool force)
 	{
+		// 존재하지 않는 matchId
 		auto mit = activeMatches_.find(matchId);
 		if (mit == activeMatches_.end())
 			return;
 
+		// 유효하지 않은 leftId
 		auto rit = mit->second.tickRounds.find(leftId);
 		if (rit == mit->second.tickRounds.end())
 			return;
@@ -441,6 +488,22 @@ namespace tomato
 		std::memcpy(sendCmd.get()->data.data(), buf.data(), size);
 
 		NetSendRequestQueue.Emplace(std::move(sendCmd));
+	}
+
+	void MatchManager::UpdateTickRounds(float dt)
+	{
+		for (auto& [matchId, m] : activeMatches_)
+		{
+			std::vector<PlayerId> expired;
+			for (auto& [leftId, round] : m.tickRounds)
+			{
+				if ((round.elapsed += dt) >= MatchConstants::TICK_SYNC_TIMEOUT_SEC)
+					expired.push_back(leftId);
+			}
+
+			for (auto leftId : expired)
+				TryFinishTickRound(matchId, leftId, true);
+		}
 	}
 
 	bool MatchManager::CheckPopulation()
