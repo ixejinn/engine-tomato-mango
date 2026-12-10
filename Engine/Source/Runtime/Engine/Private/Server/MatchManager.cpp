@@ -1,4 +1,4 @@
-﻿#include "Server/MatchManager.h"
+#include "Server/MatchManager.h"
 #include <cstring>
 #include <chrono>
 #include "Network/NetBitWriter.h"
@@ -145,6 +145,7 @@ namespace tomato
 		HandleIntroResult(client, matchId, 0);
 	}
 
+
 	void MatchManager::HandleGameEnd(SessionId client, MatchId matchId)
 	{
 		auto ci = clientInfo_.find(client);
@@ -197,11 +198,18 @@ namespace tomato
 
 		states[leftIdx] = MatchPlayerState::Left;
 
+		bool hasInGame = false;
 		for (size_t i = 0; i < players.size(); ++i)
 		{
 			if (states[i] == MatchPlayerState::InGame)
+			{
 				SendPeerStatus(players[i], matchId, static_cast<uint8_t>(leftIdx), PeerState::Left);
+				hasInGame = true;
+			}
 		}
+
+		if (hasInGame)
+			it->second.tickRounds.try_emplace(static_cast<uint8_t>(leftIdx));
 
 		FinishIfDone(matchId);
 		clientInfo_.erase(client);
@@ -252,11 +260,18 @@ namespace tomato
 			states[leftIdx] = MatchPlayerState::Disconnected;
 
 			// 남은 InGame 플레이어에게 알림
+			bool hasInGame = false;
 			for (size_t i = 0; i < players.size(); ++i)
 			{
 				if (states[i] == MatchPlayerState::InGame)
+				{
 					SendPeerStatus(players[i], localMatchId, static_cast<uint8_t>(leftIdx), PeerState::Disconnected);
+					hasInGame = true;
+				}
 			}
+
+			if (hasInGame)
+				mit->second.tickRounds.try_emplace(static_cast<uint8_t>(leftIdx));
 
 			FinishIfDone(localMatchId);
 			break;
@@ -285,6 +300,72 @@ namespace tomato
 			}
 		}
 		return false;
+	}
+
+	void MatchManager::HandleTickReport(SessionId client, MatchId matchId, PlayerId leftId, int64_t tick)
+	{
+		// 오래된 패킷 방어
+		auto ci = clientInfo_.find(client);
+		if (ci == clientInfo_.end() || ci->second.state != ClientMatchState::InGame ||
+			ci->second.matchId != matchId)
+			return;
+
+		auto mit = activeMatches_.find(matchId);
+		if (mit == activeMatches_.end())
+			return;
+
+		// 이미 마감된 라운드 report
+		auto rit = mit->second.tickRounds.find(leftId);
+		if (rit == mit->second.tickRounds.end())
+			return;
+
+		rit->second.reports.try_emplace(client, tick); // 첫 report만 인정
+		TryFinishTickRound(matchId, leftId, false);
+	}
+
+	void MatchManager::TryFinishTickRound(MatchId matchId, PlayerId leftId, bool force)
+	{
+		auto mit = activeMatches_.find(matchId);
+		if (mit == activeMatches_.end())
+			return;
+
+		auto rit = mit->second.tickRounds.find(leftId);
+		if (rit == mit->second.tickRounds.end())
+			return;
+
+		auto& m = mit->second; // activeMatches_
+		int64_t minTick = std::numeric_limits<int64_t>::max();
+		bool allReported = true, any = false;
+
+		for (size_t i = 0; i < m.players.size(); ++i)
+		{
+			if (m.playerStates[i] != MatchPlayerState::InGame) // 나간 사람 제외
+				continue;
+
+			// 모든 report가 수집됐는지 확인
+			auto r = rit->second.reports.find(m.players[i]);
+			if (r == rit->second.reports.end())
+			{
+				allReported = false;
+				continue;
+			}
+			minTick = std::min(minTick, r->second);
+			any = true;
+		}
+		// 모든 report가 수집되지 않았으면 return
+		if (!allReported && !force)
+			return;
+
+		if (any)
+		{
+			for (size_t i = 0; i < m.players.size(); ++i)
+			{
+				if (m.playerStates[i] == MatchPlayerState::InGame)
+					SendTickSync(m.players[i], matchId, leftId, minTick);
+			}
+		}
+
+		m.tickRounds.erase(rit);
 	}
 
 	void MatchManager::SendCancelResult(SessionId to, bool result)
@@ -339,6 +420,27 @@ namespace tomato
 
 		}
 		activeMatches_.erase(it);
+	}
+
+	void MatchManager::SendTickSync(SessionId to, MatchId matchId, PlayerId leftId, int64_t minTick)
+	{
+		RawBuffer buf{};
+		tomato::NetBitWriter writer{ &buf };
+
+		writer.WriteInt(static_cast<uint16_t>(0), std::numeric_limits<uint16_t>::max()); // packet size 자리 확보
+		writer.WriteInt(static_cast<uint16_t>(TCPPacketType::MATCH_PEER_TICK_SYNC), static_cast<uint16_t>(TCPPacketType::COUNT)); // packet header (type)
+		writer.WriteInt(static_cast<uint16_t>(matchId), std::numeric_limits<uint16_t>::max()); // Match Id
+		writer.WriteInt(static_cast<uint8_t>(leftId), std::numeric_limits<uint8_t>::max());
+		writer.WriteInt(static_cast<int64_t>(minTick), std::numeric_limits<int64_t>::max());
+
+		// write packet size
+		uint16_t size = writer.GetByteSize();
+		memcpy(buf.data(), &size, sizeof(uint16_t));
+
+		auto sendCmd = std::make_unique<SendRequestCommand>(to, size);
+		std::memcpy(sendCmd.get()->data.data(), buf.data(), size);
+
+		NetSendRequestQueue.Emplace(std::move(sendCmd));
 	}
 
 	bool MatchManager::CheckPopulation()

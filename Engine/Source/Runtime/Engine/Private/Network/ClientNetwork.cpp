@@ -447,6 +447,7 @@ namespace tomato
 
             const int64_t lastPeerTick = gameNet_->GetConfirmedTick(*peerId);
 
+            writer.WriteInt(matchID_, std::numeric_limits<MatchId>::max());
             writer.WriteInt(*peerId, std::numeric_limits<PlayerId>::max());
             writer.WriteInt(lastPeerTick, std::numeric_limits<int64_t>::max());
             break;

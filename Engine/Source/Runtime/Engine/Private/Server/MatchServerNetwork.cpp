@@ -77,7 +77,8 @@ namespace tomato
 			break;
 
 		case TCPPacketType::MATCH_PEER_TICK_REPORT:
-			HandlePacketTickReport(header, reader, client);
+			HandlePacketRequest(header, reader, client);
+			
 			break;
 		}
 	}
@@ -88,10 +89,6 @@ namespace tomato
 		MatchRequestQueue.Emplace(client, SocketAddress{}, "", 0, MatchRequestAction::Disconnect);
 
 		sessionMgr_.RemoveSession(client);
-	}
-
-	void MatchServerNetwork::HandlePacketTickReport(TCPPacketType header, NetBitReader& reader, SessionId client)
-	{
 	}
 	
 	void MatchServerNetwork::HandlePacketRequest(TCPPacketType header, NetBitReader& reader, SessionId client)
@@ -154,6 +151,16 @@ namespace tomato
 		{
 			reader.ReadInt(matchId, std::numeric_limits<MatchId>::max());
 			MatchRequestQueue.Emplace(client, addr, name, matchId, MatchRequestAction::Failed);
+			break;
+		}
+
+		case TCPPacketType::MATCH_PEER_TICK_REPORT:
+		{
+			uint8_t target{}; int64_t tick{};
+			reader.ReadInt(matchId, std::numeric_limits<uint16_t>::max());
+			reader.ReadInt(target, std::numeric_limits<uint8_t>::max());
+			reader.ReadInt(tick, std::numeric_limits<int64_t>::max());
+			MatchRequestQueue.Emplace(client, addr, name, matchId, MatchRequestAction::TickReport, target, tick);
 			break;
 		}
 		}

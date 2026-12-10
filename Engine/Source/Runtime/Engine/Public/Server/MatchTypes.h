@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_MATCH_TYPES_H
+#ifndef MANGO_MATCH_TYPES_H
 #define MANGO_MATCH_TYPES_H
 
 #include <typeinfo>
@@ -29,6 +29,8 @@ namespace tomato
 		Leave,
 		Disconnect,
 
+		TickReport,
+
 		COUNT
 	};
 
@@ -39,6 +41,10 @@ namespace tomato
 		std::string name;
 		MatchId matchId;
 		MatchRequestAction action;
+
+		// TickReport 용
+		PlayerId targetPlayerId{ 0 }; 
+		int64_t tick{ -1 };
 	};
 
 	struct SendRequestCommand
@@ -91,11 +97,18 @@ namespace tomato
 		MatchId matchId;
 	};
 
+	struct TickSyncRound
+	{
+		std::unordered_map<SessionId, int64_t> reports;	// 누가 어떤 tick을 보고했는지
+		float elapsed{ 0.f };	// 타임아웃 확인
+	};
+
 	struct ActiveMatch
 	{
 		MatchId matchId;
 		std::vector<SessionId> players; // 인덱스 = playerId
 		std::vector<MatchPlayerState> playerStates;
+		std::unordered_map<PlayerId, TickSyncRound> tickRounds;	// key = 끊긴 playerId
 	};
 }
 
