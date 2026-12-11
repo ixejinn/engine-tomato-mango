@@ -209,7 +209,7 @@ namespace tomato
 			//uint16_t readSize{ 0 }, readType{ 0 };
 			//rd.ReadInt(readSize, std::numeric_limits<uint16_t>::max());
 			//rd.ReadInt(readType, static_cast<uint16_t>(TCPPacketType::COUNT));
-			std::cout << __FUNCTION__ << '\n';
+			//std::cout << __FUNCTION__ << '\n';
 			//std::cout << sendCommand->sessionId << " " << int(readSize) << " " << int(readType) << '\n';
 		}
 	}
@@ -234,7 +234,7 @@ namespace tomato
 			int sent = socket->Send(session->sendBuffer.data(), session->sendBuffer.size());
 			if (sent > 0)
 			{
-				std::cout << __FUNCTION__ << '\n';
+				//std::cout << __FUNCTION__ << '\n';
 				//
 				//tomato::NetBitReader rd{ session->sendBuffer.data(), static_cast<int16_t>(session->sendBuffer.size()) };
 				//uint16_t readSize{ 0 }, readType{ 0 };

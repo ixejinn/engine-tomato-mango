@@ -277,7 +277,7 @@ namespace tomato
             int received = server_.RecvPacket(segment, MAX_PACKET_SIZE);
             if (received > 0) //parsing
             {
-                std::cout << __FUNCTION__<<'\n';
+                //std::cout << __FUNCTION__<<'\n';
                 recvBuffer.insert(recvBuffer.end(), segment, segment + received);
 
                 while (recvBuffer.size() >= sizeof(uint16_t))
@@ -585,7 +585,21 @@ namespace tomato
 
     void ClientNetwork::HandleMatchPeerSyncPacket(NetBitReader& reader)
     {
+        if (netState_ != ClientNetworkState::NSS_Starting &&
+            netState_ != ClientNetworkState::NSS_Playing) return;
 
+        uint16_t readMatchId{ 0 };
+        uint8_t readLeftPeerId{ 0 };
+        int64_t readTick{ -1 };
+        
+        reader.ReadInt(readMatchId, std::numeric_limits<uint16_t>::max()); // Match Id
+        reader.ReadInt(readLeftPeerId, std::numeric_limits<uint8_t>::max());
+        reader.ReadInt(readTick, std::numeric_limits<int64_t>::max());
+
+        // 각각 유효한 값들인지 확인 후 사용
+        std::cout << "[Peer Sync Packet] match: " << (int)readMatchId
+            << " | peer id: " << (int)readLeftPeerId
+            << " | tick: " << (int)readTick << '\n';
     }
 
     std::vector<PeerInfo> ClientNetwork::GetPeerInfos() const
