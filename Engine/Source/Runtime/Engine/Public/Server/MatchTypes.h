@@ -13,11 +13,11 @@ namespace tomato
 {
 	namespace MatchConstants
 	{
-		constexpr uint8_t		MAX_MATCH_PLAYER = 3;
-		constexpr float			MATCH_WAIT_TIME = 20.0f;
-		constexpr float			CONNECT_TIMEOUT_SEC = 10.0f;
-		constexpr float			TICK_SYNC_TIMEOUT_SEC = 3.0f;
-		constexpr ServerTimeMs	START_SERVER_TIME = 10000;
+		inline constexpr uint8_t		MAX_MATCH_PLAYER = 3;
+		inline constexpr float			MATCH_WAIT_TIME = 20.0f;
+		inline constexpr float			CONNECT_TIMEOUT_SEC = 10.0f;
+		inline constexpr float			TICK_SYNC_TIMEOUT_SEC = 3.0f;
+		inline constexpr ServerTimeMs	START_SERVER_TIME = 10000;
 	}
 
 	enum class MatchRequestAction : uint8_t

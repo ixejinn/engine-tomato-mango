@@ -26,7 +26,7 @@ X(Wave2,   1 << 2, "Wave2")
         const char* name;
     };
 
-    static constexpr CollisionLayerMeta CollisionLayerMetas[] =
+    inline constexpr CollisionLayerMeta CollisionLayerMetas[] =
     {
 #define X(Enum, Value, Display) {CollisionLayer::Enum, Display},
         TMT_COLLISION_LAYER_LIST(X)

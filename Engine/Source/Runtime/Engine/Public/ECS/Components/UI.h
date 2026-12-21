@@ -29,7 +29,7 @@ namespace tomato
 		RenderMode mode;
 		const char* name;
 	};
-	static constexpr UIRenderModeMeta UIRenderModeMetas[] =
+	inline constexpr UIRenderModeMeta UIRenderModeMetas[] =
 	{
 #define X(Enum, Display) { RenderMode::Enum, Display },
 		TMT_RENDERMODE_TYPE_LIST(X)
@@ -77,7 +77,7 @@ namespace tomato
 		const char* name;
 	};
 
-	static constexpr UITypeMeta UITypeMetas[] =
+	inline constexpr UITypeMeta UITypeMetas[] =
 	{
 #define X(Enum, Display) { UIType::Enum, Display },
 		TMT_UI_TYPE_LIST(X)

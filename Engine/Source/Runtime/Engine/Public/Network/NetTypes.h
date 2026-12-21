@@ -1,4 +1,4 @@
-#ifndef MANGO_NETTYPES_H
+﻿#ifndef MANGO_NETTYPES_H
 #define MANGO_NETTYPES_H
 
 #include <cstdint>
@@ -21,7 +21,7 @@ namespace tomato
 
 	/// Maximum payload byte size.
 	/// IP fragmentation을 피하기 위해 MTU 미만으로 제한.
-	constexpr uint16_t MAX_PACKET_SIZE{ 1024 };
+	inline constexpr uint16_t MAX_PACKET_SIZE{ 1024 };
 	/// Raw byte buffer for network
 	using RawBuffer = std::array<uint8_t, MAX_PACKET_SIZE>;
 }

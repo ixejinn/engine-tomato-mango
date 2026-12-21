@@ -14,6 +14,11 @@
 
 namespace tomato
 {
+    namespace
+    {
+        constexpr float HALF_COLLISION_SKIN{COLLISION_SKIN * 0.5f};
+    }
+
     void BroadPhase::FindContactPairCandidates(entt::registry& reg, std::vector<ContactPair>& candidates)
     {
         filterEntries_.clear();

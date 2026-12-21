@@ -3,7 +3,7 @@
 
 namespace tomato
 {
-    constexpr int MAX_MATCH_PLAYERS{4};
+    inline constexpr int MAX_MATCH_PLAYERS{4};
 }
 
 #endif //MANGO_GAMEPLAYCONFIG_H

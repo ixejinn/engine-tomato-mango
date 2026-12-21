@@ -3,7 +3,7 @@
 
 namespace tomato
 {
-    constexpr int PROFILER_SAMPLE_COUNT{256};
+    inline constexpr int PROFILER_SAMPLE_COUNT{256};
 }
 
 #endif //MANGO_PROFILERCONFIG_H
