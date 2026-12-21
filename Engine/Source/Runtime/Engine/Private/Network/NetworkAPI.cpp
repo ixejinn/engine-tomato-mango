@@ -13,11 +13,8 @@ namespace tomato
 		auto* net = Net();
 		if (!net) return;
 
-		if (!net->ConnectToServer())
-		{
-			std::cout << "Can not Connect Server. Please check if the server is active.\n";
+		if (!rt_.EnsureConnected())
 			return;
-		}
 
 		net->RequestMatch();
 	}
@@ -77,6 +74,11 @@ namespace tomato
 	{
 		auto* n = Net();
 		return n ? n->GetNetState() : ClientNetworkState::NSS_Uninitialized;
+	}
+
+	std::string NetworkAPI::GetServerAddress() const
+	{
+		return rt_.GetServerIP();
 	}
 
 	uint16_t NetworkAPI::GetLocalUdpPort() const

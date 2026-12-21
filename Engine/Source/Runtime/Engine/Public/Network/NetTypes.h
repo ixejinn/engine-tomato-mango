@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_NETTYPES_H
+#ifndef MANGO_NETTYPES_H
 #define MANGO_NETTYPES_H
 
 #include <cstdint>

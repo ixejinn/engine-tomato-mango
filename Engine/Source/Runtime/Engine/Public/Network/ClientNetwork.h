@@ -85,6 +85,7 @@ namespace tomato
         std::vector<PeerInfo> GetPeerInfos() const;
 
         void SetGameNet(GameNetSession* gameNet) { gameNet_ = gameNet; }
+        bool IsConnected() const { return connectedToServer; }
 
     private:
         void SetNetState(ClientNetworkState state) { netState_ = state; }

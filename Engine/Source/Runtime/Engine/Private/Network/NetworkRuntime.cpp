@@ -1,4 +1,5 @@
 #include "Network/NetworkRuntime.h"
+#include <WS2tcpip.h>
 
 namespace tomato
 {
@@ -8,12 +9,7 @@ namespace tomato
 		client_->GameNet().SetState(currentState);
 		client_->Start();
 
-		if (!client_->Network().ConnectToServer())
-		{
-			std::cout << "Can not Connect Server. Please check if the server is active and try again.\n";
-			return;
-		}
-		//client_->Network().RequestMatch();
+		EnsureConnected(); // 실패해도 클라이언트 모드 유지, 매치 요청 시 다시 서버 연결 시도
 	}
 
 	void NetworkRuntime::EnableServer()
@@ -128,5 +124,39 @@ namespace tomato
 	{
 		if (!client_) return;
 		client_->Rollback().Rollback(ctx);
+	}
+
+	bool NetworkRuntime::EnsureConnected()
+	{
+		if (!client_) return false;
+
+		auto& net = client_->Network();
+		if (net.IsConnected())
+			return true;
+
+		std::string ip = serverIP_;
+		if (ip == "localhost")
+			ip = "127.0.0.1";
+
+		in_addr tmp{};
+		if (inet_pton(AF_INET, ip.c_str(), &tmp) != 1) // IP 형식 확인
+		{
+			std::cout << "Invalid server IP: " << ip << '\n';
+			return false;
+		}
+
+		SocketAddress addr{ ip.c_str(), serverPort_ };
+		if (!net.ConnectToServer(&addr))
+		{
+			std::cout << "Can not Connect Server. Please check if the server is active and try again.\n";
+			return false;
+		}
+
+		return true;
+	}
+	void NetworkRuntime::SetServerAddress(std::string ip, uint16_t port)
+	{
+		serverIP_ = std::move(ip);
+		serverPort_ = port;
 	}
 }

@@ -1,6 +1,8 @@
 #include "NetworkPanel.h"
 
 #include "Services/Window.h"
+#include "Engine/Engine.h"
+
 #include "GLFW/glfw3.h"
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
@@ -43,25 +45,29 @@ namespace tomato
 
 	void NetworkPanel::DrawNetworkModeButton(EditorContext& eCtx)
 	{
+		static char buf[128] = "localhost"; // 127.0.0.1
 		if (ImGui::Button("LAN Host (Server + Client)", ImVec2(200, 20)))
 		{
 			client = true;
 			server = true;
+			EventDispatcher::Frame().Enqueue(Event::SetServerAddressRequest{ buf, uint16_t(7777) });
 			EventDispatcher::Frame().Enqueue(Event::NetworkModeRequest{ client, server }); // { client, server }
 		}
+
 		if (ImGui::Button("LAN Client", ImVec2(80, 20)))
 		{
 			client = true;
+			EventDispatcher::Frame().Enqueue(Event::SetServerAddressRequest{ buf, uint16_t(7777) });
 			EventDispatcher::Frame().Enqueue(Event::NetworkModeRequest{ client, false });
 		}
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(112);
-		static char buf[128] = "localhost";
 		ImGui::InputText("##localhost", buf, IM_COUNTOF(buf));
-		ImGui::TextColored(ImVec4(0.f, 0.f, 0.f, 1.f), "%s", buf);
+
 		if (ImGui::Button("LAN Match Server Only", ImVec2(200, 20)))
 		{
 			server = true;
+			EventDispatcher::Frame().Enqueue(Event::SetServerAddressRequest{ buf, uint16_t(7777) });
 			EventDispatcher::Frame().Enqueue(Event::NetworkModeRequest{ false, server });
 		}
 	}
@@ -69,8 +75,10 @@ namespace tomato
 	{
 		// @TODO : show address
 		ImGui::Text("Client: address ="); ImGui::SameLine();
-		ImGui::Text("localhost port ="); ImGui::SameLine();
-		ImGui::Text("7777");
+		ImGui::TextColored(ImVec4(0.f, 0.f, 0.f, 1.f), "%s", eCtx.engine_->Network().GetServerAddress().c_str());
+		/*ImGui::Text("localhost port ="); ImGui::SameLine();
+		ImGui::TextColored(ImVec4(0.f, 0.f, 0.f, 1.f), "%d", eCtx.engine_->Network().GetLocalUdpPort());*/
+		//ImGui::Text("7777");
 
 		if (ImGui::Button("Stop Client", ImVec2(200, 20)))
 		{
@@ -82,7 +90,7 @@ namespace tomato
 	{
 		ImGui::Text("Server: address ="); ImGui::SameLine();
 		ImGui::Text("localhost port ="); ImGui::SameLine();
-		ImGui::Text("7777");
+		//ImGui::Text("7777");
 		if (ImGui::Button("Stop Server", ImVec2(200, 20)))
 		{
 			server = false;
