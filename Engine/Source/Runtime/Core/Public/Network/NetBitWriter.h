@@ -26,7 +26,7 @@ namespace tomato
          * @param out Pointer of raw byte buffer to be sent to the network.
          */
         explicit NetBitWriter(RawBuffer* out)
-            : buffer_(out->data()), byteNum_(MAX_PACKET_SIZE), bitPos_(0) {}
+            : buffer_(out->data()), byteCount_(MaxPacketSize), bitPos_(0) {}
 
         /**
          * @brief Writes an integer value with the range [0, maxValue) to buffer.
@@ -55,7 +55,7 @@ namespace tomato
         void SerializeInt(int64_t value, int64_t maxValue);
 
         uint8_t* buffer_{ nullptr };
-        int16_t byteNum_;
+        int16_t byteCount_;
         int16_t bitPos_{ -1 };
     };
 }

@@ -103,7 +103,7 @@ namespace tomato
 		void DeactivateRemovedPlayers(Tick tick);
 
 	private:
-        static constexpr Tick NOT_REMOVED = std::numeric_limits<Tick>::max();
+        static constexpr Tick NotRemoved = std::numeric_limits<Tick>::max();
 
 		/// 원격 플레이어 한 명에 대한 입력 수신 상태
 		struct PeerInputStatus
@@ -119,7 +119,7 @@ namespace tomato
 			Tick ackedTick{-1};
 
             /// 플레이어가 제거되는 시점의 틱
-			Tick removeTick{NOT_REMOVED};
+			Tick removeTick{NotRemoved};
 
 			/// 수신 여부 확인용 (received[t] == t 이면 t틱의 입력 수신 완료)
 			Timeline<Tick> received;
@@ -139,7 +139,7 @@ namespace tomato
 		/// tick 이전에 받았던 가장 최근의 실제 원격 입력을 반환 (예측 기준으로 사용하기 위함)
 		ActionSnapshot FindLatestReceivedInput(PlayerId id, Tick tick) const;
 
-		std::array<PeerInputStatus, MAX_MATCH_PLAYERS> peers_;
+		std::array<PeerInputStatus, MaxMatchPlayers> peers_;
 
 		State* state_{ nullptr };
 		ClientNetwork* network_{ nullptr };

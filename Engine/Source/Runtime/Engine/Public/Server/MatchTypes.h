@@ -5,6 +5,7 @@
 #include <vector>
 #include <unordered_map>
 
+#include "Engine/GameplayConfig.h"
 #include "Simulation/Tick/TickFwd.h"
 #include "Network/TCPSocket.h"
 #include "Network/PacketTypes.h"
@@ -13,11 +14,11 @@ namespace tomato
 {
 	namespace MatchConstants
 	{
-		inline constexpr uint8_t		MAX_MATCH_PLAYER = 3;
-		inline constexpr float			MATCH_WAIT_TIME = 20.0f;
-		inline constexpr float			CONNECT_TIMEOUT_SEC = 10.0f;
-		inline constexpr float			TICK_SYNC_TIMEOUT_SEC = 3.0f;
-		inline constexpr ServerTimeMs	START_SERVER_TIME = 10000;
+		// inline constexpr uint8_t		MAX_MATCH_PLAYER = 3;  Engine/GameplayConfig.h의 MaxMatchPlayers 사용하도록 수정
+		inline constexpr float			MatchWaitTime      = 20.0f;
+		inline constexpr float			ConnectTimeoutSec  = 10.0f;
+		inline constexpr float			TickSyncTimeoutSec = 3.0f;
+		inline constexpr ServerTimeMs	StartServerTime    = 10000;
 	}
 
 	enum class MatchRequestAction : uint8_t
@@ -77,7 +78,7 @@ namespace tomato
 	{
 		MatchId matchId;
 		MatchState state;
-		uint8_t playerNum;
+		uint8_t playerCount;
 		std::vector<MatchRequest> players;
 	};
 

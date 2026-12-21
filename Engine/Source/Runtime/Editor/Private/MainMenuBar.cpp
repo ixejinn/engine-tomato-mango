@@ -423,8 +423,8 @@ namespace tomato
 		profiler.Update();
 
 		size_t currFrame = profiler.GetFrameCnt();
-		size_t offset = currFrame - PROFILER_SAMPLE_COUNT;
-		if (currFrame < PROFILER_SAMPLE_COUNT)
+		size_t offset = currFrame - ProfilerSampleCount;
+		if (currFrame < ProfilerSampleCount)
 			offset = 0;
 
 		// Create ImGui window
@@ -442,7 +442,7 @@ namespace tomato
 
 				ImPlot::SetupAxisLimitsConstraints(ImAxis_Y1, 0, INFINITY);
 				ImPlot::SetupAxisLimits(ImAxis_Y1, 0, 20000, ImPlotCond_Once);
-				ImPlot::SetupAxisLimits(ImAxis_X1, 0, PROFILER_SAMPLE_COUNT, ImPlotCond_Always);
+				ImPlot::SetupAxisLimits(ImAxis_X1, 0, ProfilerSampleCount, ImPlotCond_Always);
 
 				auto view = registry.view<ExecutionTimeHistoryComponent>();
 				for (auto [e, exeHistory] : view.each())
@@ -455,9 +455,9 @@ namespace tomato
 					if (registry.all_of<TotalFrameTag>(e))
 					{
 						spec.FillAlpha = 0.35f;
-						ImPlot::PlotShaded(exeHistory.name.data(), data, PROFILER_SAMPLE_COUNT, INFINITY, 1, 0, spec);
+						ImPlot::PlotShaded(exeHistory.name.data(), data, ProfilerSampleCount, INFINITY, 1, 0, spec);
 					}
-					ImPlot::PlotLine(exeHistory.name.data(), data, PROFILER_SAMPLE_COUNT, 1, 0, spec);
+					ImPlot::PlotLine(exeHistory.name.data(), data, ProfilerSampleCount, 1, 0, spec);
 				}
 
 				ImPlot::EndPlot();

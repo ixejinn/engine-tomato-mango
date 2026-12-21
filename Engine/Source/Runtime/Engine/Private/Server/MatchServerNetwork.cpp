@@ -272,7 +272,7 @@ namespace tomato
 		readBlockSockets.push_back(listenSocket);
 		std::vector<TCPSocketPtr> readableSockets;
 
-		uint8_t segment[MAX_PACKET_SIZE]{};
+		uint8_t segment[MaxPacketSize]{};
 		while (isThreadRunning)
 		{
 			if (SocketUtil::Select(&readBlockSockets, &readableSockets,
@@ -297,7 +297,7 @@ namespace tomato
 				else // 기존 연결에서 수신한 데이터 처리
 				{
 					SessionId id = sessionMgr_.GetSessionId(socket);
-					int dataReceived = socket->Receive(segment, MAX_PACKET_SIZE);
+					int dataReceived = socket->Receive(segment, MaxPacketSize);
 
 					if (dataReceived > 0)
 					{

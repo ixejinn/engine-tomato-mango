@@ -25,7 +25,7 @@ namespace tomato
         const char* name;
     };
 
-    inline constexpr ParticleEmitterShapeMeta particleEmitterShapeMetas[]
+    inline constexpr ParticleEmitterShapeMeta ParticleEmitterShapeMetas[]
     {
 #define X(Enum, Display) {ParticleEmitterShape::Enum, Display},
         TMT_PARTICLE_EMITTER_SHAPE_LIST(X)
@@ -61,7 +61,7 @@ namespace tomato
         const char* name;
     };
 
-    inline constexpr ParticleSimulationSpaceMeta particleSimulationSpaceMetas[]
+    inline constexpr ParticleSimulationSpaceMeta ParticleSimulationSpaceMetas[]
             {
 #define X(Enum, Display) {ParticleSimulationSpace::Enum, Display},
         TMT_PARTICLE_SIMULATION_SPACE_LIST(X)

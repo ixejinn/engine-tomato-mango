@@ -1,9 +1,11 @@
 ﻿#ifndef MANGO_GAMEPLAYCONFIG_H
 #define MANGO_GAMEPLAYCONFIG_H
 
+#include <cstdint>
+
 namespace tomato
 {
-    inline constexpr int MAX_MATCH_PLAYERS{4};
+    inline constexpr uint8_t MaxMatchPlayers{4};
 }
 
 #endif //MANGO_GAMEPLAYCONFIG_H

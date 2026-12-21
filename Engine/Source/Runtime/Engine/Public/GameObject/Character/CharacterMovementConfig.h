@@ -5,8 +5,8 @@
 
 namespace tomato
 {
-    inline constexpr uint8_t JUMP_COUNT_MAX{2};
-    inline constexpr float JUMP_SPEED{10.f};
+    inline constexpr uint8_t MaxJumps{2};
+    inline constexpr float JumpSpeed{10.f};
 }
 
 #endif //MANGO_CHARACTERMOVEMENTCONFIG_H

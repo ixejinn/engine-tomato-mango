@@ -8,8 +8,10 @@
 
 #include "Resource/PathManager.h"
 
-namespace tomato {
-    struct Glyph {
+namespace tomato
+{
+    struct Glyph
+    {
         glm::ivec2 size;
         glm::ivec2 bearing;
         unsigned int advance;
@@ -28,14 +30,15 @@ namespace tomato {
      * - A Projection Matrix (e.g., Orthographic) is required to calculate
      * the correct text position on the screen.
      */
-    class Font {
+    class Font
+    {
     public:
-        constexpr static const char* PrimitiveName = "SpoqaHanSansNeo-Medium";
-        constexpr static const char* defaultFontPath = "Resources\\Engine\\Assets\\Fonts\\SpoqaHanSansNeo-Medium.ttf";
+         static constexpr const char* PrimitiveName = "SpoqaHanSansNeo-Medium";
+         static constexpr const char* DefaultFontPath = "Resources\\Engine\\Assets\\Fonts\\SpoqaHanSansNeo-Medium.ttf";
 
     private:
         //Font(const char* path = defaultPath);
-        Font(const std::filesystem::path& path = defaultFontPath);
+        Font(const std::filesystem::path& path = DefaultFontPath);
 
     public:
         ~Font();
@@ -43,7 +46,7 @@ namespace tomato {
         static void Initialize();
         static void Cleanup();
         //static void Create(const char* path = defaultPath);
-        static void Create(const std::filesystem::path& path = defaultFontPath);
+        static void Create(const std::filesystem::path& path = DefaultFontPath);
 
         const Glyph& GetGlyph(char32_t codepoint);
         glm::vec2 MeasureText(const std::u32string& text, float size);

@@ -33,7 +33,7 @@ namespace tomato::CharacterMovement
             EventDispatcher::Simulation().Enqueue(
                     LandingEvent{
                         root1, event.reg, event.reg->get<TransformComponent>(root1).GetWorldPosition(),
-                        JUMP_COUNT_MAX - move1->jumpCnt, event.reg->all_of<CharacterTag>(root2)});
+                        MaxJumps - move1->jumpCnt, event.reg->all_of<CharacterTag>(root2)});
             Land(*event.reg, root1, *move1, *vel1);
         }
 
@@ -42,7 +42,7 @@ namespace tomato::CharacterMovement
             EventDispatcher::Simulation().Enqueue(
                     LandingEvent{
                         root2, event.reg, event.reg->get<TransformComponent>(root2).GetWorldPosition(),
-                        JUMP_COUNT_MAX - move2->jumpCnt, event.reg->all_of<CharacterTag>(root1)});
+                        MaxJumps - move2->jumpCnt, event.reg->all_of<CharacterTag>(root1)});
             Land(*event.reg, root2, *move2, *vel2);
         }
     }

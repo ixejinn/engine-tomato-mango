@@ -29,7 +29,7 @@ namespace tomato
     {
         ConnectInputChain();
 
-        localPlayers_.reserve(MAX_MATCH_PLAYERS);
+        localPlayers_.reserve(MaxMatchPlayers);
         localPlayers_.emplace_back(0);
 
         InitializeSerialization();
@@ -134,7 +134,7 @@ namespace tomato
         if (GetNetMode() == NetMode::NM_Client)
             return nullptr;
 
-        if (playerIdx < 0 || playerIdx >= MAX_MATCH_PLAYERS)
+        if (playerIdx < 0 || playerIdx >= MaxMatchPlayers)
             return nullptr;
 
         for (const auto& localPlayer : localPlayers_)
@@ -201,7 +201,7 @@ namespace tomato
 
     void Engine::FixedUpdate(TickClock& tc, const TickPolicy policy, SimContext& simCtx, RunMode mode)
     {
-        int cnt = tc.GetSimulateNum(policy);
+        int cnt = tc.GetSimulationCount(policy);
         while (cnt--)
         {
             simCtx.tick = tc.GetTick();

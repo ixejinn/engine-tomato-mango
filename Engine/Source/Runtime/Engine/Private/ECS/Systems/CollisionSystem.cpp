@@ -19,6 +19,8 @@
 
 namespace
 {
+    constexpr int ExitCount = 2;
+
     glm::vec3 ComputeSlideVector(const glm::vec3& v, const glm::vec3& n)
     {
         const float dot = glm::dot(v, n);
@@ -106,7 +108,7 @@ namespace tomato
                     }
                 }
 
-                contactCache[candidate].exitCnt = EXIT_CNT;
+                contactCache[candidate].exitCnt = ExitCount;
             }
         }
 
@@ -208,7 +210,7 @@ namespace tomato
 
         // Move
         COL_RESOLVE_LOG("      pos before: " << glm::to_string(trf.GetLocalPosition()));
-        trf.AddPosition(vel.Get() * FIXED_DELTA_TIME * hitTime + normal * COLLISION_SKIN * weight);
+        trf.AddPosition(vel.Get() * FixedDeltaTime * hitTime + normal * CollisionSkin * weight);
         COL_RESOLVE_LOG("      pos after : " << glm::to_string(trf.GetLocalPosition()));
 
         // Slide
@@ -229,7 +231,7 @@ namespace tomato
 
         // Move
         COL_RESOLVE_LOG("      pos before: " << glm::to_string(trf.GetLocalPosition()));
-        float moveDist = COLLISION_SKIN - distance;
+        float moveDist = CollisionSkin - distance;
         if (moveDist > 0)
             trf.AddPosition(normal * moveDist * weight);
         COL_RESOLVE_LOG("      pos after : " << glm::to_string(trf.GetLocalPosition()));

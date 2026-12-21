@@ -9,9 +9,6 @@ namespace tomato
     {
     public:
         void Update(SimContext& simCtx) override;
-
-    private:
-        static constexpr float VELOCITY_SQ_EPSILON = 1e-6f;
     };
 }
 

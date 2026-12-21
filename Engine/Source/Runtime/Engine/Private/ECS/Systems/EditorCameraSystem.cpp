@@ -35,8 +35,8 @@ namespace tomato
             {
                 resetTrf_ = false;
 
-                camPos = INIT_POS;
-                camRad = INIT_RAD;
+                camPos = InitPos;
+                camRad = InitRad;
 
                 auto& trf = registry.get<TransformComponent>(renderCtx.editorCam);
                 trf.SetPosition(camPos);
@@ -102,8 +102,8 @@ namespace tomato
         glm::vec2 deltaCursorPos = currCursorPos - preCursorPos;
         preCursorPos = currCursorPos;
 
-        const float yawDelta = glm::atan(deltaCursorPos.x, MOUSE_LOOK_SENSITIVITY_DIST);
-        const float pitchDelta = glm::atan(deltaCursorPos.y, MOUSE_LOOK_SENSITIVITY_DIST);
+        const float yawDelta = glm::atan(deltaCursorPos.x, MouseLookSensitivityDist);
+        const float pitchDelta = glm::atan(deltaCursorPos.y, MouseLookSensitivityDist);
 
         camRad.y -= yawDelta;
         camRad.x -= pitchDelta;
@@ -128,7 +128,7 @@ namespace tomato
         const float len = glm::length(dir);
         if (len > 1)
             dir /= len;
-        dir *= CAMERA_MOVE_SPEED * FIXED_DELTA_TIME;
+        dir *= CameraMoveSpeed * FixedDeltaTime;
 
         const auto quat = glm::quat(camRad);
         const glm::vec3 r = quat * glm::vec3(1, 0, 0);
@@ -182,7 +182,7 @@ namespace tomato
             keyBoardDir /= keyBoardDirLen;
 
         glm::vec3 dir = cursorDir * 0.5f + keyBoardDir * 0.5f;
-        dir *= CAMERA_MOVE_SPEED * FIXED_DELTA_TIME;
+        dir *= CameraMoveSpeed * FixedDeltaTime;
 
         const auto quat = glm::quat(camRad);
         const glm::vec3 r = quat * glm::vec3(1, 0, 0);

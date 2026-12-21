@@ -61,7 +61,7 @@ namespace tomato
             simplex.push_back(supportP);
 
             maxDistSq = std::max(maxDistSq, glm::length2(supportP));
-            if (glm::dot(-closestP, supportP) < RELATIVE_TOLERANCE_SQ * maxDistSq)
+            if (glm::dot(-closestP, supportP) < RelativeToleranceSq * maxDistSq)
                 return false;   // 심플렉스를 더 수렴시켜도 원점에 도달할 수 없으므로 비충돌
         }
         return true;
@@ -113,7 +113,7 @@ namespace tomato
 
         float maxDistSq = glm::length2(closestP);
         int iteration = 0;
-        while (glm::length2(closestP) - glm::dot(closestP, supportP) > RELATIVE_TOLERANCE_SQ * maxDistSq
+        while (glm::length2(closestP) - glm::dot(closestP, supportP) > RelativeToleranceSq * maxDistSq
             && iteration++ < 20)
         {
             simplex.push_back(supportP);
@@ -136,7 +136,7 @@ namespace tomato
         }
 
         const float lengthSq = glm::length2(closestP);
-        if (lengthSq > RELATIVE_TOLERANCE_SQ * maxDistSq)
+        if (lengthSq > RelativeToleranceSq * maxDistSq)
         {
             const float length = glm::sqrt(lengthSq);
             auto normal = closestP / length;
@@ -184,7 +184,7 @@ namespace tomato
 
         float maxDistSq = glm::length2(searchDir);
         int iteration = 0;
-        while (glm::length2(searchDir) > RELATIVE_TOLERANCE_SQ * maxDistSq // searchDir의 크기가 충분히 큰 경우에만 반복
+        while (glm::length2(searchDir) > RelativeToleranceSq * maxDistSq // searchDir의 크기가 충분히 큰 경우에만 반복
             && iteration++ < 20)
         {
             glm::vec3 supportP = GetSupportPoint(searchDir, colA, trfA, colB, trfB);    // (절대)
@@ -250,7 +250,7 @@ namespace tomato
             return true;
 
         // Scale-dependent termination may produce unreliable results at close distances
-        return result.distance * result.distance <= SAFETY_COEF_SQ * RELATIVE_TOLERANCE_SQ * result.maxDistSq;
+        return result.distance * result.distance <= SafetyCoefSq * RelativeToleranceSq * result.maxDistSq;
     }
 
     glm::vec3 GJK::Support(

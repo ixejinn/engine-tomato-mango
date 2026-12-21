@@ -14,8 +14,8 @@ namespace tomato
 		{
 			MatchContext ctx;
 			CreateMatchContext(ctx);
-			matches.try_emplace(ctx.matchId, ctx);
-			matchPlayerNum = 0;
+			matches_.try_emplace(ctx.matchId, ctx);
+			matchPlayerCount_ = 0;
 
 			for (const auto& c : ctx.players)
 				std::cout << c.sessionId << " ";
@@ -27,10 +27,10 @@ namespace tomato
 
 	void MatchManager::ProcessMatchRequest()
 	{
-		while (!MatchRequestQueue.Empty())
+		while (!matchRequestQueue_.Empty())
 		{
 			MatchRequestCommand reqCommand;
-			MatchRequestQueue.Dequeue(reqCommand);
+			matchRequestQueue_.Dequeue(reqCommand);
 
 			switch (reqCommand.action)
 			{
@@ -85,11 +85,11 @@ namespace tomato
 			.retryCount = 0,
 		};
 
-		requests.try_emplace(client, mRequest);
+		requests_.try_emplace(client, mRequest);
 		clientInfo_[client] = { ClientMatchState::Queued, 0 };
-		pq.emplace(mRequest);
+		pq_.emplace(mRequest);
 
-		waitTime = 0.f;
+		waitTime_ = 0.f;
 	}
 
 	void MatchManager::HandleCancel(SessionId client)
@@ -121,7 +121,7 @@ namespace tomato
 			break;
 
 		case ClientMatchState::Queued:
-			requests.erase(client);
+			requests_.erase(client);
 			clientInfo_.erase(client); // 취소한 사람은 Idle로 변경 (재큐잉 대상에서 제외)
 			SendCancelResult(client, true);
 			break;
@@ -144,8 +144,8 @@ namespace tomato
 	void MatchManager::HandleIntroResult(SessionId client, MatchId matchId, int set)
 	{
 		std::cout << __FUNCTION__ << '\n';
-		auto it = matches.find(matchId);
-		if (it != matches.end())
+		auto it = matches_.find(matchId);
+		if (it != matches_.end())
 		{
 			int idx = it->second.GetPlayerId(client);
 			if (idx < 0)
@@ -260,7 +260,7 @@ namespace tomato
 		switch (state)
 		{
 		case ClientMatchState::Queued:
-			requests.erase(client);
+			requests_.erase(client);
 			break;
 
 		case ClientMatchState::Matching:
@@ -431,7 +431,7 @@ namespace tomato
 		auto sendCmd = std::make_unique<SendRequestCommand>(to, size);
 		std::memcpy(sendCmd.get()->data.data(), buf.data(), size);
 
-		NetSendRequestQueue.Emplace(std::move(sendCmd));
+		netSendRequestQueue_.Emplace(std::move(sendCmd));
 	}
 
 	void MatchManager::SendPeerStatus(SessionId to, MatchId matchId, uint8_t targetPlayerId, PeerState peerState)
@@ -451,7 +451,7 @@ namespace tomato
 		auto sendCmd = std::make_unique<SendRequestCommand>(to, size);
 		std::memcpy(sendCmd.get()->data.data(), buf.data(), size);
 
-		NetSendRequestQueue.Emplace(std::move(sendCmd));
+		netSendRequestQueue_.Emplace(std::move(sendCmd));
 	}
 
 	void MatchManager::FinishIfDone(MatchId matchId)
@@ -488,7 +488,7 @@ namespace tomato
 		auto sendCmd = std::make_unique<SendRequestCommand>(to, size);
 		std::memcpy(sendCmd.get()->data.data(), buf.data(), size);
 
-		NetSendRequestQueue.Emplace(std::move(sendCmd));
+		netSendRequestQueue_.Emplace(std::move(sendCmd));
 	}
 
 	void MatchManager::UpdateTickRounds(float dt)
@@ -498,7 +498,7 @@ namespace tomato
 			std::vector<PlayerId> expired;
 			for (auto& [leftId, round] : m.tickRounds)
 			{
-				if ((round.elapsed += dt) >= MatchConstants::TICK_SYNC_TIMEOUT_SEC)
+				if ((round.elapsed += dt) >= MatchConstants::TickSyncTimeoutSec)
 					expired.push_back(leftId);
 			}
 
@@ -509,10 +509,10 @@ namespace tomato
 
 	bool MatchManager::CheckPopulation()
 	{
-		if (requests.size() >= MatchConstants::MAX_MATCH_PLAYER)
+		if (requests_.size() >= MaxMatchPlayers)
 		{
-			waitTime = 0.f;
-			matchPlayerNum = MatchConstants::MAX_MATCH_PLAYER;
+			waitTime_ = 0.f;
+			matchPlayerCount_ = MaxMatchPlayers;
 
 			return true;
 		}
@@ -521,11 +521,11 @@ namespace tomato
 
 	bool MatchManager::CheckMatchTime(float dt)
 	{
-		waitTime += dt;
-		if (requests.size() > 0 && waitTime >= MatchConstants::MATCH_WAIT_TIME)
+		waitTime_ += dt;
+		if (requests_.size() > 0 && waitTime_ >= MatchConstants::MatchWaitTime)
 		{
-			waitTime = 0.f;
-			matchPlayerNum = requests.size();
+			waitTime_ = 0.f;
+			matchPlayerCount_ = requests_.size();
 
 			return true;
 		}
@@ -535,12 +535,12 @@ namespace tomato
 
 	bool MatchManager::GetMatchRequestFromPQ(MatchRequest& req)
 	{
-		while (!pq.empty())
+		while (!pq_.empty())
 		{
-			MatchRequest pReq = pq.top();
-			pq.pop();
+			MatchRequest pReq = pq_.top();
+			pq_.pop();
 
-			if (!requests.contains(pReq.sessionId))
+			if (!requests_.contains(pReq.sessionId))
 				continue; // lazy deletion
 
 			else
@@ -556,18 +556,18 @@ namespace tomato
 	{
 		ctx.matchId = nextMatchID_++;
 		ctx.state = MatchState::Init;
-		ctx.playerNum = matchPlayerNum;
+		ctx.playerCount = matchPlayerCount_;
 
 		/* 매치 대기열에서 우선 순위가 높은 플레이어부터 새 매치 넣기 */
 		MatchRequest out;
-		for (int i = 0; i < matchPlayerNum; i++)
+		for (int i = 0; i < matchPlayerCount_; i++)
 		{
 			if (GetMatchRequestFromPQ(out))
 			{
 				ctx.players.push_back(out);
 				clientInfo_[out.sessionId] = { ClientMatchState::Matching, ctx.matchId };
 
-				requests.erase(out.sessionId);
+				requests_.erase(out.sessionId);
 			}
 		}
 
@@ -577,9 +577,9 @@ namespace tomato
 	void MatchManager::ProcessMatchResult(float dt)
 	{
 		// Update the state of all matches (Separating as a function)
-		for (auto it = matches.begin(); it != matches.end();)
+		for (auto it = matches_.begin(); it != matches_.end();)
 		{
-			MatchUpdateResult res = it->second.Update(dt, NetSendRequestQueue);
+			MatchUpdateResult res = it->second.Update(dt, netSendRequestQueue_);
 
 			switch (res)
 			{
@@ -598,7 +598,7 @@ namespace tomato
 					duration_cast<std::chrono::milliseconds>(
 						std::chrono::steady_clock::now().time_since_epoch()
 					).count());
-				ServerTimeMs startServerTime = serverSteadyTime + MatchConstants::START_SERVER_TIME;
+				ServerTimeMs startServerTime = serverSteadyTime + MatchConstants::StartServerTime;
 
 				const std::vector<MatchRequest>& req = it->second.GetMatchRequest();
 
@@ -611,19 +611,19 @@ namespace tomato
 
 				memcpy(buf.data(), &size, sizeof(uint16_t));
 
-				for (int i = 0; i < it->second.GetMatchPlayerNum(); i++)
+				for (int i = 0; i < it->second.GetPlayerCount(); i++)
 				{
 					auto sendCmd = std::make_unique<SendRequestCommand>(req[i].sessionId, size);
 					std::memcpy(sendCmd.get()->data.data(), buf.data(), size);
 
-					NetSendRequestQueue.Emplace(std::move(sendCmd));
+					netSendRequestQueue_.Emplace(std::move(sendCmd));
 				}
 
 				// 활성 게임 관리를 위해 activeMatches_ 매치 데이터를 보관하고,
 				// Match와 Client 상태를 InGame으로 갱신
 				ActiveMatch am;
 				am.matchId = it->first;
-				for (int i = 0; i < it->second.GetMatchPlayerNum(); i++)
+				for (int i = 0; i < it->second.GetPlayerCount(); i++)
 				{
 					am.players.push_back(req[i].sessionId);
 					am.playerStates.push_back(MatchPlayerState::InGame);
@@ -631,7 +631,7 @@ namespace tomato
 				}
 				activeMatches_.emplace(am.matchId, std::move(am));
 
-				it = matches.erase(it);
+				it = matches_.erase(it);
 
 				break;
 			}
@@ -641,7 +641,7 @@ namespace tomato
 			{
 				// Remove from matches after ReQueing
 				ReQueing(it->first);
-				it = matches.erase(it);
+				it = matches_.erase(it);
 
 				std::cout << "ReQueing\n";
 				break;
@@ -652,11 +652,11 @@ namespace tomato
 
 	void MatchManager::ReQueing(const MatchId& matchId)
 	{
-		auto it = matches.find(matchId);
-		if (it != matches.end())
+		auto it = matches_.find(matchId);
+		if (it != matches_.end())
 		{
 			const std::vector<MatchRequest>& request = it->second.GetMatchRequest();
-			uint8_t playerNum = it->second.GetMatchPlayerNum();
+			uint8_t playerNum = it->second.GetPlayerCount();
 			for (int i = 0; i < playerNum; i++)
 			{
 				/* 연결이 끊긴 세션은 큐에 다시 넣지 않음 */
@@ -682,20 +682,20 @@ namespace tomato
 					continue;
 				}
 
-				requests.try_emplace(reRequest.sessionId, reRequest);
+				requests_.try_emplace(reRequest.sessionId, reRequest);
 				clientInfo_[reRequest.sessionId].state = ClientMatchState::Queued;
 
-				pq.emplace(reRequest);
+				pq_.emplace(reRequest);
 			}
 		}
 	}
 
 	void MatchManager::RemoveRequest(const SessionId& client)
 	{
-		for (auto it = requests.begin(); it != requests.end();)
+		for (auto it = requests_.begin(); it != requests_.end();)
 		{
 			if (it->first == client)
-				it = requests.erase(it);
+				it = requests_.erase(it);
 			else
 				++it;
 		}
@@ -704,7 +704,7 @@ namespace tomato
 	{
 		std::cout << "\n========== Matches ==========\n";
 
-		for (const auto& [matchId, match] : matches)
+		for (const auto& [matchId, match] : matches_)
 		{
 			std::cout << "Match ID: " << matchId << '\n';
 		}

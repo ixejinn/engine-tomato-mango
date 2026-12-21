@@ -79,13 +79,13 @@ namespace tomato
 
         PlayerId GetMyPlayerID() const { return playerID_; }
         uint16_t GetLocalUdpPort() { return static_cast<uint16_t>(driver_.GetPort()); }
-        int GetPlayerCount() const { return static_cast<int>(peerConnected.size()); }
+        int GetPlayerCount() const { return static_cast<int>(peerConnected_.size()); }
         ClientNetworkState GetNetState() const { return netState_; }
         bool IsPlaying() const { return netState_ == ClientNetworkState::NSS_Playing && !pendingReset_; }
         std::vector<PeerInfo> GetPeerInfos() const;
 
         void SetGameNet(GameNetSession* gameNet) { gameNet_ = gameNet; }
-        bool IsConnected() const { return connectedToServer; }
+        bool IsConnected() const { return connectedToServer_; }
 
     private:
         void SetNetState(ClientNetworkState state) { netState_ = state; }
@@ -99,20 +99,20 @@ namespace tomato
         UDPNetDriver driver_;
         TCPNetDriver server_;
 
-        std::atomic<bool> connectedToServer{ false };
+        std::atomic<bool> connectedToServer_{ false };
 
-        std::thread TCPRecvThread, UDPRecvThread;
+        std::thread TCPRecvThread_, UDPRecvThread_;
         std::atomic<bool> TCPRecvThreadRunning_{ false }, UDPRecvThreadRunning_{ false };
 
-        std::vector<uint8_t> recvBuffer;
+        std::vector<uint8_t> recvBuffer_;
         SPSCQueue<std::unique_ptr<TCPPacket>, 256> pendingTCPPackets_;
 
         MemoryPool<RawBuffer, 256> bufferPool_;
         SPSCQueue<Packet, 256> pendingPackets_;
 
-        std::vector<bool> peerConnected;
-        std::unordered_map<PlayerId, NetConnection> conn;
-        std::unordered_map<SocketAddress, PlayerId> addToId;
+        std::vector<bool> peerConnected_;
+        std::unordered_map<PlayerId, NetConnection> conn_;
+        std::unordered_map<SocketAddress, PlayerId> addToId_;
 
         ClientNetworkState netState_;
         std::string name_ = "testing";
@@ -122,8 +122,8 @@ namespace tomato
         bool pendingReset_{ false };
         std::atomic<bool> serverLost_{ false }; // recv 스레드
 
-        ServerTimeMs sendTime{ 0 }, recvTime{ 0 };
-        ServerTimeMs serverTimeOffset{ 0 }, localStartTime{ 0 };
+        ServerTimeMs sendTime_{ 0 }, recvTime_{ 0 };
+        ServerTimeMs serverTimeOffset_{ 0 }, localStartTime_{ 0 };
 
         GameNetSession* gameNet_{ nullptr };
     };

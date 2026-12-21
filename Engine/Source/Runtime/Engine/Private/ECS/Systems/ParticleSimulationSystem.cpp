@@ -90,7 +90,7 @@ namespace tomato
     {
         for (uint32_t i = 0; i < sim.activeCnt; )
         {
-            sim.remainingLifetimes[i] -= FIXED_DELTA_TIME;
+            sim.remainingLifetimes[i] -= FixedDeltaTime;
 
             // 파티클 종료 swap-and-pop
             if (sim.remainingLifetimes[i] <= 0)
@@ -106,7 +106,7 @@ namespace tomato
                 continue;   // last에서 i로 옮겨진 원소는 갱신되지 않았으므로 i를 올리지 않음
             }
 
-            sim.positions[i] += sim.velocities[i] * FIXED_DELTA_TIME;
+            sim.positions[i] += sim.velocities[i] * FixedDeltaTime;
             ++i;
         }
     }
@@ -115,7 +115,7 @@ namespace tomato
         const TransformComponent& trf)
     {
         const float prev = sim.time;
-        float curr = prev + FIXED_DELTA_TIME;
+        float curr = prev + FixedDeltaTime;
 
         if (sets.duration <= 0) // 음수면 sets.startDelay 대기 중
         {

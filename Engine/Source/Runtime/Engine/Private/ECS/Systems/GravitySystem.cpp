@@ -15,7 +15,7 @@ namespace tomato
             if (movement.mode == MovementMode::Walking)
                 continue;
 
-            velocity.velocity.y += GRAVITY;
+            velocity.velocity.y += Gravity;
             // TMT_INFO << (int)e << " add gravity: " << velocity.velocity.y;
         }
     }

@@ -22,8 +22,8 @@ namespace tomato
             auto& trfRoot = registry.get<TransformComponent>(GetRootEntity(registry, e));
             if (HasFlag(trfRoot.dirty, Transform::Dirty::Scale))
             {
-                const float deltaPosY = (1 - Character::GROUND_TRIGGER_SCALE) * 0.5
-                                      + COLLISION_SKIN * Character::GROUND_TRIGGER_EXTENSION_RATIO / trfRoot.scale.y;
+                const float deltaPosY = (1 - Character::GroundTriggerScale) * 0.5
+                                      + CollisionSkin * Character::GroundTriggerExtensionRatio / trfRoot.scale.y;
                 trf.position.y = -deltaPosY;
 
                 trfRoot.dirty &= ~Transform::Dirty::Scale;

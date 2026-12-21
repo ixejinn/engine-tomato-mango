@@ -7,7 +7,7 @@
 #include "Containers/SPSCQueue.h"
 #include "Network/NetConnection.h"
 
-#include "MatchTypes.h"
+#include "Server/MatchTypes.h"
 
 namespace tomato
 {
@@ -33,7 +33,7 @@ namespace tomato
 
 		void SetPeerAck(int idx, int set);
 
-		const uint8_t GetMatchPlayerNum() const { return ctx_.playerNum; }
+		const uint8_t GetPlayerCount() const { return ctx_.playerCount; }
 		const int GetPlayerId(const SessionId& client) const;
 		MatchState GetState() const { return ctx_.state; }
 		MatchId GetMatchId() const { return ctx_.matchId; }
@@ -44,7 +44,7 @@ namespace tomato
 		MatchContext ctx_;
 		std::vector<NetConnection> conn;
 
-		std::bitset<MatchConstants::MAX_MATCH_PLAYER> peerAck;
+		std::bitset<MaxMatchPlayers> peerAck;
 
 		float timer_{ 0.f }; //check for waiting, timeout
 	};

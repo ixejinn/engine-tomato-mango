@@ -16,7 +16,7 @@ namespace tomato
 {
     namespace
     {
-        constexpr float HALF_COLLISION_SKIN{COLLISION_SKIN * 0.5f};
+        constexpr float HalfCollisionSkin{CollisionSkin * 0.5f};
     }
 
     void BroadPhase::FindContactPairCandidates(entt::registry& reg, std::vector<ContactPair>& candidates)
@@ -79,10 +79,10 @@ namespace tomato
                 // Sweep AABB center
                 glm::vec3 wPos = trf.GetWorldPosition();
                 if (vel)
-                    wPos += vel->Get() * FIXED_DELTA_TIME;
+                    wPos += vel->Get() * FixedDeltaTime;
 
                 UpdateAABB(col.aabb, wPos, trf.GetWorldScale() * 0.50f,
-                    glm::toMat4(trf.GetWorldQuaternion()), HALF_COLLISION_SKIN + 1e-6f);
+                    glm::toMat4(trf.GetWorldQuaternion()), HalfCollisionSkin + 1e-6f);
             }
 
             // Update filter entries and proxies

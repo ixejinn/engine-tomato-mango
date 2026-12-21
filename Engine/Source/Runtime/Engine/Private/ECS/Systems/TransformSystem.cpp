@@ -26,15 +26,15 @@ namespace tomato
         auto& registry = simCtx.state->GetRegistry();
         SetRootEntityDirtyBit(registry);
 
-        static constexpr glm::quat ROOT_QUAT = glm::quat(1.f, 0.f, 0.f, 0.f);
-        static constexpr glm::vec3 ROOT_SCL = glm::vec3{1.f};
-        static constexpr glm::mat4 ROOT_MAT = glm::mat4{1.f};
+        static constexpr glm::quat RootQuat = glm::quat(1.f, 0.f, 0.f, 0.f);
+        static constexpr glm::vec3 RootScl = glm::vec3{1.f};
+        static constexpr glm::mat4 RootMat = glm::mat4{1.f};
 
         auto rootView = registry.view<ActiveTag, RootEntityTag, TransformComponent>();
         for (auto [e, trf] : rootView.each())
         {
             if (HasFlag(trf.dirty, Transform::Dirty::Local | Transform::Dirty::Hierarchy))
-                UpdateFrom(registry, e, ROOT_QUAT, ROOT_SCL, ROOT_MAT, false);
+                UpdateFrom(registry, e, RootQuat, RootScl, RootMat, false);
         }
 
         CPU_PROFILER_BLOCK_END(TransformSystem::Update);

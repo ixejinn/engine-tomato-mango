@@ -3,10 +3,10 @@
 
 namespace tomato
 {
-    inline constexpr float COLLISION_SKIN = 1e-2f;
+    inline constexpr float CollisionSkin = 1e-2f;
 
-    inline constexpr float SAFETY_COEF = 1.28f;
-    inline constexpr float SAFETY_COEF_SQ = SAFETY_COEF * SAFETY_COEF;
+    inline constexpr float SafetyCoef   = 1.28f;
+    inline constexpr float SafetyCoefSq = SafetyCoef * SafetyCoef;
 }
 
 #endif //MANGO_COLLISIONCONSTANTS_H

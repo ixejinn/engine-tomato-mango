@@ -34,7 +34,7 @@ namespace tomato::Serialization
 		const char* name;
 	};
 
-	inline constexpr ComponentCategoryMeta componentCategoryMetas[] =
+	inline constexpr ComponentCategoryMeta ComponentCategoryMetas[] =
 	{
 #define X(Enum, Display) { ComponentCategory::Enum, Display },
 		TMT_COMPONENT_CATEGORY_LIST(X)
@@ -63,7 +63,7 @@ namespace tomato::Serialization
 		const char* name;
 	};
 
-	inline constexpr ComponentFlagsMeta componentFlagsMetas[] =
+	inline constexpr ComponentFlagsMeta ComponentFlagsMetas[] =
 	{
 #define X(Enum, Display, Value) { ComponentFlags::Enum, Display },
 		TMT_COMPONENT_FLAGS_LIST(X)

@@ -13,7 +13,7 @@ namespace tomato
 	namespace
 	{
 		// 로컬 시뮬레이션 틱이 진행되지 않을 때 미확인 입력과 ack를 재전송하는 간격
-		constexpr std::chrono::milliseconds RESEND_INTERVAL{16};
+		constexpr std::chrono::milliseconds ResendInterval{16};
 	}
 
 	GameNetSession::GameNetSession(State* state) : state_(state) {}
@@ -31,7 +31,7 @@ namespace tomato
 			return;
 
 		const PlayerId myId = network_->GetMyPlayerID();
-		const uint8_t playerCnt = std::min(network_->GetPlayerCount(), MAX_MATCH_PLAYERS);
+		const uint8_t playerCnt = std::min(static_cast<uint8_t>(network_->GetPlayerCount()), MaxMatchPlayers);
 
 		for (PlayerId id = 0; id < playerCnt; ++id)
 		{
@@ -43,7 +43,7 @@ namespace tomato
 			peer.confirmedTick = startTick - 1;
 			peer.confirmedInput = {};
 			peer.ackedTick = startTick - 1;
-			for (int i = 0; i < ROLLBACK_WINDOW; ++i)
+			for (int i = 0; i < RollbackWindow; ++i)
 				peer.received[i] = -1;
 		}
 	}
@@ -55,14 +55,14 @@ namespace tomato
         {
             peer.active = false;
             peer.confirmedTick = -1;
-            peer.removeTick = NOT_REMOVED;
+            peer.removeTick = NotRemoved;
         }
 	}
 
 	void GameNetSession::OnInputReceived(const InputCommand& inputCmd)
 	{
 		//std::cout << "[Recv] from " << int(inputCmd.id) << " ack" << inputCmd.ackTick << " start" << inputCmd.startTick << " count" << inputCmd.count << '\n';
-		if (!state_ || inputCmd.id >= MAX_MATCH_PLAYERS)
+		if (!state_ || inputCmd.id >= MaxMatchPlayers)
 			return;
 
 		auto& peer = peers_[inputCmd.id];
@@ -79,7 +79,7 @@ namespace tomato
 		if (!state_)
 			return;
 
-		for (PlayerId id = 0; id < MAX_MATCH_PLAYERS; ++id)
+		for (PlayerId id = 0; id < MaxMatchPlayers; ++id)
 		{
 			const auto& peer = peers_[id];
 			if (!peer.active)
@@ -112,7 +112,7 @@ namespace tomato
 
 		// 로컬 시뮬레이션이 진행되지 않는 경우 RESEND_INTERVAL 마다 재전송
 		const auto now = std::chrono::steady_clock::now();
-		if (tick == lastSentTick_ && now - lastSendTime_ < RESEND_INTERVAL)
+		if (tick == lastSentTick_ && now - lastSendTime_ < ResendInterval)
 			return;
 
 		lastSentTick_ = tick;
@@ -122,14 +122,14 @@ namespace tomato
 		const auto& myTimeline = state_->GetPlayerInputTimelines()[myId];
 
 		// 각 피어에게 로컬 입력을 보냄
-		for (PlayerId id = 0; id < MAX_MATCH_PLAYERS; ++id)
+		for (PlayerId id = 0; id < MaxMatchPlayers; ++id)
 		{
 			const auto& peer = peers_[id];
-			if (!peer.active || peer.removeTick != NOT_REMOVED)
+			if (!peer.active || peer.removeTick != NotRemoved)
 				continue;
 
 			// 상대가 받지 못한 틱부터 최신 틱까지 (payload 한도 내에서)
-			const Tick start = std::max(peer.ackedTick + 1, tick - MAX_INPUTS_PER_MESSAGE + 1);
+			const Tick start = std::max(peer.ackedTick + 1, tick - MaxInputsPerMessage + 1);
 			if (start > peer.ackedTick + 1)
 			{
 				TMT_WARN << "Unacked inputs exceed message capacity (player: " << id
@@ -161,7 +161,7 @@ namespace tomato
 		Tick confirmed = std::numeric_limits<int64_t>::max();
 		for (const auto& peer : peers_)
 		{
-			if (peer.active && peer.removeTick == NOT_REMOVED)
+			if (peer.active && peer.removeTick == NotRemoved)
 				confirmed = std::min(confirmed, peer.confirmedTick);
 		}
 		return confirmed;
@@ -169,7 +169,7 @@ namespace tomato
 
 	Tick GameNetSession::GetConfirmedTick(PlayerId playerId) const
 	{
-		if (playerId < 0 || MAX_MATCH_PLAYERS <= playerId)
+		if (playerId < 0 || MaxMatchPlayers <= playerId)
 			return -1;
 
 		return peers_[playerId].confirmedTick;
@@ -177,20 +177,20 @@ namespace tomato
 
 	bool GameNetSession::ShouldStall(const Tick tick) const
 	{
-		return tick - GetConfirmedTick() > MAX_ROLLBACK_TICKS;
+		return tick - GetConfirmedTick() > MaxRollbackTicks;
 	}
 
 	void GameNetSession::DebugPrintInputStatus(const Tick currT) const
 	{
 		std::cout << "[Stall] tick " << currT << " confirmed " << GetConfirmedTick() << "\n";
-		for (PlayerId id = 0; id < MAX_MATCH_PLAYERS; ++id)
+		for (PlayerId id = 0; id < MaxMatchPlayers; ++id)
 		{
 			const auto& peer = peers_[id];
 			if (!peer.active)
 				continue;
 
 			std::cout << " player " << int(id) << " confirmed " << peer.confirmedTick << " | received after: ";
-			for (Tick t = peer.confirmedTick + 1; t <= peer.confirmedTick + ROLLBACK_WINDOW; ++t)
+			for (Tick t = peer.confirmedTick + 1; t <= peer.confirmedTick + RollbackWindow; ++t)
 			{
 				if (IsReceived(peer, t))
 					std::cout << " " << t;
@@ -201,7 +201,7 @@ namespace tomato
 
 	bool GameNetSession::IsPeerInputActive(const PlayerId id)
 	{
-		if (id < 0 || id >= MAX_MATCH_PLAYERS)
+		if (id < 0 || id >= MaxMatchPlayers)
 			return false;
 
 		return peers_[id].active;
@@ -209,18 +209,18 @@ namespace tomato
 
 	bool GameNetSession::IsPlayerActiveAt(tomato::PlayerId id, Tick tick) const
 	{
-		if (id >= MAX_MATCH_PLAYERS)
+		if (id >= MaxMatchPlayers)
 			return true;
 		return tick < peers_[id].removeTick;
 	}
 
     void GameNetSession::RemovePlayer(const PlayerId id, const Tick removeTick)
     {
-        if (id >= MAX_MATCH_PLAYERS)
+        if (id >= MaxMatchPlayers)
             return;
 
         auto& peer = peers_[id];
-        if (peer.removeTick != NOT_REMOVED) // 이미 이전에 처리 됨 (중복 처리 방지)
+        if (peer.removeTick != NotRemoved) // 이미 이전에 처리 됨 (중복 처리 방지)
             return;
 
         if (peer.active && removeTick > peer.confirmedTick + 1)
@@ -275,7 +275,7 @@ namespace tomato
             return;
 
 		// ROLLBACK_WINDOW 크기를 넘는 미래 틱의 입력은 확정되지 않은 슬롯을 덮어쓰게 되므로 버림
-		if (tick - peer.confirmedTick > ROLLBACK_WINDOW)
+		if (tick - peer.confirmedTick > RollbackWindow)
 		{
 			TMT_WARN << "Input too far ahead (player: " << static_cast<int>(id)
 				<< ", tick: " << tick

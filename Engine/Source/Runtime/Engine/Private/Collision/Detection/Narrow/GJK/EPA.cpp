@@ -18,7 +18,7 @@ namespace tomato
     {
         const glm::vec3 planeToP = p - planeP;
         const float dist = glm::dot(planeToP, normal);
-        return dist * dist > RELATIVE_TOLERANCE_SQ * glm::length2(normal) * glm::length2(planeToP);
+        return dist * dist > RelativeToleranceSq * glm::length2(normal) * glm::length2(planeToP);
     }
 
     std::optional<DistanceResult> RunEPA(
@@ -147,7 +147,7 @@ namespace tomato
             float depth = glm::dot(nearest->normal, supportP);
             float diff = depth - nearest->distance;
             if (depth < 0 ||
-                std::abs(diff) < RELATIVE_TOLERANCE * glm::sqrt(maxDistSq) ||
+                std::abs(diff) < RelativeTolerance * glm::sqrt(maxDistSq) ||
                 iteration++ > 20)
                 return DistanceResult{nearest->normal, -nearest->distance};
 

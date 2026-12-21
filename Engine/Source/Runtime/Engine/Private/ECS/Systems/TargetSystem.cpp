@@ -43,7 +43,7 @@ namespace tomato
                 break;
 
             case TargetState::Waiting:
-                target.accumulator += FIXED_DELTA_TIME;
+                target.accumulator += FixedDeltaTime;
 
                 if (target.accumulator >= target.delay)
                     target.state = TargetState::Chasing;
@@ -63,7 +63,7 @@ namespace tomato
             {
                 float speed = std::min({
                     target.speed,                       // 최대 속력
-                    remainingDist / FIXED_DELTA_TIME,   // remainingDist를 한 번에 지나는 속력
+                    remainingDist / FixedDeltaTime,   // remainingDist를 한 번에 지나는 속력
                     glm::sqrt(2.0f * target.acceleration * remainingDist)
                     // remainingDist 안에 target.acceleration의 등감속(최대 감속)으로 멈출 수 있는 한도 내에서 최대 속력
                     /** 설명 추가
@@ -77,13 +77,13 @@ namespace tomato
             }
 
             glm::vec3 deltaV = desiredVelocity - target.velocity;
-            float maxDeltaV = target.acceleration * FIXED_DELTA_TIME;
+            float maxDeltaV = target.acceleration * FixedDeltaTime;
             float deltaVLen2 = glm::length2(deltaV);
             if (deltaVLen2 > maxDeltaV * maxDeltaV)
                 deltaV *= maxDeltaV / glm::sqrt(deltaVLen2);
 
             target.velocity += deltaV;
-            return target.velocity * FIXED_DELTA_TIME;
+            return target.velocity * FixedDeltaTime;
         }
     }
 

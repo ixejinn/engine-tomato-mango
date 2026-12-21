@@ -22,8 +22,8 @@ namespace tomato
         startTick = start;
 
         uint32_t cnt = 0;
-        reader.ReadInt(cnt, MAX_INPUTS_PER_MESSAGE + 1);
-        count = std::min(static_cast<int>(cnt), MAX_INPUTS_PER_MESSAGE);
+        reader.ReadInt(cnt, MaxInputsPerMessage + 1);
+        count = std::min(static_cast<int>(cnt), MaxInputsPerMessage);
 
         for (int i = 0; i < count; ++i)
         {
@@ -44,7 +44,7 @@ namespace tomato
 
         writer.WriteInt(static_cast<uint32_t>(ackTick + 1), uint32Max);
         writer.WriteInt(static_cast<uint32_t>(startTick), uint32Max);
-        writer.WriteInt(static_cast<uint32_t>(count), MAX_INPUTS_PER_MESSAGE + 1);
+        writer.WriteInt(static_cast<uint32_t>(count), MaxInputsPerMessage + 1);
         for (int i = 0; i < count; ++i)
         {
             writer.WriteInt(static_cast<uint32_t>(inputs[i].pressed), uint32Max);

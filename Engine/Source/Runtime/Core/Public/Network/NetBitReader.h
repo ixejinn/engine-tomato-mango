@@ -43,7 +43,7 @@ namespace tomato
         int64_t DeserializeInt(int64_t maxValue);
 
         uint8_t* buffer_{ nullptr };
-        int16_t byteNum_;
+        int16_t byteCount_;
         int16_t bitPos_{ -1 };
     };
 }

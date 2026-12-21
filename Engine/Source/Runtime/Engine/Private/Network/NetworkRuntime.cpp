@@ -97,7 +97,7 @@ namespace tomato
 		auto lateT = client_->GameNet().GetRollbackTick();
 		if (currT > lateT)
 		{
-			if (currT - lateT < ROLLBACK_WINDOW)
+			if (currT - lateT < RollbackWindow)
 			{
 				std::cout << "Rollback len " << (currT - lateT) << "\n";
 				// std::cout << "       Rollback " << lateT << "~" << currT << "\n";

@@ -5,10 +5,10 @@ namespace tomato
 {
     NetBitWriter::NetBitWriter(uint8_t* const out, const int16_t byteSize)
     {
-        if (byteSize <= MAX_PACKET_SIZE)
+        if (byteSize <= MaxPacketSize)
         {
             buffer_ = out;
-            byteNum_ = byteSize;
+            byteCount_ = byteSize;
             bitPos_ = 0;
         }
         else
@@ -26,7 +26,7 @@ namespace tomato
         // Use local variable to avoid Load-Hit-Store
         int64_t tmp = 0;
         int16_t pos = bitPos_;
-        int16_t num = byteNum_;
+        int16_t num = byteCount_;
 
         for (int64_t mask = 1; (tmp + mask) < maxValue && mask; mask <<= 1, pos++)
         {

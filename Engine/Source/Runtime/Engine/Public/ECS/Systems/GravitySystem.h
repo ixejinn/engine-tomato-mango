@@ -11,7 +11,7 @@ namespace tomato
         void Update(SimContext& simCtx);
 
     private:
-        constexpr static float GRAVITY{-0.5f};
+        constexpr static float Gravity{-0.5f};
     };
 }
 

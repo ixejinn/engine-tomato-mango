@@ -23,7 +23,7 @@ namespace tomato
 		std::u32string codepoints{};
 
 		glm::vec4 color{0, 0, 0, 1};
-		AssetID font{GetAssetID(Font::defaultFontPath)};
+		AssetID font{GetAssetID(Font::DefaultFontPath)};
         float fontSize{48};
 
         bool dirty{true};

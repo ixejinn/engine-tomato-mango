@@ -17,9 +17,9 @@ namespace tomato
         active_ = false;
         Window::SetVSync(true);
 
-        size_t offset = frameCnt_ - PROFILER_SAMPLE_COUNT;
-        int sampleCnt = PROFILER_SAMPLE_COUNT;
-        if (frameCnt_ < PROFILER_SAMPLE_COUNT) {
+        size_t offset = frameCnt_ - ProfilerSampleCount;
+        int sampleCnt = ProfilerSampleCount;
+        if (frameCnt_ < ProfilerSampleCount) {
             offset = 0;
             sampleCnt = frameCnt_;
         }

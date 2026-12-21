@@ -25,9 +25,9 @@ namespace tomato::SphereSphere
 
         //// 겹쳐 있거나 닿아 있는 상태일 경우
         if (distance <= 0 ||
-            distance * distance <= SAFETY_COEF_SQ * RELATIVE_TOLERANCE_SQ * r * r)  // GJK와 허용 오차 조건을 맞추기 위함
+            distance * distance <= SafetyCoefSq * RelativeToleranceSq * r * r)  // GJK와 허용 오차 조건을 맞추기 위함
         {
-            const glm::vec3 n = distSq > RELATIVE_TOLERANCE_SQ * r * r ? -d / dist : glm::vec3{1, 0, 0};
+            const glm::vec3 n = distSq > RelativeToleranceSq * r * r ? -d / dist : glm::vec3{1, 0, 0};
             return ContactData{n, distance};
         }
 

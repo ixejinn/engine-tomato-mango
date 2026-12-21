@@ -20,8 +20,6 @@ namespace tomato
         void Update(SimContext& simCtx) override;
 
     private:
-        static constexpr int EXIT_CNT = 2;
-
         void RunBroadPhase(const SimContext& simCtx);
         void RunNarrowPhase(const SimContext& simCtx);
         BroadPhase broad_;

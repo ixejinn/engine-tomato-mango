@@ -9,16 +9,21 @@
 
 namespace tomato
 {
+    namespace
+    {
+        constexpr float VelocitySqEpsilon = 1e-6f;
+    }
+
     void IntegrationSystem::Update(SimContext& simCtx)
     {
         auto view = simCtx.state->GetRegistry().view<ActiveTag, TransformComponent, VelocityComponent>();
         for (auto [e, trf, vel] : view.each())
         {
             auto velocity = vel.Get();
-            if (glm::length2(velocity) > VELOCITY_SQ_EPSILON)
+            if (glm::length2(velocity) > VelocitySqEpsilon)
             {
 //                std::cout << glm::length(velocity) << "\n";
-                trf.AddPosition(velocity * FIXED_DELTA_TIME);
+                trf.AddPosition(velocity * FixedDeltaTime);
             }
         }
     }

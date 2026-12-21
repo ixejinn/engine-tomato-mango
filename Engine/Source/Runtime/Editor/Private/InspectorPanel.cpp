@@ -129,7 +129,7 @@ namespace tomato
 			{
 				if (ImGui::BeginMenu("Component"))
 				{
-					for (auto info : Serialization::componentCategoryMetas)
+					for (auto info : Serialization::ComponentCategoryMetas)
 					{
 						if (info.category == Serialization::ComponentCategory::Tag) continue;
 						if (ImGui::BeginMenu(info.name))

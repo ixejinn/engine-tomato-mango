@@ -10,7 +10,7 @@
 
 namespace tomato
 {
-    inline constexpr int MAX_INPUTS_PER_MESSAGE{ROLLBACK_WINDOW};
+    inline constexpr int MaxInputsPerMessage{RollbackWindow};
 
     /**
      * @brief Network message carrying a range of player inputs for rollback simulation
@@ -37,7 +37,7 @@ namespace tomato
         /// 송신 플레이어가 수신 플레이어의 입력을 빠짐없이 받은 마지막 틱 (ack)
         Tick ackTick{-1};
 
-        std::array<ActionSnapshot, MAX_INPUTS_PER_MESSAGE> inputs;
+        std::array<ActionSnapshot, MaxInputsPerMessage> inputs;
         /// inputs[0]의 틱 (inputs[i]는 startTick + i의 틱)
         Tick startTick{0};
         /// inputs에 담긴 입력 수

@@ -34,13 +34,13 @@ namespace tomato
 			// 모든 피어들의 피어간 연결 성공 패킷이 다 도착할 때까지 대기
 			// 일정 시간이 지나면 timeout으로 Failed 처리
 			
-			if (peerAck.count() == ctx_.playerNum)
+			if (peerAck.count() == ctx_.playerCount)
 			{
 				ctx_.state = MatchState::AllReady;
 				return MatchUpdateResult::ReadyToStart;
 			}
 
-			if (timer_ >= MatchConstants::CONNECT_TIMEOUT_SEC)
+			if (timer_ >= MatchConstants::ConnectTimeoutSec)
 			{
 				std::cout << "!!!!TIMEOUT!!!!\n";
 				peerAck.reset();
@@ -67,7 +67,7 @@ namespace tomato
 
 	MatchState Match::CollectNetConnection(const std::vector<MatchRequest>& matchRequest)
 	{
-		for (int i = 0; i < ctx_.playerNum; i++)
+		for (int i = 0; i < ctx_.playerCount; i++)
 		{
 			conn.push_back(NetConnection{
 				.state = PeerState::Connected,
@@ -90,16 +90,16 @@ namespace tomato
 	MatchState Match::RequestToSendNetConnection(SPSCQueue<SendCommandPtr, 256>& sendRequestQ, const std::vector<MatchRequest>& matchRequest)
 	{
 		//len + type + match id + player num + connection * player num + player id
-		for (int i = 0; i < ctx_.playerNum; i++)
+		for (int i = 0; i < ctx_.playerCount; i++)
 		{
 			RawBuffer buf{};
 			tomato::NetBitWriter writer{ &buf };
 			writer.WriteInt(static_cast<uint16_t>(0), std::numeric_limits<uint16_t>::max()); //packet len
 			writer.WriteInt(static_cast<uint16_t>(TCPPacketType::MATCH_INTRO), static_cast<uint16_t>(TCPPacketType::COUNT));
 			writer.WriteInt(static_cast<uint16_t>(ctx_.matchId), std::numeric_limits<uint16_t>::max());
-			writer.WriteInt(static_cast<uint16_t>(ctx_.playerNum), std::numeric_limits<uint8_t>::max());
+			writer.WriteInt(static_cast<uint16_t>(ctx_.playerCount), std::numeric_limits<uint8_t>::max());
 
-			for (int k = 0; k < ctx_.playerNum; k++)
+			for (int k = 0; k < ctx_.playerCount; k++)
 			{
 				writer.WriteInt(static_cast<uint8_t>(conn[k].playerId), std::numeric_limits<uint8_t>::max());
 				writer.WriteInt(static_cast<uint16_t>(conn[k].name.size()), std::numeric_limits<uint16_t>::max());

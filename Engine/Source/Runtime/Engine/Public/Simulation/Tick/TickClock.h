@@ -19,13 +19,13 @@ namespace tomato
     public:
         [[nodiscard]] Tick GetTick() const { return tick_.count(); }
 
-        int GetSimulateNum(TickPolicy policy);
+        int GetSimulationCount(TickPolicy policy);
 
         void AddTick() { ++tick_; }
         void ResetTick(PassKey<Engine>);
 
     private:
-        static constexpr TickDuration DT_{1};
+        static constexpr TickDuration DT{1};
         TickDuration tick_{0};
 
         std::chrono::nanoseconds adder_{0};

@@ -143,7 +143,7 @@ namespace tomato::Prefab
         registry.emplace<GroundTriggerTag>(colGnd);
 
         auto& trfColGnd = registry.get<TransformComponent>(colGnd);
-        trfColGnd.SetScale(Character::GROUND_TRIGGER_SCALE);
+        trfColGnd.SetScale(Character::GroundTriggerScale);
 
         if (printInfo)
         {

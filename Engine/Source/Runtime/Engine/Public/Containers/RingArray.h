@@ -26,8 +26,8 @@ namespace tomato
         ~RingArray() = default; // std::array automatically manages destruction of T
 
         // Automatic index wrapping
-        constexpr reference operator[](size_type index) noexcept { return buffer_[index & mask]; }
-        constexpr const_reference operator[](size_type index) const noexcept { return buffer_[index & mask]; }
+        constexpr reference operator[](size_type index) noexcept { return buffer_[index & Mask]; }
+        constexpr const_reference operator[](size_type index) const noexcept { return buffer_[index & Mask]; }
 
         static constexpr size_type Size() noexcept { return N; }
         static constexpr size_type ByteSize() noexcept { return N * sizeof(T); }
@@ -35,7 +35,7 @@ namespace tomato
         const std::array<T, N>& GetRawArray() const { return buffer_; }
 
     private:
-        static constexpr size_type mask = N - 1;
+        static constexpr size_type Mask = N - 1;
         std::array<T, N> buffer_;
     };
 }

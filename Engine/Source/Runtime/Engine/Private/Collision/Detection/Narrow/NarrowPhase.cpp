@@ -48,7 +48,7 @@ namespace tomato
             vB = velB->Get();
         glm::vec3 rv = vA - vB;
 
-        const glm::vec3 ray = glm::length2(rv) < RELATIVE_TOLERANCE_SQ ? glm::vec3{0} : -rv * FIXED_DELTA_TIME;
+        const glm::vec3 ray = glm::length2(rv) < RelativeToleranceSq ? glm::vec3{0} : -rv * FixedDeltaTime;
         return Sweep(a, b, ray);
     }
 

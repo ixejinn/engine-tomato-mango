@@ -42,7 +42,7 @@ namespace tomato
 
     bool UDPNetDriver::SendPacket(const void* buffer, int& byteSentCount, const SocketAddress& inToAddress)
     {
-        byteSentCount = socket_->SendTo(buffer, MAX_PACKET_SIZE, inToAddress);
+        byteSentCount = socket_->SendTo(buffer, MaxPacketSize, inToAddress);
         if (byteSentCount >= 0)
             return true;
 
@@ -51,7 +51,7 @@ namespace tomato
 
     bool UDPNetDriver::RecvPacket(void* buffer, int& receivedBytes, SocketAddress& outFromAddress)
     {
-        receivedBytes = socket_->ReceiveFrom(buffer, MAX_PACKET_SIZE, outFromAddress);
+        receivedBytes = socket_->ReceiveFrom(buffer, MaxPacketSize, outFromAddress);
         if (receivedBytes > 0)
             return true;
 

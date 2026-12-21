@@ -17,7 +17,7 @@ namespace tomato
     struct ExecutionTimeHistoryComponent
     {
         std::string_view name;
-        RingArray<int, PROFILER_SAMPLE_COUNT> data;
+        RingArray<int, ProfilerSampleCount> data;
     };
 
     struct TotalFrameTag {};

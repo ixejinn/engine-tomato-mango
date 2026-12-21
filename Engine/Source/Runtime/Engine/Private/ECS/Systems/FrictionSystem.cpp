@@ -21,7 +21,7 @@ namespace tomato
                 {
                     glm::vec2 horizontal{velocity.velocity.x, velocity.velocity.z};
                     float speed = glm::length(horizontal);
-                    float drop = friction.groundFriction * FIXED_DELTA_TIME;
+                    float drop = friction.groundFriction * FixedDeltaTime;
                     horizontal = (speed > drop) ? ((speed - drop) / speed) * horizontal : glm::vec2(0.0f);
                     velocity.velocity.x = horizontal.x;
                     velocity.velocity.z = horizontal.y;
@@ -30,7 +30,7 @@ namespace tomato
                 case MovementMode::Falling:
                 {
                     float y = velocity.velocity.y;
-                    velocity.velocity *= std::exp(-friction.airDrag * FIXED_DELTA_TIME);
+                    velocity.velocity *= std::exp(-friction.airDrag * FixedDeltaTime);
                     velocity.velocity.y = y;
                 }
                     break;

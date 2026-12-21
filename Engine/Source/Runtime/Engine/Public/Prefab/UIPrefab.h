@@ -35,7 +35,7 @@ namespace tomato::UIPrefab
 		glm::vec4		color = { 1.f, 1.f, 1.f, 1.f },
 		float			size = 12.f,
 		//const char*		fontName = Font::defaultFontPath
-		const std::filesystem::path&		fontName = Font::defaultFontPath
+		const std::filesystem::path&		fontName = Font::DefaultFontPath
 	);
 
 	entt::entity CreateImage(

@@ -64,7 +64,7 @@ namespace tomato
 
                         if (addSpeed > 0)
                         {
-                            horizontal += std::min(velocity.acceleration * FIXED_DELTA_TIME, addSpeed) * input;
+                            horizontal += std::min(velocity.acceleration * FixedDeltaTime, addSpeed) * input;
 
                             // 입력으로 속력이 최고 속도(velocity.horizontalSpeed) 이상으로 빨라지지 않도록 제한
                             // prevSpeed가 입력 이외 요소로 더 빨라진 경우는 그대로 유지
@@ -82,8 +82,8 @@ namespace tomato
             }
 
             // Jump
-            if (HasFlag(pressed, actions.jump) && move.jumpCnt < JUMP_COUNT_MAX)
-                CharacterMovement::Jump(registry, e, move, velocity, JUMP_SPEED);
+            if (HasFlag(pressed, actions.jump) && move.jumpCnt < MaxJumps)
+                CharacterMovement::Jump(registry, e, move, velocity, JumpSpeed);
         }
     }
 }

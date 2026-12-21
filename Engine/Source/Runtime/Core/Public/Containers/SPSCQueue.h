@@ -8,7 +8,8 @@
 #include <new>
 #include "Utils/Logger.h"
 
-namespace tomato {
+namespace tomato
+{
     /**
 	* Single Producer Singlce Consumer lock-free queue.
 	* Designed to avoid lock contention and frame delay caused by mutex.
@@ -31,7 +32,7 @@ namespace tomato {
 	* 64 bytes is the cache line size on all mainstream x86/ARM CPUs,
 	* so we intentionally fix it for ABI stability.
 	*/
-	inline constexpr std::size_t CACHE_LINE_SIZE = 64;
+	inline constexpr std::size_t CacheLineSize = 64;
 
 	template<typename T, std::size_t sizeT>
 	class SPSCQueue
@@ -50,7 +51,7 @@ namespace tomato {
 			// Needed because objects are created with placement new.
 			while (read != write)
 			{
-				auto* item = reinterpret_cast<T*>(&cells_[read & mask_].buffer_);
+				auto* item = reinterpret_cast<T*>(&cells_[read & Mask].buffer_);
 				item->~T();
 				++read;
 			}
@@ -76,7 +77,7 @@ namespace tomato {
 				return false;
 			}
 
-			const auto index = write & mask_;
+			const auto index = write & Mask;
 			new (cells_[index].buffer_) T(std::move(item));
 
 			write_.store(write + 1, std::memory_order_release);
@@ -93,7 +94,7 @@ namespace tomato {
 				return false;
 			}
 
-			const auto index = read & mask_;
+			const auto index = read & Mask;
 			auto* item = reinterpret_cast<T*>(cells_[index].buffer_);
 
 			out = std::move(*item);
@@ -112,7 +113,7 @@ namespace tomato {
 		{
 			const auto write = write_.load(std::memory_order_relaxed);
 			auto read = read_.load(std::memory_order_acquire);
-			const auto index = write & mask_;
+			const auto index = write & Mask;
 
 			if (write - read == sizeT)
 			{
@@ -134,7 +135,7 @@ namespace tomato {
 			if (read == write)
 				return nullptr;
 
-			const auto index = read & mask_;
+			const auto index = read & Mask;
 			return reinterpret_cast<const T*>(cells_[index].buffer_);
 		}
 
@@ -155,24 +156,25 @@ namespace tomato {
 			size_t write = write_.load(std::memory_order_relaxed);
 			if (read == write) return nullptr;
 
-			return reinterpret_cast<const T*>(cells_[read & mask_].buffer_);
+			return reinterpret_cast<const T*>(cells_[read & Mask].buffer_);
 		}
 	#endif
 
 	private:
-		struct cell_t {
+		struct cell_t
+		{
 			alignas(T) std::byte buffer_[sizeof(T)];
 		};
 
 		// size if power of two, so index wrap can be done with bit mask.
-		static constexpr std::size_t mask_ = sizeT - 1;
+		static constexpr std::size_t Mask = sizeT - 1;
 
 		// Separate read and write index into different cache lines
 		// to avoid false sharing between threads.
-		alignas(CACHE_LINE_SIZE) std::atomic<size_t> write_ = 0;
-		alignas(CACHE_LINE_SIZE) std::atomic<size_t> read_ = 0;
+		alignas(CacheLineSize) std::atomic<size_t> write_ = 0;
+		alignas(CacheLineSize) std::atomic<size_t> read_ = 0;
 
-		alignas(CACHE_LINE_SIZE) std::array<cell_t, sizeT> cells_;
+		alignas(CacheLineSize) std::array<cell_t, sizeT> cells_;
 	};
 }
 

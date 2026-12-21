@@ -23,7 +23,7 @@ namespace tomato
 		const char* name;
 	};
 
-	inline constexpr TargetTypeMeta targetTypeMetas[]
+	inline constexpr TargetTypeMeta TargetTypeMetas[]
 	{
 #define X(Enum, Display) {TargetType::Enum, Display},
 		TMT_TARGET_TYPE_LIST(X)
@@ -48,7 +48,7 @@ namespace tomato
 		const char* name;
 	};
 
-	inline constexpr TargetMotionMeta targetMotionMetas[]
+	inline constexpr TargetMotionMeta TargetMotionMetas[]
 	{
 #define X(Enum, Display) {TargetMotion::Enum, Display},
 		TMT_TARGET_MOTION_LIST(X)
@@ -74,7 +74,7 @@ namespace tomato
 		const char* name;
 	};
 
-	inline constexpr TargetStateMeta targetStateMetas[]
+	inline constexpr TargetStateMeta TargetStateMetas[]
 	{
 #define X(Enum, Display) {TargetState::Enum, Display},
 		TMT_TARGET_STATE_LIST(X)

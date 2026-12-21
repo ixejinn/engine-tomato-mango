@@ -25,7 +25,7 @@ namespace tomato::support
     {
         float dirLenSq = glm::length2(dir);
         glm::vec3 offset;
-        if (dirLenSq < EPSILON_SQ)
+        if (dirLenSq < EpsilonSq)
         {
             offset = glm::vec3
             {
@@ -44,7 +44,7 @@ namespace tomato::support
     {
         float dirLenSq = glm::length2(dir);
         glm::vec3 offset;
-        if (dirLenSq < EPSILON_SQ)
+        if (dirLenSq < EpsilonSq)
         {
             offset = glm::vec3
             {

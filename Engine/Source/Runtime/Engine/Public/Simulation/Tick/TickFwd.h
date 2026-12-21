@@ -13,7 +13,7 @@ namespace tomato
     using Tick = int64_t;
 
     // 틱 단위의 시간 간격 (std::chrono 시간 단위와 변환할 때 사용)
-    using TickDuration = std::chrono::duration<Tick, std::ratio<1, FRAME_PER_SECOND>>;
+    using TickDuration = std::chrono::duration<Tick, std::ratio<1, FramePerSecond>>;
 
     enum class TickPolicy : uint8_t;
     class TickClock;

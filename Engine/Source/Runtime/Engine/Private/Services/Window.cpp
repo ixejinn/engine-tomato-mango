@@ -99,11 +99,11 @@ namespace tomato
 
     void Window::PollEvents()
     {
-        constexpr std::chrono::milliseconds LOST_RELEASE_CHECK_THRESHOLD{50};
+        constexpr std::chrono::milliseconds LostReleaseCheckThreshold{50};
 
         const auto begin = std::chrono::steady_clock::now();
         glfwPollEvents();
-        if (std::chrono::steady_clock::now() - begin >= LOST_RELEASE_CHECK_THRESHOLD)
+        if (std::chrono::steady_clock::now() - begin >= LostReleaseCheckThreshold)
             RecoverLostKeyRelease();
     }
 

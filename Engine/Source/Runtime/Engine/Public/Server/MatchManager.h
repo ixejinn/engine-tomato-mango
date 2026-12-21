@@ -15,8 +15,7 @@ namespace tomato
 	{
 	public:
 		MatchManager(SPSCQueue<MatchRequestCommand, 128>& requestQ, SPSCQueue<SendCommandPtr, 256>& netSendRequestQ)
-			: MatchRequestQueue(requestQ), NetSendRequestQueue(netSendRequestQ) {
-		};
+			: matchRequestQueue_(requestQ), netSendRequestQueue_(netSendRequestQ) {};
 
 		void Update(float dt);
 
@@ -52,8 +51,10 @@ namespace tomato
 	private:
 		void PrintActiveMatches(); // debug
 
-		struct Compare {
-			bool operator()(const MatchRequest& a, const MatchRequest& b) const {
+		struct Compare
+		{
+			bool operator()(const MatchRequest& a, const MatchRequest& b) const
+			{
 				if (a.retryCount != b.retryCount)
 					return a.retryCount < b.retryCount;
 
@@ -64,18 +65,18 @@ namespace tomato
 	private:
 		MatchId nextMatchID_ = 1;
 
-		tomato::SPSCQueue<SendCommandPtr, 256>& NetSendRequestQueue;
-		tomato::SPSCQueue<MatchRequestCommand, 128>& MatchRequestQueue;
+		SPSCQueue<SendCommandPtr, 256>& netSendRequestQueue_;
+		SPSCQueue<MatchRequestCommand, 128>& matchRequestQueue_;
 
-		std::unordered_map<SessionId, MatchRequest> requests;
-		std::priority_queue<MatchRequest, std::vector<MatchRequest>, Compare> pq;
-		std::unordered_map<MatchId, Match> matches;
+		std::unordered_map<SessionId, MatchRequest> requests_;
+		std::priority_queue<MatchRequest, std::vector<MatchRequest>, Compare> pq_;
+		std::unordered_map<MatchId, Match> matches_;
 
 		std::unordered_map<SessionId, ClientMatchInfo> clientInfo_; /* 매치 Cancel 판단을 위한 맵 */
 		std::unordered_map<MatchId, ActiveMatch> activeMatches_;	/* 게임 중 피어 연결 관리를 위한 맵 */
 
-		float waitTime{ 0.f };
-		uint8_t matchPlayerNum;
+		float waitTime_{ 0.f };
+		uint8_t matchPlayerCount_;
 	};
 }
 

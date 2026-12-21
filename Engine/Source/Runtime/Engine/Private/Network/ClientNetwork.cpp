@@ -12,7 +12,7 @@ namespace tomato
     ClientNetwork::~ClientNetwork()
     {
         // @TODO: 게임 종료 시 GAME_END, 의도적 나가기 시 MATCH_LEAVE 서버로 보내는 동작 수정하기
-        if (netState_ == ClientNetworkState::NSS_Playing && connectedToServer)
+        if (netState_ == ClientNetworkState::NSS_Playing && connectedToServer_)
             LeaveMatch();
             //SendTCPPacket(TCPPacketType::MATCH_LEAVE);
     }
@@ -39,31 +39,31 @@ namespace tomato
 
     bool ClientNetwork::ConnectToServer(const SocketAddress* addr)
     {
-        if (connectedToServer)
+        if (connectedToServer_)
             return true;
 
-        if (TCPRecvThread.joinable())
+        if (TCPRecvThread_.joinable())
         {
-            TCPRecvThread.join();
-            recvBuffer.clear();
+            TCPRecvThread_.join();
+            recvBuffer_.clear();
         }
 
         const bool ok = addr ? server_.InitClientMode(*addr) : server_.InitClientMode();
         if (!ok)
             return false;
 
-        connectedToServer = true;
+        connectedToServer_ = true;
         netState_ = ClientNetworkState::NSS_Idle;
 
         TCPRecvThreadRunning_ = true;
-        TCPRecvThread = std::thread(&ClientNetwork::TCPNetRecvThreadLoop, this);
+        TCPRecvThread_ = std::thread(&ClientNetwork::TCPNetRecvThreadLoop, this);
 
         return true;
     }
 
     void ClientNetwork::RequestMatch()
     {
-        if (!connectedToServer)
+        if (!connectedToServer_)
         {
             TMT_INFO << "NOT CONNECT TO SERVER";
             return;
@@ -106,14 +106,14 @@ namespace tomato
 
     bool ClientNetwork::IsStartTimeReached() const
     {
-        if (netState_ != ClientNetworkState::NSS_Starting || localStartTime == 0)
+        if (netState_ != ClientNetworkState::NSS_Starting || localStartTime_ == 0)
             return false;
 
         const auto now = static_cast<ServerTimeMs>(
             duration_cast<std::chrono::milliseconds>(
                 std::chrono::steady_clock::now().time_since_epoch()).count());
 
-        return static_cast<int32_t>(now - localStartTime) >= 0;
+        return static_cast<int32_t>(now - localStartTime_) >= 0;
     }
 
     void ClientNetwork::BeginPlay()
@@ -215,7 +215,7 @@ namespace tomato
 
     void ClientNetwork::BroadcastToPeers(const void* buffer)
     {
-        for (auto it = conn.begin(); it != conn.end(); it++)
+        for (auto it = conn_.begin(); it != conn_.end(); it++)
         {
             if (netState_ == ClientNetworkState::NSS_Playing && it->second.playerId == playerID_)
                 continue;
@@ -251,8 +251,8 @@ namespace tomato
 
     void ClientNetwork::SendUDPInputPacket(PlayerId to, const InputCommand& inputCmd)
     {
-        auto it = conn.find(to);
-        if (it == conn.end())
+        auto it = conn_.find(to);
+        if (it == conn_.end())
             return;
 
         if (it->second.state == PeerState::Left || it->second.state == PeerState::Disconnected)
@@ -271,12 +271,12 @@ namespace tomato
     bool ClientNetwork::HandleWelcomePacket(const SocketAddress& inToAddress)
     {
         PlayerId id;
-        if (!TryGetPeerPlayerID(inToAddress, id) || id >= peerConnected.size())
+        if (!TryGetPeerPlayerID(inToAddress, id) || id >= peerConnected_.size())
             return false;
 
-        peerConnected[id] = true;
+        peerConnected_[id] = true;
 
-        for (const auto& peer : peerConnected)
+        for (const auto& peer : peerConnected_)
         {
             if (!peer)
                 return false;
@@ -287,36 +287,36 @@ namespace tomato
 
     void ClientNetwork::TCPNetRecvThreadLoop()
     {
-        uint8_t segment[MAX_PACKET_SIZE]{};
+        uint8_t segment[MaxPacketSize]{};
         while (TCPRecvThreadRunning_)
         {
             if (server_.WaitReable(100) == 0) // 100ms 타임아웃
                 continue;
 
-            int received = server_.RecvPacket(segment, MAX_PACKET_SIZE);
+            int received = server_.RecvPacket(segment, MaxPacketSize);
             if (received > 0) //parsing
             {
                 //std::cout << __FUNCTION__<<'\n';
-                recvBuffer.insert(recvBuffer.end(), segment, segment + received);
+                recvBuffer_.insert(recvBuffer_.end(), segment, segment + received);
 
-                while (recvBuffer.size() >= sizeof(uint16_t))
+                while (recvBuffer_.size() >= sizeof(uint16_t))
                 {  
                     uint16_t size;
-                    std::memcpy(&size, recvBuffer.data(), sizeof(size));
+                    std::memcpy(&size, recvBuffer_.data(), sizeof(size));
 
                     if (size < sizeof(uint16_t)) // TCP 스트림 문제: 패킷 전체 길이 필드(uint16_t)가 깨짐
                     {
-                        recvBuffer.clear();
+                        recvBuffer_.clear();
                         break;
                     }
-                    if (recvBuffer.size() < size)
+                    if (recvBuffer_.size() < size)
                         break;
 
                     const uint16_t payload = size - sizeof(uint16_t);
                     auto packet = std::make_unique<TCPPacket>(payload, 0);
-                    std::memcpy(packet->buffer.data(), recvBuffer.data() + sizeof(uint16_t), payload);
+                    std::memcpy(packet->buffer.data(), recvBuffer_.data() + sizeof(uint16_t), payload);
                     
-                    recvBuffer.erase(recvBuffer.begin(), recvBuffer.begin() + size);
+                    recvBuffer_.erase(recvBuffer_.begin(), recvBuffer_.begin() + size);
                     pendingTCPPackets_.Emplace(std::move(packet));
                 }
                 continue;
@@ -326,7 +326,7 @@ namespace tomato
             if (TCPRecvThreadRunning_) // 실제 서버 끊김
             {
                 std::cout << "Disconnected to server.\n";
-                connectedToServer = false;
+                connectedToServer_ = false;
                 serverLost_ = true;
             }
             break;
@@ -404,7 +404,7 @@ namespace tomato
 
     void ClientNetwork::SendTCPPacket(TCPPacketType messageType, std::optional<PlayerId> peerId)
     {
-        if (!connectedToServer) return;
+        if (!connectedToServer_) return;
         std::cout << "Send ";
 
         RawBuffer rawBuffer{};
@@ -444,7 +444,7 @@ namespace tomato
 
         case TCPPacketType::TIME_SYNC_REQ:
             std::cout << "TIME_SYNC_REQ\n";
-            sendTime = static_cast<ServerTimeMs>(
+            sendTime_ = static_cast<ServerTimeMs>(
                 duration_cast<std::chrono::milliseconds>(
                     std::chrono::steady_clock::now().time_since_epoch()).count());
             break;
@@ -481,21 +481,21 @@ namespace tomato
 
     void ClientNetwork::HandleMatchIntroPacket(NetBitReader& reader)
     {
-        uint8_t readMyId{ 0 }, readPlayerNum{ 0 };
+        uint8_t readMyId{ 0 }, readPlayerCount{ 0 };
         uint16_t readMatchId{ 0 };
 
         reader.ReadInt(readMatchId, std::numeric_limits<uint16_t>::max());
         matchID_ = readMatchId;
         std::cout << "[MATCH ID = " << matchID_ << "]\n";
 
-        reader.ReadInt(readPlayerNum, std::numeric_limits<uint8_t>::max());
+        reader.ReadInt(readPlayerCount, std::numeric_limits<uint8_t>::max());
 
         /* 이전 매치 데이터가 남지 않도록 초기화 */
-        conn.clear();
-        addToId.clear();
-        peerConnected.assign(readPlayerNum, false);
+        conn_.clear();
+        addToId_.clear();
+        peerConnected_.assign(readPlayerCount, false);
 
-        for (int i = 0; i < readPlayerNum; i++)
+        for (int i = 0; i < readPlayerCount; i++)
         {
             uint8_t readPlayerId{ 0 }, rname{};
             uint16_t readNameSize{}, readPort{};
@@ -515,8 +515,8 @@ namespace tomato
 
             tomato::SocketAddress readAddr(addr, readPort);
 
-            conn.try_emplace(readPlayerId, PeerState::Connected, 0, readMatchId, readPlayerId, readName, readAddr);
-            addToId.try_emplace(readAddr, readPlayerId);
+            conn_.try_emplace(readPlayerId, PeerState::Connected, 0, readMatchId, readPlayerId, readName, readAddr);
+            addToId_.try_emplace(readAddr, readPlayerId);
 
             std::cout << "[Add Connection]\nmatch id\tplayer id\tname\taddr\n" <<
                 '\t' << readMatchId << "\t\t" << int(readPlayerId) << '\t' << readName << '\t' << readAddr.ToString() << '\n';
@@ -527,13 +527,13 @@ namespace tomato
         playerID_ = readMyId;
         std::cout << "[My PlayerID = " << int(playerID_) << "]\n";
         
-        if(playerID_ < peerConnected.size())
-            peerConnected[playerID_] = true;
+        if(playerID_ < peerConnected_.size())
+            peerConnected_[playerID_] = true;
     }
 
     void ClientNetwork::HandleServerTimeSyncPacket(NetBitReader& reader)
     {
-        recvTime = static_cast<ServerTimeMs>(
+        recvTime_ = static_cast<ServerTimeMs>(
             duration_cast<std::chrono::milliseconds>(
                 std::chrono::steady_clock::now().time_since_epoch()).count());
 
@@ -541,8 +541,8 @@ namespace tomato
         reader.ReadInt(serverSteady, std::numeric_limits<ServerTimeMs>::max());
 
         //@TODO : Calculate server steady time
-        ServerTimeMs rtt = recvTime - sendTime;
-        serverTimeOffset = serverSteady - (sendTime + (rtt / 2));
+        ServerTimeMs rtt = recvTime_ - sendTime_;
+        serverTimeOffset_ = serverSteady - (sendTime_ + (rtt / 2));
     }
 
     void ClientNetwork::HandleMatchStartPacket(NetBitReader& reader)
@@ -557,7 +557,7 @@ namespace tomato
                 duration_cast<std::chrono::milliseconds>(
                     std::chrono::steady_clock::now().time_since_epoch()).count());
 
-            ServerTimeMs estimatedServerNow = localSteadyTimeNow + serverTimeOffset;
+            ServerTimeMs estimatedServerNow = localSteadyTimeNow + serverTimeOffset_;
             ServerTimeMs remaining = serverStartTime - estimatedServerNow;
 
             //@TODO
@@ -566,12 +566,12 @@ namespace tomato
                 std::cout << "Invalid StartTime\n";
                 return;
             }
-            localStartTime = static_cast<ServerTimeMs>(
+            localStartTime_ = static_cast<ServerTimeMs>(
                 duration_cast<std::chrono::milliseconds>(
                     std::chrono::steady_clock::now().time_since_epoch()).count()) + remaining;
 
             //engine_.SetStartTimes(localStartTime);
-            std::cout << "[Now] " << localSteadyTimeNow << "\n[Start Time] " << localStartTime << '\n';
+            std::cout << "[Now] " << localSteadyTimeNow << "\n[Start Time] " << localStartTime_ << '\n';
             netState_ = ClientNetworkState::NSS_Starting;
         }
     }
@@ -592,8 +592,8 @@ namespace tomato
         reader.ReadInt(readPeerState, static_cast<uint8_t>(PeerState::COUNT));
 
         // find taget player's connection
-        auto it = conn.find(readTargetPlayerId);
-        if (it == conn.end()) return;
+        auto it = conn_.find(readTargetPlayerId);
+        if (it == conn_.end()) return;
 
         it->second.state = static_cast<PeerState>(readPeerState);
         std::cout << "Player" << (int)readTargetPlayerId << " -> " << ToString(it->second.state) << " [match: " << readMatchId << "]\n";
@@ -633,28 +633,28 @@ namespace tomato
     std::vector<PeerInfo> ClientNetwork::GetPeerInfos() const
     {
         std::vector<PeerInfo> out;
-        for (const auto& [id, c] : conn)
+        for (const auto& [id, c] : conn_)
             out.push_back({ id, c.name, c.addr.ToString(), c.state });
         return out;
     }
 
     void ClientNetwork::ResetMatchState()
     {
-        conn.clear();
-        addToId.clear();
-        peerConnected.clear();
+        conn_.clear();
+        addToId_.clear();
+        peerConnected_.clear();
         playerID_ = 0;
         matchID_ = 0;
-        localStartTime = 0;
-        sendTime = recvTime = 0;
-        netState_ = connectedToServer ?
+        localStartTime_ = 0;
+        sendTime_ = recvTime_ = 0;
+        netState_ = connectedToServer_ ?
             ClientNetworkState::NSS_Idle : ClientNetworkState::NSS_Uninitialized;
     }
 
     bool ClientNetwork::TryGetPeerPlayerID(const SocketAddress& addr, PlayerId& out) const
     {
-        auto it = addToId.find(addr);
-        if (it == addToId.end()) return false;
+        auto it = addToId_.find(addr);
+        if (it == addToId_.end()) return false;
 
         out = it->second;
 
@@ -665,7 +665,7 @@ namespace tomato
     {
         std::cout << "\n========== NetConnections ==========\n";
 
-        for (const auto& [playerId, connection] : conn)
+        for (const auto& [playerId, connection] : conn_)
         {
             std::cout
                 << "[Player ID: " << (int)playerId << "]\n"
@@ -693,11 +693,11 @@ namespace tomato
 
     void ClientNetwork::ThreadStart()
     {
-        if (UDPRecvThread.joinable())
+        if (UDPRecvThread_.joinable())
             return;
 
         UDPRecvThreadRunning_ = true;
-        UDPRecvThread = std::thread(&ClientNetwork::NetThreadLoop, this);
+        UDPRecvThread_ = std::thread(&ClientNetwork::NetThreadLoop, this);
     }
 
     void ClientNetwork::ThreadStop()
@@ -705,15 +705,15 @@ namespace tomato
         UDPRecvThreadRunning_ = false;
         TCPRecvThreadRunning_ = false;
 
-        if (connectedToServer)
+        if (connectedToServer_)
             server_.Shutdown(); // 서버가 연결 중일 때 블로킹 recv 깨움
 
-        if(UDPRecvThread.joinable())
-            UDPRecvThread.join();
+        if(UDPRecvThread_.joinable())
+            UDPRecvThread_.join();
 
-        if(TCPRecvThread.joinable())
-            TCPRecvThread.join();
+        if(TCPRecvThread_.joinable())
+            TCPRecvThread_.join();
 
-        connectedToServer = false;
+        connectedToServer_ = false;
     }
 }

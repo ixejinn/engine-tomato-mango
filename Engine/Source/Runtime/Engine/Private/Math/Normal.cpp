@@ -16,7 +16,7 @@ namespace tomato
         glm::vec3 normal = glm::cross(vec01, vec02);
 
         const float lenSqNormal = glm::length2(normal);
-        if (lenSqNormal <= RELATIVE_TOLERANCE_SQ * glm::length2(vec01) * glm::length2(vec02))
+        if (lenSqNormal <= RelativeToleranceSq * glm::length2(vec01) * glm::length2(vec02))
             return std::nullopt;    // Degeneracy
 
         normal = glm::normalize(normal);
@@ -30,7 +30,7 @@ namespace tomato
         glm::vec3 normal = glm::cross(ab, ac);
 
         const float lenSqNormal = glm::length2(normal);
-        if (lenSqNormal <= RELATIVE_TOLERANCE_SQ * glm::length2(ab) * glm::length2(ac))
+        if (lenSqNormal <= RelativeToleranceSq * glm::length2(ab) * glm::length2(ac))
             return std::nullopt;
 
         return glm::normalize(normal);

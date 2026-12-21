@@ -653,9 +653,9 @@ namespace tomato
 		bool changed = false;
 
 		ImGui::SeparatorText("Target Type");
-		if (ImGui::BeginCombo("##targetTypeCombo", targetTypeMetas[static_cast<int>(target.type)].name))
+		if (ImGui::BeginCombo("##targetTypeCombo", TargetTypeMetas[static_cast<int>(target.type)].name))
 		{
-			for (const auto& meta : targetTypeMetas)
+			for (const auto& meta : TargetTypeMetas)
 			{
 				if (ImGui::Selectable(meta.name, target.type == meta.type))
 				{
@@ -667,9 +667,9 @@ namespace tomato
 		}
 
 		ImGui::SeparatorText("Target Motion");
-		if (ImGui::BeginCombo("##targetMotionCombo", targetMotionMetas[static_cast<int>(target.motion)].name))
+		if (ImGui::BeginCombo("##targetMotionCombo", TargetMotionMetas[static_cast<int>(target.motion)].name))
 		{
-			for (const auto& meta : targetMotionMetas)
+			for (const auto& meta : TargetMotionMetas)
 			{
 				if (ImGui::Selectable(meta.name, target.motion == meta.motion))
 				{
@@ -725,7 +725,7 @@ namespace tomato
 			changed = true;
 
 		ImGui::SeparatorText("State");
-		std::string statePreview = targetStateMetas[static_cast<int>(target.state)].name;
+		std::string statePreview = TargetStateMetas[static_cast<int>(target.state)].name;
 		ImGui::InputText("##targetState", &statePreview, ImGuiInputTextFlags_ReadOnly);
 
 		ImGui::NewLine();
@@ -815,7 +815,7 @@ namespace tomato
 
 			ImGui::TableSetColumnIndex(1);
 			preview = "World";
-			for (const auto& info : particleSimulationSpaceMetas)
+			for (const auto& info : ParticleSimulationSpaceMetas)
 			{
 				if (sets.simSpace == info.type)
 				{
@@ -826,7 +826,7 @@ namespace tomato
 
 			if (ImGui::BeginCombo("##SimulationSpace", preview))
 			{
-				for (const auto& info : particleSimulationSpaceMetas)
+				for (const auto& info : ParticleSimulationSpaceMetas)
 				{
 					if (ImGui::Selectable(info.name, sets.simSpace == info.type))
 					{
@@ -891,7 +891,7 @@ namespace tomato
 
 			ImGui::TableSetColumnIndex(1);
 			preview = "Cone";
-			for (const auto& info : particleEmitterShapeMetas)
+			for (const auto& info : ParticleEmitterShapeMetas)
 			{
 				if (sets.shape == info.shape)
 				{
@@ -902,7 +902,7 @@ namespace tomato
 
 			if (ImGui::BeginCombo("##EmitterShape", preview))
 			{
-				for (const auto& info : particleEmitterShapeMetas)
+				for (const auto& info : ParticleEmitterShapeMetas)
 				{
 					if (ImGui::Selectable(info.name, sets.shape == info.shape))
 					{

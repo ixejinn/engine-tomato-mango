@@ -8,10 +8,10 @@ namespace tomato
 {
     namespace
     {
-        constexpr float MAX_FRAME_DT{0.1f};
-        constexpr float SMOOTHING_TIME_CONSTANT{0.08f};
-        constexpr float MIN_OFFSET{1e-4f};
-        constexpr float SNAP_DISTANCE{2.f};
+        constexpr float MaxFrameDT{0.1f};
+        constexpr float SmoothingTimeConstant{0.08f};
+        constexpr float MinOffset{1e-4f};
+        constexpr float SnapDistance{2.f};
     }
 
     RollbackSmoothingSystem::RollbackSmoothingSystem()
@@ -20,19 +20,19 @@ namespace tomato
     void RollbackSmoothingSystem::Update(SimContext& simCtx)
     {
         const auto now = std::chrono::steady_clock::now();
-        float dt = std::min(std::chrono::duration<float>(now - lastTP_).count(), MAX_FRAME_DT);
+        float dt = std::min(std::chrono::duration<float>(now - lastTP_).count(), MaxFrameDT);
 
         lastTP_ = now;
         if (dt <= 0)
             return;
 
-        const float decay = std::exp(-dt / SMOOTHING_TIME_CONSTANT);    // 감쇠
+        const float decay = std::exp(-dt / SmoothingTimeConstant);    // 감쇠
 
         auto& reg = simCtx.state->GetRegistry();
         for (auto [e, smoothing] : reg.view<ActiveTag, RollbackSmoothingComponent>().each())
         {
             smoothing.offset *= decay;
-            if (glm::dot(smoothing.offset, smoothing.offset) < MIN_OFFSET * MIN_OFFSET)
+            if (glm::dot(smoothing.offset, smoothing.offset) < MinOffset * MinOffset)
                 smoothing.offset = glm::vec3(0);
         }
     }
@@ -53,7 +53,7 @@ namespace tomato
             smoothing.offset = offset;
 
             // 크게 차이나는 경우 보정없이 바로 이동
-            if (glm::dot(offset, offset) > SNAP_DISTANCE * SNAP_DISTANCE)
+            if (glm::dot(offset, offset) > SnapDistance * SnapDistance)
                 smoothing.offset = glm::vec3(0);
         }
     }
