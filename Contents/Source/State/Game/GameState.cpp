@@ -30,7 +30,7 @@
 #include "WaveManager.h"
 #include "Wave/WaveEvent.h"
 
-#include "LobbyState.h"
+#include "State/Lobby/LobbyState.h"
 REGISTER_STATE(GameState)
 
 using namespace tomato;

@@ -1,5 +1,5 @@
-#include "NetTest/NetTestState.h"
-#include "NetTest/TestItemPool.h"
+#include "State/NetTest/NetTestState.h"
+#include "State/NetTest/TestItemPool.h"
 #include "Engine/Engine.h"
 #include "ECS/Components/Components.h"
 #include "ECS/Entity/Hierarchy.h"

@@ -1,27 +1,27 @@
 set(CONTENTS_HEADERS
 		Source/UI/UIController.h
-        Source/Game/WaveManager.h
-		Source/Game/WavePool.h
-		Source/Game/WaveColliderPool.h
-		Source/Game/Wave/WaveEvent.h
-		Source/Game/Wave/WaveEventFwd.h
+        Source/State/Game/WaveManager.h
+        Source/State/Game/WavePool.h
+        Source/State/Game/WaveColliderPool.h
+        Source/State/Game/Wave/WaveEvent.h
+        Source/State/Game/Wave/WaveEventFwd.h
 )
 
 set(CONTENTS_SOURCES
         Source/Main.cpp
 		Source/UI/UIController.cpp
-		Source/Game/GameState.cpp
-        Source/Game/WaveSystem.cpp
-        Source/Game/WavePool.cpp
-        Source/Game/WaveColliderPool.cpp
-        Source/Game/WaveManager.cpp
-        Source/Game/LobbyState.cpp
+        Source/State/Game/GameState.cpp
+        Source/State/Game/WaveSystem.cpp
+        Source/State/Game/WavePool.cpp
+        Source/State/Game/WaveColliderPool.cpp
+        Source/State/Game/WaveManager.cpp
+		Source/State/Lobby/LobbyState.cpp
 		Source/Input/GameInput.h
 		Source/Input/GameInput.cpp
-		Source/NetTest/NetTestState.h
-		Source/NetTest/NetTestState.cpp
-		Source/NetTest/TestItemPool.h
-		Source/NetTest/TestItemPool.cpp
+		Source/State/NetTest/NetTestState.h
+		Source/State/NetTest/NetTestState.cpp
+		Source/State/NetTest/TestItemPool.h
+		Source/State/NetTest/TestItemPool.cpp
 
 )
 

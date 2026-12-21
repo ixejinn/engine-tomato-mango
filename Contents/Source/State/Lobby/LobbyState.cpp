@@ -1,4 +1,4 @@
-#include "LobbyState.h"
+#include "State/Lobby/LobbyState.h"
 #include "Engine/Engine.h"
 
 #include "ECS/Components/Components.h"
@@ -24,8 +24,8 @@
 #include "Prefab/Prefab.h"
 #include "Prefab/UIPrefab.h"
 
-#include "GameState.h"
-#include "NetTest/NetTestState.h"
+#include "State/Game/GameState.h"
+#include "State/NetTest/NetTestState.h"
 
 REGISTER_STATE(LobbyState)
 
