@@ -83,7 +83,7 @@ namespace tomato {
             idToName_[id] = name;
             data_.emplace_back(std::move(asset));
 
-            TMT_INFO << name << " : " << id << '\n';
+            // TMT_INFO << name << " : " << id;
         }
         else
         {

@@ -48,7 +48,7 @@ namespace tomato
 
 		//glBindVertexArray(0);
 		
-		TMT_INFO << "TextRenderer initialized with reserved capacity: 1000 chars.";
+		// TMT_INFO << "TextRenderer initialized with reserved capacity: 1000 chars.";
 	}
 
 	void TextRenderer::DrawString(GLStateCache& glState, const std::u32string& text, float x, float y, float size, const glm::vec4& color, Font* font, const glm::mat4& model)

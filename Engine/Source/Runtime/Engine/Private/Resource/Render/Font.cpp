@@ -29,7 +29,7 @@ namespace tomato {
     }
 
     Font::~Font() {
-        TMT_DEBUG << "~Font()";
+        // TMT_DEBUG << "~Font()";
 
         if (face_)
             FT_Done_Face(face_);
