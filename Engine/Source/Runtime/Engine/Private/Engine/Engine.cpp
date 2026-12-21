@@ -37,6 +37,7 @@ namespace tomato
         editor_.InitImGui(window_.GetHandle(), this);
 
         EventDispatcher::Frame().Connect<Event::ChangeStateRequest, &Engine::OnChangeStateRequest>(*this);
+        EventDispatcher::Frame().Connect<Event::SetServerAddressRequest, &Engine::OnSetServerAddress>(*this);
         EventDispatcher::Frame().Connect<Event::NetworkModeRequest, &Engine::OnNetworkModeRequest>(*this);
     }
 
@@ -44,6 +45,7 @@ namespace tomato
     {
         editor_.ShutdownImGui();
         EventDispatcher::Frame().Disconnect<Event::ChangeStateRequest, &Engine::OnChangeStateRequest>(*this);
+        EventDispatcher::Frame().Disconnect<Event::SetServerAddressRequest, &Engine::OnSetServerAddress>(*this);
         EventDispatcher::Frame().Disconnect<Event::NetworkModeRequest, &Engine::OnNetworkModeRequest>(*this);
     }
 
@@ -293,6 +295,11 @@ namespace tomato
     {
         networkRuntime_.RequestClient(event.client);
         networkRuntime_.RequestServer(event.server);
+    }
+
+    void Engine::OnSetServerAddress(const Event::SetServerAddressRequest& event)
+    {
+        networkRuntime_.SetServerAddress(event.ip, event.port);
     }
 
     void Engine::ChangeState(TickClock& tc)

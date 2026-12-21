@@ -39,8 +39,14 @@ namespace tomato
 		void CaptureSnapshot(SimContext& ctx);
 		void RollBack(SimContext& ctx);
 
+		bool EnsureConnected();
+
 		void SetMode(NetMode mode) { netMode_ = mode; }
 		NetMode GetMode() const { return netMode_; }
+
+		void SetServerAddress(std::string ip, uint16_t port);
+		const std::string& GetServerIP() const { return serverIP_; }
+		uint16_t GetServerPort() const { return serverPort_; }
 
 		bool HasServer() const { return server_ ? true : false; }
 		bool HasClient() const { return client_ != nullptr; }
@@ -54,6 +60,9 @@ namespace tomato
 
 		std::unique_ptr<ServerRole> server_{ nullptr };
 		std::unique_ptr<ClientRole> client_{ nullptr };
+
+		std::string serverIP_{"127.0.0.1"};
+		uint16_t serverPort_{ 7777 };
 	};
 }
 

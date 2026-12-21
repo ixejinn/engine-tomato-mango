@@ -1,4 +1,4 @@
-﻿#include "Network/TCPNetDriver.h"
+#include "Network/TCPNetDriver.h"
 #include "Network/TCPSocket.h"
 
 #include "Utils/Logger.h"
@@ -46,6 +46,7 @@ namespace tomato
 	bool TCPNetDriver::InitClientMode(const SocketAddress& serverAddr)
 	{
 		socket_ = TCPSocket::CreateTCPSocket();
+		std::cout << "Connecting to " << serverAddr.ToString() << '\n';
 		int err = socket_->Connect(serverAddr);
 
 		if (err == NO_ERROR)

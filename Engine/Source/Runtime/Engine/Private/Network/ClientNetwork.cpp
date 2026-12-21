@@ -48,7 +48,8 @@ namespace tomato
             recvBuffer.clear();
         }
 
-        if (!server_.InitClientMode())
+        const bool ok = addr ? server_.InitClientMode(*addr) : server_.InitClientMode();
+        if (!ok)
             return false;
 
         connectedToServer = true;

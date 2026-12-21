@@ -90,6 +90,8 @@ namespace tomato
         std::function<std::unique_ptr<State>(Engine&)> lobbyFactory_;
 
         void OnNetworkModeRequest(const Event::NetworkModeRequest& event);
+        void OnSetServerAddress(const Event::SetServerAddressRequest& event);
+
         NetworkRuntime networkRuntime_;
         NetworkAPI networkApi_{ networkRuntime_ };
 
