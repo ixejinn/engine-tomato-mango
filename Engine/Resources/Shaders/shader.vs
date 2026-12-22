@@ -7,8 +7,14 @@ out vec3 vPosition;
 out vec3 vNormal;
 out vec2 vTexCoord;
 
+layout(std140, binding = 0) uniform View
+{
+    mat4 uViewProj;
+    mat4 uView;
+    mat4 uProjection;
+    vec4 uLightPos;
+};
 uniform mat4 uModel;
-uniform mat4 uViewProj;
 uniform mat3 uNormal;
 
 void main()

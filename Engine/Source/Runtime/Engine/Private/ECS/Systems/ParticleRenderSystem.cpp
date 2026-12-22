@@ -46,14 +46,7 @@ namespace tomato
         gl.UseShader(shader_->GetHandle());
         gl.BindVertexArray(plain_->GetHandle());
 
-        // 카메라 축 설정 (프레임 공통 유니폼)
-        auto& viewProjMat = camera->viewProjMat;
-
-        shader_->SetUniformMat4("uViewProj", viewProjMat);
-        shader_->SetUniformVec3("uCamRight",
-         glm::normalize(glm::vec3(viewProjMat[0][0], viewProjMat[1][0], viewProjMat[2][0])));
-        shader_->SetUniformVec3("uCamUp",
-         glm::normalize(glm::vec3(viewProjMat[0][1], viewProjMat[1][1], viewProjMat[2][1])));
+        // 카메라 정보는 RenderSystem::Update가 공통으로 사용하는 view 유니폼 블록을 업데이트함
         shader_->SetUniformInt("uTexture", 0);
 
         auto& texRegistry = AssetRegistry<Texture>::GetInstance();

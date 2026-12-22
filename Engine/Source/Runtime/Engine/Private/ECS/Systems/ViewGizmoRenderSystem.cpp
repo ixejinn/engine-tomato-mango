@@ -8,10 +8,14 @@
 #include "Resource/Render/Mesh.h"
 #include "Resource/Render/Shader.h"
 #include "Resource/Render/Texture.h"
+#include "Render/UniformBlocks.h"
 #include "Services/Window.h"
 
 namespace tomato
 {
+    ViewGizmoRenderSystem::ViewGizmoRenderSystem()
+    : viewUBO_(sizeof(ViewUniforms), UniformBindingPoint::View) {}
+
     void ViewGizmoRenderSystem::Update(SimContext& simCtx)
     {
         auto& registry = simCtx.state->GetRegistry();
@@ -28,15 +32,25 @@ namespace tomato
         glm::vec3 light =
             registry.get<TransformComponent>(renderCtx.mainCam).GetWorldQuaternion() * glm::vec3(0, 0, 1);
 
+        const glm::mat4 gizmoView = glm::mat4(glm::mat3(camera->view));
+        const glm::mat4 gizmoProj = glm::ortho(-1.5f, 1.5f, -1.5f, 1.5f, -1.5f, 1.5f);
+
+        const ViewUniforms viewData
+        {
+            .viewProj   = gizmoProj * gizmoView,
+            .view       = gizmoView,
+            .projection = gizmoProj,
+            .lightPos   = glm::vec4(light, 1.f)
+        };
+        viewUBO_.Update(viewData);
+        viewUBO_.Bind();    // 기즈모 전용 view 유니폼 버퍼로 교체
+
         Shader* shader = AssetRegistry<Shader>::GetInstance().Get(GetAssetID(Shader::PrimitiveName));
         Texture* texture = AssetRegistry<Texture>::GetInstance().Get(GetAssetID(Texture::PrimitiveName));
         Mesh* mesh = nullptr;
 
         gl.UseShader(shader->GetHandle());
-        shader->SetUniformMat4("uViewProj",
-            glm::ortho(-1.5f, 1.5f, -1.5f, 1.5f, -1.5f, 1.5f)
-            * glm::mat4(glm::mat3(camera->view)));
-        shader->SetUniformVec3("uLightPos", light);
+
         shader->SetUniformInt("uTexture", 0);
 
         gl.BindTexture(texture->GetHandle());

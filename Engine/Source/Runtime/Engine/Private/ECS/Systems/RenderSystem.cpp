@@ -19,12 +19,13 @@
 #include "Resource/Render/Texture.h"
 #include "Render/SortKey.h"
 #include "Render/RenderPass.h"
+#include "Render/UniformBlocks.h"
 #include "Profiler/CPUProfiler.h"
 #include "Render/GLStateCache.h"
 
 namespace tomato
 {
-    RenderSystem::RenderSystem()
+    RenderSystem::RenderSystem() : viewUBO_(sizeof(ViewUniforms), UniformBindingPoint::View)
     {
         AssetRegistry<Mesh>::GetInstance().CreatePrimitives();
         AssetRegistry<Texture>::GetInstance().CreatePrimitives();
@@ -35,7 +36,7 @@ namespace tomato
 
     void RenderSystem::Update(SimContext& simCtx)
     {
-        CPU_PROFILER_BLOCK_BEGIN(RenderSystem::Update);
+//        CPU_PROFILER_BLOCK_BEGIN(RenderSystem::Update);
         if (!UpdateDrawList(simCtx))
             return;
 
@@ -48,6 +49,17 @@ namespace tomato
         const auto* camera = registry.try_get<CameraComponent>(renderCtx.mainCam);
         if (!camera)
             return;
+
+        // Update view uniform buffer (View 블록을 선언한 모든 셰이더에서 공통으로 사용)
+        const ViewUniforms viewData
+        {
+            .viewProj   = camera->viewProjMat,
+            .view       = camera->view,
+            .projection = camera->projection,
+            .lightPos   = glm::vec4(0, 10, 0, 1)
+        };
+        viewUBO_.Update(viewData);
+        viewUBO_.Bind();    // ViewGizmoRenderSystem에서 같은 바인딩 포인트를 기즈모 전용 버퍼로 바꾸기 때문에 다시 연결해야 함
 
         gl.Apply(PipelinePresets::Opaque);
 
@@ -84,11 +96,7 @@ namespace tomato
                     auto& trf = registry.get<TransformComponent>(drawItem.entity);
 
                     if (gl.UseShader(shader->GetHandle()))
-                    {
-                        shader->SetUniformMat4("uViewProj", camera->viewProjMat);
-                        shader->SetUniformVec3("uLightPos", glm::vec3(0, 10, 0));
                         shader->SetUniformInt("uTexture", 0);
-                    }
 
                     const auto& mtx = RollbackSmoothingSystem::GetSmoothedModelMatrix(registry, drawItem.entity, trf);
                     shader->SetUniformMat4("uModel", mtx);
@@ -114,8 +122,7 @@ namespace tomato
                 case RenderPass::Skybox:
                 {
                     gl.UseShader(shader->GetHandle());
-                    glm::mat4 viewProj = camera->projection * glm::mat4(glm::mat3(camera->view));
-                    shader->SetUniformMat4("uViewProj", viewProj);
+
                     shader->SetUniformMat4("uModel", glm::mat4(1.f));
                     shader->SetUniformInt("uCubemap", 0);
 
@@ -145,11 +152,7 @@ namespace tomato
 
                     auto& trf = registry.get<TransformComponent>(drawItem.entity);
 
-                    if (gl.UseShader(shader->GetHandle()))
-                    {
-                        shader->SetUniformMat4("uViewProj", camera->viewProjMat);
-                        shader->SetUniformVec3("uLightPos", glm::vec3(0, 10, 0));
-                    }
+                    gl.UseShader(shader->GetHandle());
 
                     const auto& mtx = RollbackSmoothingSystem::GetSmoothedModelMatrix(registry, drawItem.entity, trf);
                     shader->SetUniformMat4("uModel", mtx);
@@ -166,7 +169,7 @@ namespace tomato
                     break;
             }
         }
-        CPU_PROFILER_BLOCK_END(RenderSystem::Update);
+//        CPU_PROFILER_BLOCK_END(RenderSystem::Update);
     }
 
     bool RenderSystem::UpdateDrawList(SimContext& simCtx)
