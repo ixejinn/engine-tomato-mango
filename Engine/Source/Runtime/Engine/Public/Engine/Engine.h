@@ -6,18 +6,19 @@
 
 #include "Services/Window.h"
 #include "Services/Input.h"
-
-#include "Input/PlayerInput.h"
 #include "UI/InputUI.h"
+
+#include "Editor.h"
+
+#include "State/StateFwd.h"
+#include "Simulation/Tick/TickFwd.h"
+
+#include "Engine/RunModeManager.h"
 
 #include "Input/LocalPlayer.h"
 #include "GameObject/Character/CharacterInputActions.h"
 
 #include "ECS/SystemFramework/SystemManager.h"
-#include "Collision/Layer/CollisionLayerMatrix.h"
-
-#include "State/StateFwd.h"
-#include "Simulation/Tick/TickFwd.h"
 
 #include "Network/NetworkRuntime.h"
 #include "Network/ClientNetwork.h"
@@ -27,7 +28,6 @@
 #include "GameNetwork/GameNetSession.h"
 #include "GameNetwork/Rollback/RollbackManager.h"
 
-#include "Editor.h"
 #include "Serialization/SerializeManager.h"
 
 namespace tomato
@@ -71,20 +71,26 @@ namespace tomato
         Input input_;
         InputUI inputUI_;
 
-        bool OnLocalPlayerKeyEvent(const KeyEvent& event);
-        void UpdateLocalPlayerInputs(Tick tick);
-        std::vector<LocalPlayer> localPlayers_;
-        CharacterInputActions characterInputActions_;   // for built-in CharacterMovementSystem
-
         Editor editor_;
-        
+
         void OnChangeStateRequest(const Event::ChangeStateRequest& event);
         void ChangeState(TickClock& tc);
         std::unique_ptr<State> currState_{nullptr};
         std::unique_ptr<State> nextState_{nullptr};
         bool loaded{false};
 
-        //NetMode netMode_;
+        RunModeManager runModeManager_;
+
+        bool OnLocalPlayerKeyEvent(const KeyEvent& event);
+        void UpdateLocalPlayerInputs(Tick tick);
+        std::vector<LocalPlayer> localPlayers_;
+        CharacterInputActions characterInputActions_;   // for built-in CharacterMovementSystem
+
+        void FixedUpdate(TickClock& tc, TickPolicy policy, SimContext& simCtx);
+        void Update(SimContext& simCtx);
+        void UpdateEditor(TickClock& tc);
+        SystemManager systemManager_;
+        bool isRunning_{true};
 
         void OnMatchEnded();
         std::function<std::unique_ptr<State>(Engine&)> lobbyFactory_;
@@ -93,30 +99,18 @@ namespace tomato
         void OnSetServerAddress(const Event::SetServerAddressRequest& event);
 
         NetworkRuntime networkRuntime_;
-        NetworkAPI networkApi_{ networkRuntime_ };
+        NetworkAPI networkApi_{networkRuntime_};
 
         void Rollback(SimContext& simCtx);
         void Resimulate(SimContext& simCtx, Tick currT);
 
-        void FixedUpdate(TickClock& tc, TickPolicy policy, SimContext& simCtx, RunMode mode);
-        void Update(SimContext& simCtx, RunMode mode);
-        void UpdateEditor(TickClock& tc, RunMode& mode);
-        SystemManager systemManager_;
-        bool isRunning_{true};
-
         void InitializeSerialization(); ////
-
         Serialization::SerializeManager serializer_;
     };
 
     template<typename Component>
     void Engine::SetRollbackComponent()
     {
-        /*if (netMode_ == NetMode::NM_Alone)
-            return;*/
-
-        /*if (!networkRuntime_.Client().Rollback)
-            rollbackManager_ = std::make_unique<RollbackManager>();*/
         if(networkRuntime_.HasClient())
             networkRuntime_.Client().Rollback().Register<Component>();
     }

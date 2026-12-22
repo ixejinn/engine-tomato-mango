@@ -10,6 +10,7 @@
 #include "ECS/Systems/RollbackSmoothingSystem.h"
 #include "ECS/SystemFramework/SystemUpdateContexts.h"
 #include "ECS/SystemFramework/SystemRegistry.h"
+#include "ECS/SystemFramework/ChangeRunModeEvent.h"
 #include "GameNetwork/Rollback/RollbackManager.h"
 #include "Serialization/ComponentSerializer.h"
 #include "Serialization/ComponentRegistry.h"
@@ -58,18 +59,19 @@ namespace tomato
         TickClock tickClock;
         TickPolicy tickPolicy{ GetNetMode() == NetMode::NM_Alone ? TickPolicy::Discard : TickPolicy::Keep};
 
-#ifdef TOMATO_ENGINE
-        RunMode runMode{RunMode::Editor};
-#else
-        RunMode runMode{RunMode::Game};
-#endif
-
         window_.SetWindowUserPointer(input_);
         GarbageEntityCollectionSystem garbageCollectionSystem;
 
         auto& profiler = Profiler::GetInstance();
 
         ChangeState(tickClock);
+
+#ifdef TOMATO_ENGINE
+        runModeManager_.SetRunMode(RunMode::Editor, currState_.get());
+#else
+        runModeManager_.SetRunMode(RunMode::Game, currState_.get());
+#endif
+
         while (!window_.ShouldClose() && isRunning_)
         {
             if (nextState_)
@@ -109,12 +111,12 @@ namespace tomato
             SimContext simCtx{ currState_.get(), tickClock.GetTick() };
             garbageCollectionSystem.Update(simCtx);
 
-            FixedUpdate(tickClock, tickPolicy, simCtx, runMode);
+            FixedUpdate(tickClock, tickPolicy, simCtx);
 
             networkRuntime_.ProcessOutgoingMessages(tickClock.GetTick() - 1);
 
-            Update(simCtx, runMode);
-            UpdateEditor(tickClock, runMode);
+            Update(simCtx);
+            UpdateEditor(tickClock);
 
             CPU_PROFILER_TOTAL_END()
 
@@ -199,7 +201,7 @@ namespace tomato
         }
     }
 
-    void Engine::FixedUpdate(TickClock& tc, const TickPolicy policy, SimContext& simCtx, RunMode mode)
+    void Engine::FixedUpdate(TickClock& tc, const TickPolicy policy, SimContext& simCtx)
     {
         int cnt = tc.GetSimulationCount(policy);
         while (cnt--)
@@ -234,7 +236,7 @@ namespace tomato
                 netSession_.DeactivateRemovedPlayers(simCtx.tick);
             }
 
-            systemManager_.FixedUpdate(simCtx, mode);
+            systemManager_.FixedUpdate(simCtx, runModeManager_.GetRunMode());
 
             EventDispatcher::Simulation().Update();
             currState_->Update();   // !!!!!! temporary !!!!!!
@@ -246,27 +248,28 @@ namespace tomato
         }
     }
 
-    void Engine::Update(SimContext& simCtx, RunMode mode)
+    void Engine::Update(SimContext& simCtx)
     {
-        systemManager_.Update(simCtx, mode);
+        systemManager_.Update(simCtx, runModeManager_.GetRunMode());
     }
 
-    void Engine::UpdateEditor(TickClock& tc, RunMode& mode)
+    void Engine::UpdateEditor(TickClock& tc)
     {
-        RunMode before{mode};
-
+        RunMode newMode = runModeManager_.GetRunMode();
         editor_.BeginFrame();
-        editor_.Draw(tc.GetTick(), currState_.get(), mode);
+        editor_.Draw(tc.GetTick(), currState_.get(), newMode);
         editor_.EndFrame();
 
         // GL 상태 값 초기화
-        auto& renderCtx = currState_->GetRegistry().ctx().get<RenderContext>();
+        auto& registry = currState_->GetRegistry();
+        auto& renderCtx = registry.ctx().get<RenderContext>();
         if (currState_)
             renderCtx.glState.Invalidate();
 
-        if (before != mode)
+        if (newMode != runModeManager_.GetRunMode())
         {
-            renderCtx.runMode = mode;
+            runModeManager_.SetRunMode(newMode, currState_.get());
+            renderCtx.runMode = newMode;
             tc.ResetTick(PassKey<Engine>());
         }
     }
@@ -331,6 +334,7 @@ namespace tomato
         tc.ResetTick(PassKey<Engine>());
         SimContext simCtx{ currState_.get(), tc.GetTick() };
         systemManager_.Update(TickPhase::PostUpdate, simCtx, RunMode::Game | RunMode::Editor);
+        runModeManager_.PublishRunMode(currState_.get());
 
         networkRuntime_.OnStateChanged(currState_.get(), simCtx);
     }

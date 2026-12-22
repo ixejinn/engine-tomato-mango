@@ -255,6 +255,7 @@ set(ENGINE_HEADERS
 		Source/Runtime/Engine/Public/ECS/Systems/RollbackSmoothingSystem.h
 		Source/Runtime/Engine/Public/Render/UniformBuffer.h
 		Source/Runtime/Engine/Public/Render/UniformBlocks.h
+		Source/Runtime/Engine/Public/Engine/RunModeManager.h
 )
 
 set(ENGINE_SOURCES
@@ -364,6 +365,7 @@ set(ENGINE_SOURCES
 		Source/Runtime/Engine/Private/ECS/Systems/TargetSystem.cpp
 		Source/Runtime/Engine/Private/ECS/Systems/RollbackSmoothingSystem.cpp
 		Source/Runtime/Engine/Private/Render/UniformBuffer.cpp
+		Source/Runtime/Engine/Private/Engine/RunModeManager.cpp
 )
 
 add_library(engine STATIC

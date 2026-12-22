@@ -25,7 +25,6 @@
 #include "Resource/PathManager.h"
 
 #include "Event/EventDispatcher.h"
-#include "ECS/SystemFramework/ChangeRunModeEvent.h"
 #include "EditorEvents.h"
 
 #include "Profiler/Profiler.h"
@@ -163,9 +162,6 @@ namespace tomato
 			mode = RunMode::Editor;
 		}
 		ImGui::EndDisabled();
-
-        if (preMode != mode)
-            EventDispatcher::Frame().Enqueue(ChangeRunModeEvent{mode});
 	}
 
 	void MainMenuBar::NewScene(EditorContext& eCtx)

@@ -36,11 +36,7 @@ namespace tomato
 
         GLStateCache glState;
 
-#ifdef TOMATO_ENGINE
-        RunMode runMode{RunMode::Editor};
-#else
-        RunMode runMode{RunMode::Game};
-#endif
+        RunMode runMode{RunMode::None};
     };
 
     struct UIContext

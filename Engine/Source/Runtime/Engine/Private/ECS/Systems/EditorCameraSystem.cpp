@@ -24,7 +24,6 @@ namespace tomato
     {
         auto& registry = simCtx.state->GetRegistry();
         auto& renderCtx = registry.ctx().get<RenderContext>();
-        renderCtx.mainCam = renderCtx.editorCam;
 
         auto& keyStateMap = KeyStateMap::GetInstance();
 
@@ -75,7 +74,12 @@ namespace tomato
     void EditorCameraSystem::OnChangeRunMode(const ChangeRunModeEvent &e)
     {
         if (e.newMode == RunMode::Editor)
+        {
             resetTrf_ = true;
+
+            auto& renderCtx = e.registry->ctx().get<RenderContext>();
+            renderCtx.mainCam = renderCtx.editorCam;
+        }
     }
 
     void EditorCameraSystem::UpdateFreeLook(SimContext& simCtx)

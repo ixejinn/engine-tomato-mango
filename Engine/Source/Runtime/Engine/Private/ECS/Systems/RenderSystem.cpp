@@ -48,7 +48,10 @@ namespace tomato
 
         const auto* camera = registry.try_get<CameraComponent>(renderCtx.mainCam);
         if (!camera)
+        {
+            TMT_WARN << "Main camera is invalid.";
             return;
+        }
 
         // Update view uniform buffer (View 블록을 선언한 모든 셰이더에서 공통으로 사용)
         const ViewUniforms viewData
