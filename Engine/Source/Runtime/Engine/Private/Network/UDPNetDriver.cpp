@@ -1,4 +1,4 @@
-﻿#include "Network/UDPNetDriver.h"
+#include "Network/UDPNetDriver.h"
 #include "Network/SocketAddress.h"
 #include "Network/UDPSocket.h"
 #include "Utils/Logger.h"
@@ -21,7 +21,7 @@ namespace tomato
         socket_ = UDPSocket::CreateSocket();
 
         // INADDR_ANY allows receiving packets from any Network Interface Controller.
-        port = 9001;
+        port = GameUdpPort;
         SocketAddress myAddr((uint32_t)INADDR_ANY, port);
         if (socket_->Bind(myAddr) != NO_ERROR)
         {

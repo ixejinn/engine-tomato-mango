@@ -23,9 +23,11 @@ namespace tomato
 		bool IsClient() const;
 		bool IsGameStartReady() const;
 		bool IsPlaying() const;
+		bool IsServerConnected() const;
 		PlayerId GetMyPlayerID() const;
 		ClientNetworkState GetState() const;
 		std::string GetServerAddress() const;
+		uint16_t GetServerPort() const;
 		uint16_t GetLocalUdpPort() const;
 		std::vector<PeerInfo> GetPeers() const;
 

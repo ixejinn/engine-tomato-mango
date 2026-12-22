@@ -61,8 +61,8 @@ namespace tomato
 		std::unique_ptr<ServerRole> server_{ nullptr };
 		std::unique_ptr<ClientRole> client_{ nullptr };
 
-		std::string serverIP_{"127.0.0.1"};
-		uint16_t serverPort_{ 7777 };
+		std::string serverIP_{"localhost"};
+		uint16_t serverPort_{ MatchServerPort };
 	};
 }
 

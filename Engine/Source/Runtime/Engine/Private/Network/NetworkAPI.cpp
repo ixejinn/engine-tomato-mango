@@ -64,6 +64,12 @@ namespace tomato
 		return n && n->IsPlaying();
 	}
 
+	bool NetworkAPI::IsServerConnected() const
+	{
+		auto* n = Net();
+		return n && n->IsConnected();
+	}
+
 	PlayerId NetworkAPI::GetMyPlayerID() const
 	{
 		auto* n = Net();
@@ -79,6 +85,11 @@ namespace tomato
 	std::string NetworkAPI::GetServerAddress() const
 	{
 		return rt_.GetServerIP();
+	}
+
+	uint16_t NetworkAPI::GetServerPort() const
+	{
+		return rt_.GetServerPort();
 	}
 
 	uint16_t NetworkAPI::GetLocalUdpPort() const

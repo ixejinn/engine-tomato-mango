@@ -44,7 +44,7 @@ namespace tomato
 
         bool Update();
 
-        bool ConnectToServer(const SocketAddress* addr = nullptr);
+        bool ConnectToServer(const SocketAddress& addr);
 
         void RequestMatch();
         void LeaveMatch();
