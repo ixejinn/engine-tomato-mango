@@ -30,6 +30,7 @@ namespace tomato
 		uint16_t GetServerPort() const;
 		uint16_t GetLocalUdpPort() const;
 		std::vector<PeerInfo> GetPeers() const;
+		const std::optional<std::string>& GetHostIP() const { return rt_.GetHostIP(); }
 
 	private:
 		ClientNetwork* Net() const; //Client 없으면 nullptr

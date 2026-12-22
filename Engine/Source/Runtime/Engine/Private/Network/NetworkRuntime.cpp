@@ -21,6 +21,7 @@ namespace tomato
 			return;
 		}
 		server_ = std::move(server);
+		hostIP_ = SocketUtil::GetLocalIPv4();
 	}
 
 	void NetworkRuntime::ApplyPending(State* currentState)

@@ -1,7 +1,9 @@
-﻿#ifndef MANGO_SOCKET_UTIL_H
+#ifndef MANGO_SOCKET_UTIL_H
 #define MANGO_SOCKET_UTIL_H
 
 #include <vector>
+#include <optional>
+#include <string>
 #include "Network/NetworkFwd.h"
 
 namespace tomato
@@ -28,6 +30,8 @@ namespace tomato
 			std::vector<TCPSocketPtr>* outWriteSet,
 			const std::vector<TCPSocketPtr>* inExceptSet,
 			std::vector<TCPSocketPtr>* outExceptSet);
+
+		static std::optional<std::string> GetLocalIPv4();
 
 	private:
 		inline static fd_set* FillSetFromVector(fd_set& outSet, const std::vector<TCPSocketPtr>* inSockets, int& ioNaxNfds);
