@@ -4,6 +4,7 @@
 #include <glm/glm.hpp>
 #include "ECS/Systems/CharacterMovementSystem.h"
 #include "ECS/Components/ActiveTag.h"
+#include "ECS/Components/Camera.h"
 #include "ECS/Components/Transform.h"
 #include "ECS/Components/Velocity.h"
 #include "ECS/Components/Movement.h"
@@ -20,6 +21,11 @@ namespace tomato
     {
         auto& registry = simCtx.state->GetRegistry();
         const auto& actions = simCtx.state->GetCharacterInputActions();
+
+        const auto* camera = registry.try_get<CameraComponent>(registry.ctx().get<RenderContext>().mainCam);
+        // 카메라의 right 벡터를 월드 좌표 수평면에 투영하여 캐릭터를 이동시킬 기저 벡터 right, forward를 구함
+        const auto right = glm::normalize(glm::vec3{camera->right.x, 0, camera->right.z});
+        const auto forward = glm::cross(glm::vec3{0, 1, 0}, right);
 
         auto view = registry.view<ActiveTag, VelocityComponent, PlayerControlledComponent, MovementComponent>();
         for (auto [e, velocity, controlled, move] : view.each())
@@ -41,7 +47,8 @@ namespace tomato
             if (HasFlag(down, actions.moveRight))
                 ++x;
 
-            glm::vec2 input{x, -y};
+            const glm::vec3 moveDir = static_cast<float>(x) * right + static_cast<float>(y) * forward;
+            glm::vec2 input{moveDir.x, moveDir.z};
             if (x != 0 && y != 0)
                 input = glm::normalize(input);
 
