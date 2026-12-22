@@ -1,6 +1,7 @@
 #ifndef MANGO_PLAYERINPUT_H
 #define MANGO_PLAYERINPUT_H
 
+#include <glm/vec3.hpp>
 #include "Containers/EnumArray.h"
 #include "Input/KeyConstants.h"
 #include "Input/InputAction.h"
@@ -26,7 +27,7 @@ namespace tomato
         void ClearMappings();
 
         /// 틱마다 한 번 호출해 ActionSnapshot을 갱신한다.
-        void UpdateSnapshot(Tick tick);
+        void UpdateSnapshot(Tick tick, glm::vec3 right);
         const ActionSnapshot& GetSnapshot() const { return curr_; }
 
         bool WasJustPressed(InputAction action) const;

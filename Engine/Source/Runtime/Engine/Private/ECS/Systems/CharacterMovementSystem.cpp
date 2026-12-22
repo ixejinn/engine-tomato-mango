@@ -22,19 +22,17 @@ namespace tomato
         auto& registry = simCtx.state->GetRegistry();
         const auto& actions = simCtx.state->GetCharacterInputActions();
 
-        const auto* camera = registry.try_get<CameraComponent>(registry.ctx().get<RenderContext>().mainCam);
-        // 카메라의 right 벡터를 월드 좌표 수평면에 투영하여 캐릭터를 이동시킬 기저 벡터 right, forward를 구함
-        const auto right = glm::normalize(glm::vec3{camera->right.x, 0, camera->right.z});
-        const auto forward = glm::cross(glm::vec3{0, 1, 0}, right);
-
         auto view = registry.view<ActiveTag, VelocityComponent, PlayerControlledComponent, MovementComponent>();
         for (auto [e, velocity, controlled, move] : view.each())
         {
-            const auto& snapshot = simCtx.state->GetPlayerInputTimelines()[controlled.playerIdx][simCtx.tick];
+            const ActionSnapshot& snapshot = simCtx.state->GetPlayerInputTimelines()[controlled.playerIdx][simCtx.tick];
             if (snapshot.tick != simCtx.tick)
                 continue;
             const InputAction down{snapshot.down};
             const InputAction pressed{snapshot.pressed};
+            // 카메라의 right 벡터를 월드 좌표 수평면에 투영하여 캐릭터를 이동시킬 기저 벡터 right, forward를 구함
+            const auto right = glm::normalize(glm::vec3{snapshot.right.x, 0, snapshot.right.z});
+            const auto forward = glm::cross(glm::vec3{0, 1, 0}, right);
 
             // Move
             int x = 0, y = 0;

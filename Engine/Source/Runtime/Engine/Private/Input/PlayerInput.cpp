@@ -29,11 +29,12 @@ namespace tomato
         pendingPressed_ = InputAction::None;
     }
 
-    void PlayerInput::UpdateSnapshot(Tick tick)
+    void PlayerInput::UpdateSnapshot(Tick tick, glm::vec3 right)
     {
         curr_.tick = tick;
         curr_.down = ComputeDown();
         curr_.pressed = pendingPressed_;
+        curr_.right = right;
 
         pendingPressed_ = InputAction::None;
     }

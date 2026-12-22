@@ -1,7 +1,7 @@
 #ifndef MANGO_ACTIONSNAPSHOT_H
 #define MANGO_ACTIONSNAPSHOT_H
 
-#include <cstdint>
+#include <glm/vec3.hpp>
 #include "Input/InputAction.h"
 #include "Simulation/Tick/TickFwd.h"
 
@@ -24,6 +24,8 @@ namespace tomato {
         /// Bits that transitioned from up to down exactly this tick.
         /// 이번 틱에서 새로 눌린 액션.
         InputAction pressed{InputAction::None};
+
+        glm::vec3 right{1, 0, 0};
     };
 }
 

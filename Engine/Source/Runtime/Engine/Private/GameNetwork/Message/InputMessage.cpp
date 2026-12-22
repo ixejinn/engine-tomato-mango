@@ -32,9 +32,9 @@ namespace tomato
 
             uint32_t value = 0;
             reader.ReadInt(value, uint32Max);
-            input.pressed = static_cast<InputAction>(value);
-            reader.ReadInt(value, uint32Max);
             input.down = static_cast<InputAction>(value);
+            reader.ReadInt(value, uint32Max);
+            input.pressed = static_cast<InputAction>(value);
         }
     }
 
@@ -47,8 +47,8 @@ namespace tomato
         writer.WriteInt(static_cast<uint32_t>(count), MaxInputsPerMessage + 1);
         for (int i = 0; i < count; ++i)
         {
-            writer.WriteInt(static_cast<uint32_t>(inputs[i].pressed), uint32Max);
             writer.WriteInt(static_cast<uint32_t>(inputs[i].down), uint32Max);
+            writer.WriteInt(static_cast<uint32_t>(inputs[i].pressed), uint32Max);
         }
     }
 }

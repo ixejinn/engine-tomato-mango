@@ -6,6 +6,7 @@
 #include "Render/GLStateCache.h"
 #include "State/State.h"
 #include "State/StateEvent.h"
+#include "ECS/Components/Camera.h"
 #include "ECS/Systems/GarbageEntityCollectionSystem.h"
 #include "ECS/Systems/RollbackSmoothingSystem.h"
 #include "ECS/SystemFramework/SystemUpdateContexts.h"
@@ -192,9 +193,14 @@ namespace tomato
 
     void Engine::UpdateLocalPlayerInputs(Tick tick)
     {
+        glm::vec3 right{1, 0, 0};
+        auto& registry = currState_->GetRegistry();
+        if (auto* camera = registry.try_get<CameraComponent>(registry.ctx().get<RenderContext>().mainCam))
+            right = camera->right;
+
         for (auto& localPlayer : localPlayers_)
         {
-            localPlayer.playerInput.UpdateSnapshot(tick);
+            localPlayer.playerInput.UpdateSnapshot(tick, right);
             currState_->SetPlayerInput(
                 tick, localPlayer.playerInput.GetSnapshot(),
                 GetNetMode() == NetMode::NM_Client ? networkRuntime_.Client().Network().GetMyPlayerID() : localPlayer.playerIdx);
