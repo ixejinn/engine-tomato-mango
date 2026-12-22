@@ -1,10 +1,8 @@
 #include <limits>
-
+#include <bit>
 #include "GameNetwork/Message/InputMessage.h"
-
 #include "Network/NetBitReader.h"
 #include "Network/NetBitWriter.h"
-
 #include "ECS/SystemFramework/SystemUpdateContexts.h"
 
 namespace tomato
@@ -35,6 +33,12 @@ namespace tomato
             input.down = static_cast<InputAction>(value);
             reader.ReadInt(value, uint32Max);
             input.pressed = static_cast<InputAction>(value);
+
+            reader.ReadInt(value, uint32Max);
+            input.right.x = std::bit_cast<float>(value);
+            input.right.y = 0;
+            reader.ReadInt(value, uint32Max);
+            input.right.z = std::bit_cast<float>(value);
         }
     }
 
@@ -49,6 +53,9 @@ namespace tomato
         {
             writer.WriteInt(static_cast<uint32_t>(inputs[i].down), uint32Max);
             writer.WriteInt(static_cast<uint32_t>(inputs[i].pressed), uint32Max);
+
+            writer.WriteInt(std::bit_cast<uint32_t>(inputs[i].right.x), uint32Max);
+            writer.WriteInt(std::bit_cast<uint32_t>(inputs[i].right.z), uint32Max);
         }
     }
 }

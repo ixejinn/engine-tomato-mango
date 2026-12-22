@@ -96,9 +96,8 @@ namespace tomato
             if (tick <= peer.confirmedTick || IsReceived(peer, tick))
                 continue;
 
-			ActionSnapshot predicted;
+			ActionSnapshot predicted = FindLatestReceivedInput(id, tick);
 			predicted.tick = tick;
-			predicted.down = FindLatestReceivedInput(id, tick).down;
 			predicted.pressed = InputAction::None;
 
 			state_->SetPlayerInput(tick, predicted, id);
@@ -289,7 +288,8 @@ namespace tomato
 
 		const auto& stored = state_->GetPlayerInputTimelines()[id][tick];
 		const bool mispredicted = (stored.tick == tick)	// 일치하는 경우 이 틱은 예측 입력으로 이미 시뮬레이션 됨
-			&& (stored.down != input.down || stored.pressed != input.pressed);
+			&& (stored.down != input.down || stored.pressed != input.pressed ||
+				stored.right.x != input.right.x || stored.right.z != input.right.z);
 
 		peer.received[tick] = tick;
 		state_->SetPlayerInput(tick, input, id);
