@@ -15,11 +15,11 @@ namespace tomato
 
         [[nodiscard]] TimerState GetState() const { return state_; }
 
-        bool IsTimeUp(int64_t curTick);
-        std::string GetString(int64_t curTick, bool padMinutes = false, bool showHours = false);
+        bool IsTimeUp(Tick curTick);
+        std::string GetString(Tick curTick, bool padMinutes = false, bool showHours = false);
 
-        void Start(int64_t curTick);
-        void Pause(int64_t curTick);
+        void Start(Tick curTick);
+        void Pause(Tick curTick);
         void Reset();
 
         bool SetTimer(std::chrono::hours hr, std::chrono::minutes min, std::chrono::seconds sec);
@@ -37,12 +37,12 @@ namespace tomato
         }
 
     private:
-        void Update(int64_t curTick);
+        void Update(Tick curTick);
 
-        int64_t goal_{0};
+        Tick goal_{0};
 
-        int64_t duration_{0};
-        int64_t latest_{0};
+        Tick duration_{0};
+        Tick latest_{0};
 
         TimerState state_{Idle};
     };
