@@ -10,10 +10,13 @@ namespace tomato
     namespace UniformBindingPoint
     {
         inline constexpr GLuint View = 0;
+        inline constexpr GLuint BlobShadow = 1;
     }
 
+    // !!!!!!!!!! 아래 구조체들의 변수명 순서를 수정하지 말 것 !!!!!!!!!!
+
     /**
-     * GLSL 선언:
+     * GLSL:
      * @code
      * layout(std140, binding = 0) uniform View
      * {
@@ -36,6 +39,42 @@ namespace tomato
         glm::vec4 lightPos;     // w 미사용
     };
     static_assert(sizeof(ViewUniforms) == 64 * 3 + 16 * 1, "ViewUniforms must match the std140 layout");
+
+    /**
+     * GLSL:
+     * @code
+     * struct BlobShadowInfo
+     * {
+     *     vec3 footPos;
+     *     float radius;
+     * };
+     * @endcode
+     */
+    struct BlobShadowInfo
+    {
+        glm::vec3 footPos;
+        float radius{0};
+    };
+    static_assert(sizeof(BlobShadowInfo) == 12 + 4, "BlobShadowInfo must match the std140 layout");
+
+    inline constexpr int MaxShadows{40};    // shader.fs에 #define 되어 있음
+
+    /**
+     * GLSL:
+     * @code
+     * layout(std140, binding = 1) uniforms BlobShadow
+     * {
+     *     BlobShadowInfo shadows[MAX_SHADOWS];
+     *     int count;
+     * };
+     * @endcode
+     */
+    struct BlobShadowUniforms
+    {
+        BlobShadowInfo shadows[MaxShadows];
+        int count{0};
+    };
+    static_assert(sizeof(BlobShadowUniforms) == 16 * MaxShadows + 4, "BlobShadowUniforms must match the std140 layout");
 }
 
 #endif //MANGO_UNIFORMBLOCKS_H

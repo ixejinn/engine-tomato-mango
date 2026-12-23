@@ -3,7 +3,7 @@
 
 namespace tomato
 {
-    struct ActiveTag {};
+    struct ActiveTag{};
 }
 
 #endif //MANGO_ACTIVETAG_H

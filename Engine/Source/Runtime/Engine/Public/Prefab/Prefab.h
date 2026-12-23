@@ -25,7 +25,8 @@ namespace tomato::Prefab
     entt::entity CreateStaticMesh(
         entt::registry& registry,
         bool active = true,
-        const std::string& name = "StaticMesh");
+        const std::string& name = "StaticMesh",
+        bool shadow = true);
 
     /// Base components + trigger collider entity
     entt::entity CreateTriggerVolume(

@@ -25,6 +25,7 @@ namespace tomato
         static void CaptureRenderPositions(entt::registry& reg);
         static void ComputeCorrectionOffsets(entt::registry& reg);
 
+        static glm::vec3 GetSmoothedWorldPosition(const entt::registry& reg, entt::entity e, const TransformComponent& trf);
         static glm::mat4 GetSmoothedModelMatrix(const entt::registry& reg, entt::entity e, const TransformComponent& trf);
 
     private:

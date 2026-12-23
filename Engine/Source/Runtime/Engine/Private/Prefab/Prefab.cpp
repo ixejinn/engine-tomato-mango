@@ -2,8 +2,6 @@
 #include "Prefab/Prefab.h"
 #include "GameObject/Character/CharacterConfig.h"
 #include "ECS/Components/Components.h"
-#include "ECS/Components/ActiveTag.h"
-#include "ECS/Components/Visibility.h"
 #include "ECS/Components/Gizmo.h"
 #include "ECS/Entity/Hierarchy.h"
 #include "ECS/Entity/Entity.h"
@@ -55,11 +53,14 @@ namespace tomato::Prefab
     entt::entity CreateStaticMesh(
         entt::registry& registry,
         bool active,
-        const std::string& name)
+        const std::string& name,
+        bool shadow)
     {
         const entt::entity obj = CreateBaseEntity(registry, active, true, name);
 
         registry.emplace<RenderComponent>(obj);
+        if (shadow)
+            registry.emplace<BlobShadowComponent>(obj);
 
         return obj;
     }
@@ -171,7 +172,7 @@ namespace tomato::Prefab
 
     entt::entity CreateSkybox(entt::registry& registry)
     {
-        const entt::entity obj = CreateStaticMesh(registry, true, "Skybox");
+        const entt::entity obj = CreateStaticMesh(registry, true, "Skybox", false);
 
         registry.emplace<NonSelectableTag>(obj);
         registry.emplace<NoSaveTag>(obj);
@@ -188,14 +189,14 @@ namespace tomato::Prefab
     entt::entity CreateGizmo(entt::registry& registry)
     {
         // Center(root)
-        const entt::entity center = CreateStaticMesh(registry, true, "Gizmo");
+        const entt::entity center = CreateStaticMesh(registry, true, "Gizmo", false);
 
         registry.emplace<GizmoTag>(center);
         registry.emplace<EditorHiddenTag>(center);
         registry.emplace<NoSaveTag>(center);
         registry.emplace<NonSelectableTag>(center);
         // X axis
-        const entt::entity x = CreateStaticMesh(registry, true, "X");
+        const entt::entity x = CreateStaticMesh(registry, true, "X", false);
 
         registry.emplace<GizmoTag>(x);
         registry.emplace<NoSaveTag>(x);
@@ -213,7 +214,7 @@ namespace tomato::Prefab
         SetHierarchy(registry, center, x);
 
         // Y axis
-        const entt::entity y = CreateStaticMesh(registry, true, "Y");
+        const entt::entity y = CreateStaticMesh(registry, true, "Y", false);
 
         registry.emplace<GizmoTag>(y);
         registry.emplace<NoSaveTag>(y);
@@ -231,7 +232,7 @@ namespace tomato::Prefab
         SetHierarchy(registry, center, y);
 
         // Z axis
-        const entt::entity z = CreateStaticMesh(registry, true, "Z");
+        const entt::entity z = CreateStaticMesh(registry, true, "Z", false);
 
         registry.emplace<GizmoTag>(z);
         registry.emplace<NoSaveTag>(z);

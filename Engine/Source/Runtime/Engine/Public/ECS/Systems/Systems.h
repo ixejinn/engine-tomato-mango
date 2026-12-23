@@ -1,6 +1,7 @@
 ﻿#ifndef MANGO_SYSTEMS_H
 #define MANGO_SYSTEMS_H
 
+#include "ECS/Systems/BlobShadowSystem.h"
 #include "ECS/Systems/CameraTransformSystem.h"
 #include "ECS/Systems/CharacterMovementSystem.h"
 #include "ECS/Systems/CharacterScaleSystem.h"

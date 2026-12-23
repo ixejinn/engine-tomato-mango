@@ -58,6 +58,13 @@ namespace tomato
         }
     }
 
+    glm::vec3 RollbackSmoothingSystem::GetSmoothedWorldPosition(const entt::registry& reg, entt::entity e, const TransformComponent& trf)
+    {
+        if (const auto* smoothing = reg.try_get<RollbackSmoothingComponent>(e))
+            return trf.GetWorldPosition() + smoothing->offset;
+        return trf.GetWorldPosition();
+    }
+
     glm::mat4 RollbackSmoothingSystem::GetSmoothedModelMatrix(
         const entt::registry& reg, const entt::entity e, const TransformComponent& trf)
     {
