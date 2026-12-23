@@ -20,8 +20,8 @@ namespace tomato
 	{
 		socket_ = TCPSocket::CreateTCPSocket();
 
-		uint32_t port = 7777;
-		SocketAddress myAddr((uint32_t)INADDR_ANY, port);
+		uint32_t port = MatchServerPort;
+		SocketAddress myAddr((uint32_t)INADDR_ANY, MatchServerPort);
 		socket_->Bind(myAddr);
 
 		if (socket_ == nullptr)
@@ -36,11 +36,6 @@ namespace tomato
 		TMT_INFO << "START TO LISTEN....";
 
 		return true;
-	}
-
-	bool TCPNetDriver::InitClientMode()
-	{
-		return InitClientMode({ SERVER_ADDRESS, SERVER_PORT_NUM });
 	}
 
 	bool TCPNetDriver::InitClientMode(const SocketAddress& serverAddr)

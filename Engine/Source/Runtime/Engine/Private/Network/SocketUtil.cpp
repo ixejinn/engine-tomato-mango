@@ -1,3 +1,4 @@
+#include <WS2tcpip.h>
 #include "Network/SocketUtil.h"
 #include "Network/TCPSocket.h"
 #include "Utils/Logger.h"
@@ -47,6 +48,35 @@ namespace tomato
 		}
 
 		return toRet;
+	}
+
+	std::optional<std::string> SocketUtil::GetLocalIPv4()
+	{
+		SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+		if (s == INVALID_SOCKET)
+			return std::nullopt;
+
+		sockaddr_in remote{};
+		remote.sin_family = AF_INET;
+		remote.sin_port = htons(53);
+		inet_pton(AF_INET, "8.8.8.8", &remote.sin_addr);
+
+		if (connect(s, reinterpret_cast<sockaddr*>(&remote), sizeof(remote)) == SOCKET_ERROR)
+		{
+			closesocket(s);
+			return std::nullopt;
+		}
+
+		sockaddr_in local{};
+		int len = sizeof(local);
+		const bool ok = getsockname(s, reinterpret_cast<sockaddr*>(&local), &len) == 0;
+		closesocket(s);
+		if (!ok)
+			return std::nullopt;
+
+		char buf[INET_ADDRSTRLEN]{};
+		inet_ntop(AF_INET, &local.sin_addr, buf, sizeof(buf));
+		return std::string{ buf };
 	}
 
 	inline fd_set* SocketUtil::FillSetFromVector(fd_set& outSet, const std::vector<TCPSocketPtr>* inSockets, int& ioNaxNfds)

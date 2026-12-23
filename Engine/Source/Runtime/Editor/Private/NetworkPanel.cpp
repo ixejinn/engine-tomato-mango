@@ -40,7 +40,6 @@ namespace tomato
 	void NetworkPanel::OnSetOpen(const Event::OnShowNetworkHUD& event)
 	{
 		open_ = event.open;
-		std::cout << open_ << '\n';
 	}
 
 	void NetworkPanel::DrawNetworkModeButton(EditorContext& eCtx)
@@ -50,14 +49,14 @@ namespace tomato
 		{
 			client = true;
 			server = true;
-			EventDispatcher::Frame().Enqueue(Event::SetServerAddressRequest{ buf, uint16_t(7777) });
+			EventDispatcher::Frame().Enqueue(Event::SetServerAddressRequest{ buf, MatchServerPort });
 			EventDispatcher::Frame().Enqueue(Event::NetworkModeRequest{ client, server }); // { client, server }
 		}
 
 		if (ImGui::Button("LAN Client", ImVec2(80, 20)))
 		{
 			client = true;
-			EventDispatcher::Frame().Enqueue(Event::SetServerAddressRequest{ buf, uint16_t(7777) });
+			EventDispatcher::Frame().Enqueue(Event::SetServerAddressRequest{ buf, MatchServerPort });
 			EventDispatcher::Frame().Enqueue(Event::NetworkModeRequest{ client, false });
 		}
 		ImGui::SameLine();
@@ -67,7 +66,6 @@ namespace tomato
 		if (ImGui::Button("LAN Match Server Only", ImVec2(200, 20)))
 		{
 			server = true;
-			EventDispatcher::Frame().Enqueue(Event::SetServerAddressRequest{ buf, uint16_t(7777) });
 			EventDispatcher::Frame().Enqueue(Event::NetworkModeRequest{ false, server });
 		}
 	}
@@ -76,9 +74,15 @@ namespace tomato
 		// @TODO : show address
 		ImGui::Text("Client: address ="); ImGui::SameLine();
 		ImGui::TextColored(ImVec4(0.f, 0.f, 0.f, 1.f), "%s", eCtx.engine_->Network().GetServerAddress().c_str());
-		/*ImGui::Text("localhost port ="); ImGui::SameLine();
-		ImGui::TextColored(ImVec4(0.f, 0.f, 0.f, 1.f), "%d", eCtx.engine_->Network().GetLocalUdpPort());*/
-		//ImGui::Text("7777");
+		ImGui::SameLine();
+
+		ImGui::Text("port ="); ImGui::SameLine();
+		ImGui::TextColored(ImVec4(0.f, 0.f, 0.f, 1.f), "%d", eCtx.engine_->Network().GetServerPort());
+
+		ImGui::Text("Server Connect ="); ImGui::SameLine();
+		std::string state = "";
+		state = eCtx.engine_->Network().IsServerConnected() ? "true" : "false";
+		ImGui::TextColored(ImVec4(0.f, 0.f, 0.f, 1.f), "%s", state.c_str());
 
 		if (ImGui::Button("Stop Client", ImVec2(200, 20)))
 		{
@@ -88,9 +92,14 @@ namespace tomato
 	}
 	void NetworkPanel::DrawServerModeButton(EditorContext& eCtx)
 	{
+		const auto& hostIP = eCtx.engine_->Network().GetHostIP();
 		ImGui::Text("Server: address ="); ImGui::SameLine();
-		ImGui::Text("localhost port ="); ImGui::SameLine();
-		//ImGui::Text("7777");
+		if (hostIP)
+			ImGui::TextColored(ImVec4(0.f, 0.f, 0.f, 1.f), "%s", hostIP->c_str());
+		ImGui::SameLine();
+		ImGui::Text(" port ="); ImGui::SameLine();
+		ImGui::TextColored(ImVec4(0.f, 0.f, 0.f, 1.f), "%d", eCtx.engine_->Network().GetServerPort());
+
 		if (ImGui::Button("Stop Server", ImVec2(200, 20)))
 		{
 			server = false;
@@ -99,11 +108,25 @@ namespace tomato
 	}
 	void NetworkPanel::DrawHostModeButton(EditorContext& eCtx)
 	{
-		ImGui::Text("Server: port = ");
+		const auto& hostIP = eCtx.engine_->Network().GetHostIP();
+		ImGui::Text("Server: address =");
 		ImGui::SameLine();
-		ImGui::Text("PortNumber");
+		if (hostIP)
+			ImGui::TextColored(ImVec4(0.f, 0.f, 0.f, 1.f), "%s", hostIP->c_str());
+		
+		ImGui::SameLine();
+		ImGui::Text("port ="); ImGui::SameLine();
+		ImGui::TextColored(ImVec4(0.f, 0.f, 0.f, 1.f), "%d", eCtx.engine_->Network().GetServerPort());
 
-		ImGui::Text("Client: ");
+		ImGui::Text("Client:");
+		ImGui::SameLine();
+		ImGui::TextColored(ImVec4(0.f, 0.f, 0.f, 1.f), "%s", eCtx.engine_->Network().GetServerAddress().c_str());
+
+		ImGui::Text("Server Connect ="); ImGui::SameLine();
+		std::string state = "";
+		state = eCtx.engine_->Network().IsServerConnected() ? "true" : "false";
+		ImGui::TextColored(ImVec4(0.f, 0.f, 0.f, 1.f), "%s", state.c_str());
+
 		if (ImGui::Button("Stop", ImVec2(200, 20)))
 		{
 			client = false;

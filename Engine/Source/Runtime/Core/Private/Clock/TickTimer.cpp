@@ -83,7 +83,7 @@ namespace tomato
         return false;
     }
 
-    void TickTimer::Update(int64_t curTick)
+    void TickTimer::Update(Tick curTick)
     {
         if (state_ == Running)
         {

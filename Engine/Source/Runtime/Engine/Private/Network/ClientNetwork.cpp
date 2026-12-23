@@ -37,7 +37,7 @@ namespace tomato
         return hadMatch;
     }
 
-    bool ClientNetwork::ConnectToServer(const SocketAddress* addr)
+    bool ClientNetwork::ConnectToServer(const SocketAddress& addr)
     {
         if (connectedToServer_)
             return true;
@@ -48,7 +48,7 @@ namespace tomato
             recvBuffer_.clear();
         }
 
-        const bool ok = addr ? server_.InitClientMode(*addr) : server_.InitClientMode();
+        const bool ok = server_.InitClientMode(addr);
         if (!ok)
             return false;
 

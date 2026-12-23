@@ -21,6 +21,7 @@ namespace tomato
 			return;
 		}
 		server_ = std::move(server);
+		hostIP_ = SocketUtil::GetLocalIPv4();
 	}
 
 	void NetworkRuntime::ApplyPending(State* currentState)
@@ -146,7 +147,7 @@ namespace tomato
 		}
 
 		SocketAddress addr{ ip.c_str(), serverPort_ };
-		if (!net.ConnectToServer(&addr))
+		if (!net.ConnectToServer(addr))
 		{
 			std::cout << "Can not Connect Server. Please check if the server is active and try again.\n";
 			return false;

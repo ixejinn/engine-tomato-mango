@@ -21,7 +21,7 @@ namespace tomato
 
 		void RequestServer(bool enable) { pendingServer_ = enable; }
 		void EnableServer();
-		void DisableServer() { server_.reset(); }
+		void DisableServer() { server_.reset(); hostIP_.reset(); }
 
 		void ApplyPending(State* currentState);
 
@@ -44,6 +44,7 @@ namespace tomato
 		void SetMode(NetMode mode) { netMode_ = mode; }
 		NetMode GetMode() const { return netMode_; }
 
+		const std::optional<std::string>& GetHostIP() const { return hostIP_; }
 		void SetServerAddress(std::string ip, uint16_t port);
 		const std::string& GetServerIP() const { return serverIP_; }
 		uint16_t GetServerPort() const { return serverPort_; }
@@ -61,8 +62,9 @@ namespace tomato
 		std::unique_ptr<ServerRole> server_{ nullptr };
 		std::unique_ptr<ClientRole> client_{ nullptr };
 
-		std::string serverIP_{"127.0.0.1"};
-		uint16_t serverPort_{ 7777 };
+		std::optional<std::string> hostIP_;
+		std::string serverIP_{"localhost"};
+		uint16_t serverPort_{ MatchServerPort };
 	};
 }
 

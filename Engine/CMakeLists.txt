@@ -32,7 +32,7 @@ set(ENGINE_HEADERS
         Source/Runtime/Engine/Public/Containers/RingArray.h
         Source/Runtime/Core/Public/Containers/SPSCQueue.h
         Source/Runtime/Engine/Public/Containers/Timeline.h
-        Source/Runtime/Engine/Public/Network/NetworkConfig.h
+        
         Source/Runtime/Engine/Public/ECS/Components/Camera.h
         Source/Runtime/Engine/Public/ECS/Components/Movement.h
         Source/Runtime/Engine/Public/ECS/Components/Render.h

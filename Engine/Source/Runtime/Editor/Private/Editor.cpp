@@ -76,7 +76,7 @@ namespace tomato
 		LoadResources();
 		panels.push_back(std::make_unique<HierarchyPanel>(300.f, 300.f, Window::GetWidth(), 0.f));
 		panels.push_back(std::make_unique<InspectorPanel>(300.f, 600.f, Window::GetWidth(), 300.f));
-		panels.push_back(std::make_unique<NetworkPanel>(300.f, 400.f, 0.f, 0.f));
+		panels.push_back(std::make_unique<NetworkPanel>(500.f, 400.f, 0.f, 0.f));
 	}
 
 	void Editor::ShutdownImGui()
