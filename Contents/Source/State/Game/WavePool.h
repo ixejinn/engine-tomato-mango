@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_WAVEPOOL_H
+#ifndef MANGO_WAVEPOOL_H
 #define MANGO_WAVEPOOL_H
 
 #include <entt/fwd.hpp>

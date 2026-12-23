@@ -26,8 +26,6 @@
 #include "WaveComponent.h"
 #include "WaveCollisionComponent.h"
 #include "WavePool.h"
-#include "WaveColliderPool.h"
-#include "WaveManager.h"
 #include "Wave/WaveEvent.h"
 
 #include "State/Lobby/LobbyState.h"
@@ -77,9 +75,7 @@ void GameState::Init()
     // auto& trfBox = registry_.get<TransformComponent>(box);
     // trfBox.SetPosition(-0.5, -2.425, -0.1);
 
-    auto& wavePool = EntityPool<WavePoolTraits>::EmplaceInContext(registry_);
-    auto& colliderPool = EntityPool<WaveColliderPoolTraits>::EmplaceInContext(registry_);
-    registry_.ctx().emplace<WaveManager>(wavePool, colliderPool);
+    WavePool::EmplaceInContext(registry_);
 
     // Ground
     entt::entity ground = Prefab::CreateGround(registry_);
@@ -195,5 +191,9 @@ void GameState::MakeWaveJump(const LandingEvent& event)
         return;
 
     if (event.remainingJumpCount == 0)
-        registry_.ctx().get<WaveManager>().Acquire(registry_, event.e, event.position, 0.01f);
+    {
+        auto playerPos = registry_.get<TransformComponent>(event.e).GetLocalPosition();
+        registry_.ctx().get<WavePool>()
+        .Acquire(registry_, event.e, glm::vec3(event.position.x, -2.9, event.position.z), 0.01f, 5.f);
+    }
 }
