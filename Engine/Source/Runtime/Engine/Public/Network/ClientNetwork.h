@@ -84,6 +84,8 @@ namespace tomato
         bool IsPlaying() const { return netState_ == ClientNetworkState::NSS_Playing && !pendingReset_; }
         std::vector<PeerInfo> GetPeerInfos() const;
 
+        bool SetName(const std::string& name);
+        const std::string& GetName() const { return name_; }
         void SetGameNet(GameNetSession* gameNet) { gameNet_ = gameNet; }
         bool IsConnected() const { return connectedToServer_; }
 
@@ -115,7 +117,7 @@ namespace tomato
         std::unordered_map<SocketAddress, PlayerId> addToId_;
 
         ClientNetworkState netState_;
-        std::string name_ = "testing";
+        std::string name_{};
         PlayerId playerID_;
         MatchId matchID_{ 0 };
 

@@ -1,4 +1,4 @@
-﻿#include <GLFW/glfw3.h>
+#include <GLFW/glfw3.h>
 #include "Services/Input.h"
 #include "Services/Window.h"
 #include "Input/KeyStateMap.h"
@@ -13,6 +13,7 @@ namespace tomato
         glfwSetKeyCallback(windowHandle, OnKeyEvent);
         glfwSetMouseButtonCallback(windowHandle, OnMouseButtonEvent);
         glfwSetCursorPosCallback(windowHandle, OnCursorPosEvent);
+        glfwSetCharCallback(windowHandle, OnCharEvent);
     }
 
     void Input::OnKeyEvent(GLFWwindow* window, int key, int scancode, int action, int mods)
@@ -73,6 +74,14 @@ namespace tomato
             CursorPosEvent{static_cast<float>(xpos), static_cast<float>(ypos)});
     }
 
+    void Input::OnCharEvent(GLFWwindow* window, unsigned int codepoint)
+    {
+        auto* winData = static_cast<WindowData*>(glfwGetWindowUserPointer(window));
+        auto* input = winData->input;
+
+        input->charSignal_.Publish(CharEvent(codepoint));
+    }
+
     Key Input::ToEngineKey(const int glfwKey)
     {
         switch (glfwKey)
@@ -88,6 +97,8 @@ namespace tomato
             return Key::Escape;
         case GLFW_KEY_SPACE:
             return Key::SpaceBar;
+        case GLFW_KEY_BACKSPACE:
+            return Key::BackSpace;
 
         case GLFW_KEY_LEFT:
             return Key::Left;

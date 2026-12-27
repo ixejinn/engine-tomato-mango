@@ -44,7 +44,7 @@ int main() {
     engine.SetNextState(std::make_unique<GameState>(engine));
 
 #else //TOMATO_GREENTEA
-    engine.SetNextState(std::make_unique<GameState>(engine));
+    engine.SetNextState(std::make_unique<LobbyState>(engine));
 
 #endif //TOMATO_GREENTEA
 
