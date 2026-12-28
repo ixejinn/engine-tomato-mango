@@ -28,6 +28,8 @@
 #include "WavePool.h"
 #include "Wave/WaveEvent.h"
 
+#include "Weather/EnvironmentContext.h"
+
 #include "State/Lobby/LobbyState.h"
 REGISTER_STATE(GameState)
 
@@ -115,6 +117,11 @@ void GameState::Init()
             if(engine_.GetNetMode() == NetMode::NM_Alone)
                 engine_.SetNextState(std::make_unique<LobbyState>(engine_));
         };
+
+    registry_.ctx().emplace<EnvironmentContext>();
+    auto& env = registry_.ctx().get<EnvironmentContext>();
+    env.endTick = 60 * 10;
+
 }
 
 void GameState::Update()

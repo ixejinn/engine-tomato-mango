@@ -24,6 +24,7 @@ set(CONTENTS_SOURCES
 		Source/State/NetTest/TestItemPool.cpp
 		Source/State/WaveTest/WaveTestState.h
 		Source/State/WaveTest/WaveTestState.cpp
+        Source/State/Game/Weather/EnvironmentSystem.cpp
 
 )
 
