@@ -40,7 +40,7 @@ namespace tomato
             .viewProj   = gizmoProj * gizmoView,
             .view       = gizmoView,
             .projection = gizmoProj,
-            .lightPos   = glm::vec4(light, 1.f)
+            .lightDir   = glm::vec4(light, 0.f)
         };
         viewUBO_.Update(viewData);
         viewUBO_.Bind();    // 기즈모 전용 view 유니폼 버퍼로 교체

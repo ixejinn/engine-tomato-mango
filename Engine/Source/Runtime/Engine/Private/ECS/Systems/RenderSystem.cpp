@@ -59,7 +59,7 @@ namespace tomato
             .viewProj   = camera->viewProjMat,
             .view       = camera->view,
             .projection = camera->projection,
-            .lightPos   = glm::vec4(0, 10, 0, 1)
+            .lightDir   = glm::normalize(glm::vec4(0, 1, 0, 0))
         };
         viewUBO_.Update(viewData);
         viewUBO_.Bind();    // ViewGizmoRenderSystem에서 같은 바인딩 포인트를 기즈모 전용 버퍼로 바꾸기 때문에 다시 연결해야 함

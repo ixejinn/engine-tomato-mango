@@ -36,7 +36,7 @@ namespace tomato
         glm::mat4 projection;   // for skybox
 
 //        glm::vec4 cameraPos;  // 추후 스페큘러 조명 등에 필요
-        glm::vec4 lightPos;     // w 미사용
+        glm::vec4 lightDir;     // w 미사용
     };
     static_assert(sizeof(ViewUniforms) == 64 * 3 + 16 * 1, "ViewUniforms must match the std140 layout");
 

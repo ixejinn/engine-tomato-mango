@@ -12,7 +12,7 @@ layout(std140, binding = 0) uniform View
     mat4 uViewProj;
     mat4 uView;
     mat4 uProjection;
-    vec4 uLightPos;
+    vec4 uLightDir;
 };
 
 struct BlobShadowInfo
@@ -34,7 +34,7 @@ void main()
 	float amb = 0.2;
 
 	vec3 n = normalize(vNormal);
-	vec3 l = normalize(uLightPos.xyz - vPosition);
+	vec3 l = uLightDir.xyz; // 이미 정규화된 벡터
 	//float diff = max(dot(n, l), 0.0);						// Lambert
 	float diff = clamp(dot(n, l) * 0.5 + 0.5, 0.0, 1.0);	// Half Lambert
 
