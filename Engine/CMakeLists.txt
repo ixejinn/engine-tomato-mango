@@ -427,10 +427,10 @@ target_link_libraries(engine
         ws2_32      # Winsock API
 )
 
-add_custom_command(TARGET engine POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_CURRENT_LIST_DIR}/Resources
-        $<TARGET_FILE_DIR:contents>/Resources/Engine
+add_custom_target(copy_engine_resources ALL
+		COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+		${CMAKE_CURRENT_LIST_DIR}/Resources
+		$<TARGET_FILE_DIR:contents>/Resources/Engine
 )
 
 target_compile_definitions(engine PRIVATE

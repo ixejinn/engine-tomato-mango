@@ -48,8 +48,10 @@ target_compile_definitions(contents
 		TMT_PROJECT_ROOT="${CMAKE_SOURCE_DIR}"
 )
 
-add_custom_command(TARGET contents POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
+add_custom_target(copy_contents_resources ALL
+        COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
         ${CMAKE_CURRENT_LIST_DIR}/Resources
         $<TARGET_FILE_DIR:contents>/Resources/Contents
 )
+
+add_dependencies(contents copy_engine_resources copy_contents_resources)
