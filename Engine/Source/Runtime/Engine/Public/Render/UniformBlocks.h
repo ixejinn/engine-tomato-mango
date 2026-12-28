@@ -9,25 +9,15 @@ namespace tomato
     /// 셰이더의 layout(binding = N)과 반드시 일치할 것
     namespace UniformBindingPoint
     {
-        inline constexpr GLuint View = 0;
-        inline constexpr GLuint BlobShadow = 1;
+        inline constexpr GLuint View = 0;           // View.glsl
+        inline constexpr GLuint BlobShadow = 1;     // BlobShadow.glsl
     }
 
     // !!!!!!!!!! 아래 구조체들의 변수명 순서를 수정하지 말 것 !!!!!!!!!!
 
     /**
-     * GLSL:
-     * @code
-     * layout(std140, binding = 0) uniform View
-     * {
-     *      mat4 uViewProj;
-     *      mat4 uView;
-     *      mat4 uProjection;
-     *      vec4 uLightPos;
-     * };
-     * @endcode
-     *
      * @remark OpenGL의 유니폼 블록 오프셋에 맞추기 위해 std140 + 16 바이트 단위의 vec4, mat4만 사용
+     * @see Engine/Resources/View.glsl
      */
     struct ViewUniforms
     {
@@ -41,14 +31,7 @@ namespace tomato
     static_assert(sizeof(ViewUniforms) == 64 * 3 + 16 * 1, "ViewUniforms must match the std140 layout");
 
     /**
-     * GLSL:
-     * @code
-     * struct BlobShadowInfo
-     * {
-     *     vec3 footPos;
-     *     float radius;
-     * };
-     * @endcode
+     * @see Engine/Resources/BlobShadow.glsl
      */
     struct BlobShadowInfo
     {
@@ -59,16 +42,6 @@ namespace tomato
 
     inline constexpr int MaxShadows{40};    // shader.fs에 #define 되어 있음
 
-    /**
-     * GLSL:
-     * @code
-     * layout(std140, binding = 1) uniforms BlobShadow
-     * {
-     *     BlobShadowInfo shadows[MAX_SHADOWS];
-     *     int count;
-     * };
-     * @endcode
-     */
     struct BlobShadowUniforms
     {
         BlobShadowInfo shadows[MaxShadows];

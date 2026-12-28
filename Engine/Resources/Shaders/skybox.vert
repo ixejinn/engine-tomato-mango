@@ -1,15 +1,10 @@
 #version 450 core
+
 layout(location = 0) in vec3 aPos;
 
 out vec3 vTexDir;
 
-layout(std140, binding = 0) uniform View
-{
-    mat4 uViewProj;
-    mat4 uView;
-    mat4 uProjection;
-    vec4 uLightDir;
-};
+#include "View.glsl"
 uniform mat4 uModel;
 
 void main()
