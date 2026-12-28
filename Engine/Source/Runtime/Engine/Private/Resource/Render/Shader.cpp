@@ -7,7 +7,7 @@
 
 namespace tomato {
     Shader::Shader() {
-        ReadShaderSourceFile("Resources/Engine/Shaders/shader.vs", "Resources/Engine/Shaders/shader.fs");
+        ReadShaderSourceFile("Resources/Engine/Shaders/shader.vert", "Resources/Engine/Shaders/shader.frag");
     }
 
     Shader::Shader(const char* vsName, const char* fsName)
@@ -29,16 +29,16 @@ namespace tomato {
         std::unique_ptr<Shader> shaderPtr{new Shader};
         AssetRegistry<Shader>::GetInstance().Register(PrimitiveName, std::move(shaderPtr));
 
-        std::unique_ptr<Shader> skyboxShaderPtr{ new Shader{"Resources/Engine/Shaders/skybox.vs", "Resources/Engine/Shaders/skybox.fs"} };
+        std::unique_ptr<Shader> skyboxShaderPtr{ new Shader{"Resources/Engine/Shaders/skybox.vert", "Resources/Engine/Shaders/skybox.frag"} };
         AssetRegistry<Shader>::GetInstance().Register("SkyboxShader", std::move(skyboxShaderPtr));
 
-        std::unique_ptr<Shader> particleShaderPtr{ new Shader{"Resources/Engine/Shaders/billboarding.vs", "Resources/Engine/Shaders/billboarding.fs"} };
+        std::unique_ptr<Shader> particleShaderPtr{ new Shader{"Resources/Engine/Shaders/billboarding.vert", "Resources/Engine/Shaders/billboarding.frag"} };
         AssetRegistry<Shader>::GetInstance().Register("ParticleShader", std::move(particleShaderPtr));
 
-        std::unique_ptr<Shader> fShaderPtr{ new Shader{"Resources/Engine/Shaders/text.vs", "Resources/Engine/Shaders/text.fs"} };
+        std::unique_ptr<Shader> fShaderPtr{ new Shader{"Resources/Engine/Shaders/text.vert", "Resources/Engine/Shaders/text.frag"} };
         AssetRegistry<Shader>::GetInstance().Register("FontShader", std::move(fShaderPtr));
 
-        std::unique_ptr<Shader> uiShaderPtr{ new Shader{"Resources/Engine/Shaders/ui.vs", "Resources/Engine/Shaders/ui.fs"} };
+        std::unique_ptr<Shader> uiShaderPtr{ new Shader{"Resources/Engine/Shaders/ui.vert", "Resources/Engine/Shaders/ui.frag"} };
         AssetRegistry<Shader>::GetInstance().Register("UIShader", std::move(uiShaderPtr));
     }
 
