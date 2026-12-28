@@ -48,6 +48,8 @@ namespace tomato
 		void SetServerAddress(std::string ip, uint16_t port);
 		const std::string& GetServerIP() const { return serverIP_; }
 		uint16_t GetServerPort() const { return serverPort_; }
+		bool SetPlayerName(const std::string& name);
+		const std::string& GetPlayerName() const { return playerName_; }
 
 		bool HasServer() const { return server_ ? true : false; }
 		bool HasClient() const { return client_ != nullptr; }
@@ -65,6 +67,8 @@ namespace tomato
 		std::optional<std::string> hostIP_;
 		std::string serverIP_{"localhost"};
 		uint16_t serverPort_{ MatchServerPort };
+
+		std::string playerName_{ "player" };
 	};
 }
 

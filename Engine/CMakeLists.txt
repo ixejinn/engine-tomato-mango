@@ -258,7 +258,9 @@ set(ENGINE_HEADERS
 		Source/Runtime/Engine/Public/Engine/RunModeManager.h
 		Source/Runtime/Engine/Public/ECS/Components/BlobShadow.h
 		Source/Runtime/Engine/Public/ECS/Systems/BlobShadowSystem.h
-)
+        Source/Runtime/Engine/Public/ECS/Components/InputField.h
+ )
+
 
 set(ENGINE_SOURCES
 		Source/Runtime/Engine/Private/Collision/Layer/CollisionLayerMatrix.cpp

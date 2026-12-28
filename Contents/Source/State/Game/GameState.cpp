@@ -26,8 +26,6 @@
 #include "WaveComponent.h"
 #include "WaveCollisionComponent.h"
 #include "WavePool.h"
-#include "WaveColliderPool.h"
-#include "WaveManager.h"
 #include "Wave/WaveEvent.h"
 
 #include "State/Lobby/LobbyState.h"
@@ -50,6 +48,9 @@ void GameState::Init()
     auto& renderp0 = registry_.get<RenderComponent>(player);
     renderp0.mesh = GetAssetID(Mesh::GetPrimitiveName(Mesh::Primitive::Sphere));
     renderp0.color = { 0.f, 1.f, 1.f, 1.f };
+    auto& stencilP0 = registry_.emplace<StencilComponent>(player);
+    stencilP0.writeRef = 1 << 0;
+
     auto& channelp = registry_.get<PlayerControlledComponent>(player);
     channelp.playerIdx = 0;
     registry_.emplace<WaveCollisionComponent>(player);
@@ -66,6 +67,9 @@ void GameState::Init()
     auto& renderp1 = registry_.get<RenderComponent>(player1);
     renderp1.mesh = GetAssetID(Mesh::GetPrimitiveName(Mesh::Primitive::Sphere));
     renderp1.color = { 0.f, 0.5f, 0.2f, 1.f };
+    auto& stencilP1 = registry_.emplace<StencilComponent>(player1);
+    stencilP1.writeRef = 1 << 0;
+
     auto& channelp1 = registry_.get<PlayerControlledComponent>(player1);
     channelp1.playerIdx = 1;
     registry_.emplace<WaveCollisionComponent>(player1);
@@ -77,9 +81,7 @@ void GameState::Init()
     // auto& trfBox = registry_.get<TransformComponent>(box);
     // trfBox.SetPosition(-0.5, -2.425, -0.1);
 
-    auto& wavePool = EntityPool<WavePoolTraits>::EmplaceInContext(registry_);
-    auto& colliderPool = EntityPool<WaveColliderPoolTraits>::EmplaceInContext(registry_);
-    registry_.ctx().emplace<WaveManager>(wavePool, colliderPool);
+    WavePool::EmplaceInContext(registry_);
 
     // Ground
     entt::entity ground = Prefab::CreateGround(registry_);
@@ -195,5 +197,9 @@ void GameState::MakeWaveJump(const LandingEvent& event)
         return;
 
     if (event.remainingJumpCount == 0)
-        registry_.ctx().get<WaveManager>().Acquire(registry_, event.e, event.position, 0.01f);
+    {
+        auto playerPos = registry_.get<TransformComponent>(event.e).GetLocalPosition();
+        registry_.ctx().get<WavePool>()
+        .Acquire(registry_, event.e, glm::vec3(event.position.x, -2.9, event.position.z), 0.025f, 30.f);
+    }
 }

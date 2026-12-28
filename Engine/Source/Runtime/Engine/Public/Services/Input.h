@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_INPUT_H
+#ifndef MANGO_INPUT_H
 #define MANGO_INPUT_H
 
 #include <optional>
@@ -20,9 +20,11 @@ namespace tomato
         static void OnKeyEvent(GLFWwindow* window, int key, int scancode, int action, int mods);
         static void OnMouseButtonEvent(GLFWwindow* window, int button, int action, int mods);
         static void OnCursorPosEvent(GLFWwindow* window, double xpos, double ypos);
+        static void OnCharEvent(GLFWwindow* window, unsigned int codepoint);
 
         EventSignal<KeyEvent> keySignal_;
         EventSignal<CursorPosEvent> cursorSignal_;
+        EventSignal<CharEvent> charSignal_;
 
         /// EventSignal::Collect에 필요한 collector
         struct InputEventCollector

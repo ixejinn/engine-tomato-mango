@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_INPUTEVENTS_H
+#ifndef MANGO_INPUTEVENTS_H
 #define MANGO_INPUTEVENTS_H
 
 #include "Input/KeyConstants.h"
@@ -32,6 +32,12 @@ namespace tomato
         CursorPosEvent(float x, float y) : xPos(x), yPos(y) {}
 
         float xPos, yPos;
+    };
+
+    struct CharEvent
+    {
+        CharEvent(unsigned int cp) : codepoint(cp) {}
+        unsigned int codepoint;
     };
 }
 
