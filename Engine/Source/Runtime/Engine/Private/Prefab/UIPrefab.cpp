@@ -1,4 +1,4 @@
-﻿#include <entt/entt.hpp>
+#include <entt/entt.hpp>
 
 #include "Prefab/UIPrefab.h"
 
@@ -7,6 +7,7 @@
 #include "ECS/Components/Visibility.h"
 #include "ECS/Components/UI.h"
 #include "ECS/Components/Text.h"
+#include "ECS/Components/InputField.h"
 #include "ECS/Components/Hierarchy.h"
 #include "ECS/Components/Render.h"
 #include "ECS/Components/UIEvents.h"
@@ -102,6 +103,40 @@ namespace tomato::UIPrefab
         return text;
     }
 
+    entt::entity CreateTextInputField(entt::registry& reg, glm::vec2 size, glm::vec2 pos, entt::entity canvas)
+    {
+        canvas = canvas == entt::null ? GetCanvas(reg) : canvas;
+
+        const entt::entity field = CreateBaseUIEntity(reg, "TextBox", canvas);
+
+        reg.emplace<InputFieldComponent>(field);
+        auto& selectable = reg.emplace<SelectableComponent>(field);
+        reg.emplace<MouseEventComponent>(field);
+
+        // Background 설정: default text size
+        auto& render = reg.emplace<RenderComponent>(field);
+        render.color = selectable.normalColor;
+        render.mesh = GetAssetID(Mesh::GetPrimitiveName(Mesh::Primitive::LBPlain));
+        render.shader = GetAssetID("UIShader");
+
+        auto& rect = reg.get<RectTransformComponent>(field);
+        rect.SetPosition(pos);
+        rect.SetSize(size);
+
+        // Text 자식 Entity 생성
+        const entt::entity text = CreateText(reg, canvas,
+            { 0.f, 0.f },
+            "InputText",
+            { 0.1f, 0.1f, 0.1f, 1.f },
+            18.f
+        );
+
+        // Hierarchy 연결
+        SetHierarchy(reg, field, text);
+
+        return field;
+    }
+
     entt::entity CreateImage(entt::registry& reg, entt::entity canvas, const std::filesystem::path& textureName, glm::vec2 pos, glm::vec2 size)
     {
         canvas = canvas == entt::null ? GetCanvas(reg) : canvas;
@@ -131,7 +166,7 @@ namespace tomato::UIPrefab
         auto canvasView = reg.view<CanvasComponent>();
 
         if (canvasView.empty())
-            return CreateCanvas(reg);
+            return CreateCanvas(reg, mode);
         
         else
         {
@@ -141,6 +176,6 @@ namespace tomato::UIPrefab
                     return e;
             }
         }
-        return CreateCanvas(reg);
+        return CreateCanvas(reg, mode);
     }
 }

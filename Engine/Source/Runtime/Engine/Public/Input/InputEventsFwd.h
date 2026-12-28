@@ -5,6 +5,7 @@ namespace tomato
 {
     struct KeyEvent;
     struct CursorPosEvent;
+    struct CharEvent;
 }
 
 #endif //MANGO_INPUTEVENTSFWD_H

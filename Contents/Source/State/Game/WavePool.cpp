@@ -1,4 +1,4 @@
-﻿#include "WavePool.h"
+#include "WavePool.h"
 #include <entt/entt.hpp>
 
 #include "ECS/Components/Nametag.h"
@@ -20,9 +20,6 @@ using namespace tomato;
 
 void WavePoolTraits::Assemble(entt::registry& registry_, entt::entity wave)
 {
-    // auto& nameTag = registry_.get<NametagComponent>(wave);
-    // nameTag.name = registry_.ctx().get<EntityNameGenerator>().Generate("Wave");
-
     auto& transform = registry_.get<TransformComponent>(wave);
     transform.SetPosition(glm::vec3{ 0, -2.9f, 0 });
     transform.SetScale(glm::vec3{ 0, 0.1f, 0 });
@@ -37,25 +34,22 @@ void WavePoolTraits::Assemble(entt::registry& registry_, entt::entity wave)
     stencil.readRef = 1 << 0;
     stencil.readRef = 1 << 0;
 
-//    registry_.emplace<EditorHiddenTag>(wave);
-//    registry_.emplace<NoSaveTag>(wave);
-
-    auto& waveCmp = registry_.emplace<WaveComponent>(wave, false, glm::vec3{ 0, -2.9f, 0 }, 10.f, 0.01f);
+    auto& waveCmp = registry_.emplace<WaveComponent>(wave);
 }
 
 void WavePoolTraits::Reset(entt::registry& registry_, entt::entity e, entt::entity owner, glm::vec3 pos, float speed, float radius)
 {
     auto& waveComp = registry_.get<WaveComponent>(e);
-    waveComp.active = true;
     waveComp.owner = owner;
     waveComp.origin = pos;
     waveComp.speed = speed;
-    waveComp.radius = radius;
+    waveComp.maxRadius = radius;
     waveComp.startTick = 0;
+    waveComp.hitMask = 0;
 
     auto& transform = registry_.get<TransformComponent>(e);
-    transform.SetPosition(pos);
-    transform.SetScale({ 0.f, 0.1f, 0.f });
+    transform.SetPosition(pos + glm::vec3{0, waveComp.height/2, 0});
+    transform.SetScale({ waveComp.startRadius*2, waveComp.height, waveComp.startRadius*2 });
 
     auto& visibility = registry_.get<VisibilityComponent>(e);
     visibility.visible = true;
@@ -63,12 +57,6 @@ void WavePoolTraits::Reset(entt::registry& registry_, entt::entity e, entt::enti
 
 bool WavePoolTraits::Deactivate(entt::registry& registry_, entt::entity e)
 {
-    /*auto* wave = registry_.try_get<WaveComponent>(e);
-    if (!wave)
-        return false;
-
-    wave->active = false;*/
-
     auto& visibility = registry_.get<VisibilityComponent>(e);
     visibility.visible = false;
 

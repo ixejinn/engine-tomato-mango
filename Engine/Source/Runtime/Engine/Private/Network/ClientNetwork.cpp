@@ -638,6 +638,17 @@ namespace tomato
         return out;
     }
 
+    bool ClientNetwork::SetName(const std::string& name)
+    {
+        // 대기열/매칭/게임 중에는 변경 불가 (서버는 MATCH_REQUEST 때의 이름을 쓰므로 반영도 안 됨)
+        if (netState_ > ClientNetworkState::NSS_Idle)
+            return false;
+
+        name_ = name;
+        return true;
+        return false;
+    }
+
     void ClientNetwork::ResetMatchState()
     {
         conn_.clear();

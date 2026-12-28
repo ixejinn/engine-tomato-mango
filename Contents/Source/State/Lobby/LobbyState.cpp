@@ -56,6 +56,28 @@ void LobbyState::Init()
 		{
 			engine_.Network().CancelMatch();
 		};
+
+	auto inputText = UIPrefab::CreateTextInputField(registry_, { 100.f, 50.f }, { 0.f, 200.f }, UIPrefab::GetCanvas(registry_));
+	auto okBtn = UIPrefab::CreateButton(registry_, "OK", { 50.f, 50.f }, { 120.f, 200.f });
+	auto& okBtnEvt = registry_.get<MouseEventComponent>(okBtn);
+	okBtnEvt.onClick =
+		[this, inputText](const MouseClickEvent& e)
+		{
+			auto& hierarchy = registry_.get<HierarchyComponent>(inputText);
+			std::string nickname{ };
+			for (auto child : hierarchy.children)
+			{
+				if (registry_.all_of<TextComponent>(child))
+				{
+					const auto& text = registry_.get<TextComponent>(child);
+					nickname = text.text;
+					engine_.Network().SetName(nickname);
+					std::cout << nickname << '\n';
+					break;
+				}
+			}
+		};
+		
 }
 
 void LobbyState::Update()

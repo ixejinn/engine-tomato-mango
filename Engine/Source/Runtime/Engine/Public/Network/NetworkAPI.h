@@ -32,6 +32,9 @@ namespace tomato
 		std::vector<PeerInfo> GetPeers() const;
 		const std::optional<std::string>& GetHostIP() const { return rt_.GetHostIP(); }
 
+		bool SetName(const std::string& name);
+		const std::string& GetName() const;
+
 	private:
 		ClientNetwork* Net() const; //Client 없으면 nullptr
 

@@ -176,6 +176,8 @@ namespace tomato
 
         input_.cursorSignal_.Connect<&InputUI::OnCursorPosEvent>(inputUI_);
         input_.cursorSignal_.Connect<&KeyStateMap::OnCursorPosEvent>(keyStateMap);
+
+        input_.charSignal_.Connect<&InputUI::OnCharEvent>(inputUI_);
     }
 
     void Engine::ProcessInputEvents()

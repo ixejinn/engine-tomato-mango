@@ -103,4 +103,14 @@ namespace tomato
 		auto* n = Net();
 		return n ? n->GetPeerInfos() : std::vector<PeerInfo>{};
 	}
+
+	bool NetworkAPI::SetName(const std::string& name)
+	{
+		return rt_.SetPlayerName(name);;
+	}
+
+	const std::string& NetworkAPI::GetName() const
+	{
+		return rt_.GetPlayerName();
+	}
 }

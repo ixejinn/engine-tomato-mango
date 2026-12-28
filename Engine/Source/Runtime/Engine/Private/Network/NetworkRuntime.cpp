@@ -6,6 +6,7 @@ namespace tomato
 	void NetworkRuntime::EnableClient(State* currentState)
 	{
 		client_ = std::make_unique<ClientRole>();
+		client_->Network().SetName(playerName_);
 		client_->GameNet().SetState(currentState);
 		client_->Start();
 
@@ -159,5 +160,28 @@ namespace tomato
 	{
 		serverIP_ = std::move(ip);
 		serverPort_ = port;
+	}
+
+	bool NetworkRuntime::SetPlayerName(const std::string& name)
+	{
+		// 앞뒤 공백 제거
+		const auto b = name.find_first_not_of(" \t\r\n");
+
+		// 빈 이름
+		if (b == std::string::npos)
+			return false;
+
+		std::string trimmed = name.substr(b, name.find_last_not_of(" \t\r\n") - b + 1);
+
+		if (trimmed.size() > MAX_PLAYER_NAME_LEN)
+			return false;
+
+		// 매칭 중이면 거부
+		if (client_ && !client_->Network().SetName(trimmed))
+			return false;                                            
+
+		playerName_ = std::move(trimmed);
+
+		return true;
 	}
 }

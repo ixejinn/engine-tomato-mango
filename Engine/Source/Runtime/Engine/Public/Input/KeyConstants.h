@@ -23,6 +23,7 @@ namespace tomato
 
         Escape,
         SpaceBar,
+        BackSpace,
 
         Left,
         Up,

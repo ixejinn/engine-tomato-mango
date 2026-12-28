@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_UIPREFAB_H
+#ifndef MANGO_UIPREFAB_H
 #define MANGO_UIPREFAB_H
 
 #include <entt/entt.hpp>
@@ -36,6 +36,13 @@ namespace tomato::UIPrefab
 		float			size = 12.f,
 		//const char*		fontName = Font::defaultFontPath
 		const std::filesystem::path&		fontName = Font::DefaultFontPath
+	);
+
+	entt::entity CreateTextInputField(
+		entt::registry& reg,
+		glm::vec2 size,
+		glm::vec2 pos,
+		entt::entity canvas
 	);
 
 	entt::entity CreateImage(
