@@ -63,13 +63,8 @@ namespace tomato
 
 	namespace PipelinePresets
 	{
-		inline constexpr PipelineState Default {};
-
         // RenderSystem의 기본 3D 렌더 상태
-        inline constexpr PipelineState Opaque
-        {
-            .stencil = {.enabled = true, .dppass = GL_REPLACE },
-        };
+        inline constexpr PipelineState Opaque{};
 
 		inline constexpr PipelineState Transparent
 		{
@@ -81,13 +76,6 @@ namespace tomato
 		{
 			.depth = {.testEnabled = true, .writeEnabled = false, .func = GL_LEQUAL },
 			.raster = {.cullEnabled = true, .cullFace = GL_FRONT },
-		};
-
-		// RenderSystem의 기본 3D 렌더 상태
-		inline constexpr PipelineState Default3D
-		{
-			//.stencil = {.enabled = true, .ref = 1, .dppass = GL_REPLACE },
-			.stencil = {.enabled = false },
 		};
 
 		inline constexpr PipelineState ScreenUI
@@ -123,12 +111,12 @@ namespace tomato
 		void ApplyBlend(const BlendState& blend);
 
 		void ForceApply(const PipelineState& state); // 기본 값으로 강제 적용, Invalidate에서 호출
-	private:
+
 		PipelineState current_;
 
 		// 현재 GL에 바인딩된 핸들
-		GLuint program_{ 0 };
-		GLuint vao_{ 0 };
+		GLuint program_{0};
+		GLuint vao_{0};
 		std::array<GLuint, 16> textures_{}; // 현재는 unit 0번 밖에 안 쓰지만 확장 고려해서 array 사용
 	};
 }
