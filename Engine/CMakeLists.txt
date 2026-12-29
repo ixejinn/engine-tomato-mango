@@ -262,6 +262,7 @@ set(ENGINE_HEADERS
 		Source/Runtime/Engine/Public/ECS/Components/Light.h
 		Source/Runtime/Engine/Public/ECS/Systems/LightSystem.h
 		Source/Runtime/Engine/Public/Render/ShaderFeature.h
+		Source/Runtime/Engine/Public/Render/BlendMode.h
 )
 
 

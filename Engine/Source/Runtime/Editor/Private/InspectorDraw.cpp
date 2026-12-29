@@ -25,6 +25,7 @@
 #include "ECS/Entity/Entity.h"
 
 #include "Particle/ParticleConfig.h"
+#include "Render/BlendMode.h"
 
 #include "Utils/FileDialog.h"
 namespace tomato
@@ -255,6 +256,21 @@ namespace tomato
 		{
 			render.doubleSided = !cullFace;
 			changed = true;
+		}
+
+		ImGui::Text("Blend Mode"); ImGui::SameLine();
+		if (ImGui::BeginCombo("##BlendMode", BlendModeMetas[static_cast<uint8_t>(render.blendMode)].name))
+		{
+			for (const auto& info : BlendModeMetas)
+			{
+				if (ImGui::Selectable(info.name, render.blendMode == info.mode))
+				{
+					render.blendMode = info.mode;
+					changed = true;
+				}
+			}
+
+			ImGui::EndCombo();
 		}
 
 		ImGui::SeparatorText("Color");

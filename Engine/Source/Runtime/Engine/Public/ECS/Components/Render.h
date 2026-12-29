@@ -8,6 +8,7 @@
 #include "Resource/Render/Shader.h"
 #include "Resource/Render/Texture.h"
 #include "Render/SortKey.h"
+#include "Render/BlendMode.h"
 
 namespace tomato
 {
@@ -20,6 +21,7 @@ namespace tomato
         AssetID texture{GetAssetID(Texture::PrimitiveName)};
 
         RenderPriority priority{RenderPriority::Opaque};
+        BlendMode blendMode{BlendMode::Opaque};
 
         bool doubleSided{false};
     };
