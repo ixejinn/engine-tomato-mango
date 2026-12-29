@@ -4,6 +4,8 @@
 #include "ECS/Components/Transform.h"
 #include "ECS/Components/BlobShadow.h"
 #include "ECS/Components/Light.h"
+#include "Resource/AssetHash.h"
+#include "Resource/Render/Shader.h"
 
 using namespace tomato;
 
@@ -11,7 +13,9 @@ void TestItemPoolTraits::Assemble(entt::registry& registry, const entt::entity e
 {
     registry.get<TransformComponent>(e).SetScale(0.4f, 0.4f, 0.4f);
 
-    registry.emplace<RenderComponent>(e).color = {1.f, 0.85f, 0.1f, 1.f};
+    auto& render = registry.emplace<RenderComponent>(e);
+    render.color = {1.f, 0.85f, 0.1f, 1.f};
+    render.shader = GetAssetID(Shader::PrimitiveUnlitName);
     registry.emplace<ColliderComponent>(e, true);   // 트리거 콜라이더 루트에 직접 부착
     registry.emplace<TestItemTag>(e);
     registry.emplace<BlobShadowComponent>(e);

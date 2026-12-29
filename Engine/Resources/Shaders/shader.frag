@@ -18,14 +18,17 @@ uniform vec4 uColor;
 
 void main()
 {
-	float amb = 0.2;
+	vec4 texColor = texture(uTexture, vTexCoord) * uColor;
 
+#ifdef UNLIT
+	FragColor = texColor;	// 조명, 그림자 효과 없이 색만 출력 (for 광원)
+#else // UNLIT
 	vec3 n = normalize(vNormal);
 	vec3 l = uLightDir.xyz; // 이미 정규화된 벡터
 	//float diff = max(dot(n, l), 0.0);						// Lambert
 	float diff = clamp(dot(n, l) * 0.5 + 0.5, 0.0, 1.0);	// Half Lambert
 
-	vec4 texColor = texture(uTexture, vTexCoord) * uColor;
+	float amb = 0.2;
 	vec3 ambient = amb * texColor.rgb;
 	vec3 diffuse = diff * texColor.rgb;
 
@@ -129,4 +132,5 @@ void main()
 	}
 
 	FragColor = vec4(color, texColor.a);
+#endif // UNLIT
 }

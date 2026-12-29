@@ -5,16 +5,20 @@
 #include <glm/fwd.hpp>
 #include <glad/glad.h>
 #include "Render/SortIndex.h"
+#include "Render/ShaderFeature.h"
 
 namespace tomato
 {
     class Shader : public SortIndexed<Shader>
     {
     public:
-        constexpr static auto PrimitiveName = "Shader::Primitive";
+        constexpr static auto PrimitiveName      = "Shader::Primitive";
+        constexpr static auto PrimitiveUnlitName = "Shader::Primitive::Unlit";
 
     private:
         Shader(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath);
+        Shader(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath,
+            ShaderFeature features = ShaderFeature::None);
 
     public:
         ~Shader();
@@ -39,6 +43,8 @@ namespace tomato
 
     private:
         void Load(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath);
+        void Load(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath,
+            ShaderFeature features = ShaderFeature::None);
 
         GLuint programID_{0};
     };

@@ -3,11 +3,13 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include <algorithm>
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include "Resource/Render/Shader.h"
 #include "Resource/AssetRegistry.h"
 #include "Resource/PathManager.h"
+#include "Utils/Bitmask/BitmaskOperators.h"
 #include "Utils/Logger.h"
 
 namespace
@@ -52,14 +54,49 @@ namespace
         return result;
     }
 
+    using tomato::ShaderFeature;
+    using tomato::ShaderFeatureMacros;
+
+    /// source의 #version 줄 바로 아래에 features에 해당하는 #define을 삽입한다.
+    void InsertFeatureDefines(std::string& source, const ShaderFeature features)
+    {
+        if (features == ShaderFeature::None)
+            return;
+
+        const auto versionPos = source.find("#version");
+        if (versionPos == std::string::npos)
+            throw std::runtime_error("Cannot insert shader feature defines: #version not found");
+
+        const auto lineEnd = source.find('\n', versionPos);
+        if (lineEnd == std::string::npos)
+            throw std::runtime_error("Cannot insert shader feature defines: no line after #version");
+
+        // source 처음부터 #version 직전까지 \n 개수를 세어 #version이 몇 번째 줄인지 찾음
+        const auto versionLine =
+            std::count(source.begin(), source.begin() + static_cast<std::ptrdiff_t>(versionPos), '\n') + 1;
+
+        std::string defines;
+        for (const auto& [feature, name] : ShaderFeatureMacros)
+        {
+            if (tomato::HasFlag(features, feature))
+                defines += std::string("#define ") + name + "\n";
+        }
+        defines += "#line " + std::to_string(versionLine + 1) + " 0\n"; // root 파일은 0
+
+        // #define 줄의 \n 바로 뒤에 삽입
+        source.insert(lineEnd + 1, defines);
+    }
+
     /**
      * 셰이더를 컴파일한다.
      * @return 실패하면 예외를 던진다.
      */
-    GLuint CompileShader(GLenum type, const std::filesystem::path& path)
+    GLuint CompileShader(GLenum type, const std::filesystem::path& path, const ShaderFeature features)
     {
         std::vector<std::filesystem::path> files;
-        const std::string source = LoadSource(path, files);
+        std::string source = LoadSource(path, files);
+        InsertFeatureDefines(source, features);
+
         const char* src = source.c_str();
 
         const GLuint shader = glCreateShader(type);
@@ -89,9 +126,9 @@ namespace
 
 namespace tomato
 {
-    Shader::Shader(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath)
+    Shader::Shader(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath, const ShaderFeature features)
     {
-        Load(vsPath, fsPath);
+        Load(vsPath, fsPath, features);
     }
 
     Shader::~Shader()
@@ -102,15 +139,17 @@ namespace tomato
 
     void Shader::Create()
     {
-        const auto add = [](const char* name, const std::string& file)
+        const auto add = [](const char* name, const std::string& file, const ShaderFeature features = ShaderFeature::None)
         {
             std::unique_ptr<Shader> shader{new Shader(
                 PathManager::RuntimeShader(file + ".vert"),
-                PathManager::RuntimeShader(file + ".frag"))};
+                PathManager::RuntimeShader(file + ".frag"),
+                features)};
             AssetRegistry<Shader>::GetInstance().Register(name, std::move(shader));
         };
 
         add(PrimitiveName, "shader");
+        add(PrimitiveUnlitName, "shader", ShaderFeature::Unlit);
         add("SkyboxShader", "skybox");
         add("ParticleShader", "billboarding");
         add("FontShader", "text");
@@ -167,15 +206,15 @@ namespace tomato
         glProgramUniformMatrix4fv(programID_, glGetUniformLocation(programID_, name), 1, GL_FALSE, glm::value_ptr(value));
     }
 
-    void Shader::Load(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath)
+    void Shader::Load(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath, const ShaderFeature features)
     {
         GLuint vs = 0;
         GLuint fs = 0;
 
         try
         {
-            vs = CompileShader(GL_VERTEX_SHADER, vsPath);
-            fs = CompileShader(GL_FRAGMENT_SHADER, fsPath);
+            vs = CompileShader(GL_VERTEX_SHADER, vsPath, features);
+            fs = CompileShader(GL_FRAGMENT_SHADER, fsPath, features);
 
             // link shaders
             programID_ = glCreateProgram();
