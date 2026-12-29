@@ -52,6 +52,7 @@ namespace tomato
         for (const auto& factory : frameFactories_[FramePhase::PreRender])
             manager.AddSystem(FramePhase::PreRender, factory.mode, factory.factory());
         manager.AddSystem(FramePhase::PreRender, RunMode::Game | RunMode::Editor, std::make_unique<BlobShadowSystem>());
+        manager.AddSystem(FramePhase::PreRender, RunMode::Game | RunMode::Editor, std::make_unique<LightSystem>());
 
         manager.AddSystem(FramePhase::Render, RunMode::Game | RunMode::Editor,
             std::make_unique<RenderSystem>());

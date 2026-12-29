@@ -259,7 +259,9 @@ set(ENGINE_HEADERS
 		Source/Runtime/Engine/Public/ECS/Components/BlobShadow.h
 		Source/Runtime/Engine/Public/ECS/Systems/BlobShadowSystem.h
         Source/Runtime/Engine/Public/ECS/Components/InputField.h
- )
+		Source/Runtime/Engine/Public/ECS/Components/Light.h
+		Source/Runtime/Engine/Public/ECS/Systems/LightSystem.h
+)
 
 
 set(ENGINE_SOURCES
@@ -371,6 +373,7 @@ set(ENGINE_SOURCES
 		Source/Runtime/Engine/Private/Render/UniformBuffer.cpp
 		Source/Runtime/Engine/Private/Engine/RunModeManager.cpp
 		Source/Runtime/Engine/Private/ECS/Systems/BlobShadowSystem.cpp
+		Source/Runtime/Engine/Private/ECS/Systems/LightSystem.cpp
 )
 
 add_library(engine STATIC

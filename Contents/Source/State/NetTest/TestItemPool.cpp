@@ -3,6 +3,7 @@
 #include "ECS/Components/Render.h"
 #include "ECS/Components/Transform.h"
 #include "ECS/Components/BlobShadow.h"
+#include "ECS/Components/Light.h"
 
 using namespace tomato;
 
@@ -14,6 +15,8 @@ void TestItemPoolTraits::Assemble(entt::registry& registry, const entt::entity e
     registry.emplace<ColliderComponent>(e, true);   // 트리거 콜라이더 루트에 직접 부착
     registry.emplace<TestItemTag>(e);
     registry.emplace<BlobShadowComponent>(e);
+    auto& light = registry.emplace<LightComponent>(e);
+    light.type = LightType::Point;
 }
 
 void TestItemPoolTraits::Reset(entt::registry& registry, const entt::entity e, const glm::vec3& position)
