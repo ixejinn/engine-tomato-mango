@@ -33,6 +33,20 @@ namespace tomato
         uint8_t writeRef{0};
         uint8_t readRef{0};
     };
+
+    struct StencilFuncMeta
+    {
+        uint32_t func;
+        const char* name;
+    };
+
+    inline constexpr StencilFuncMeta StencilFuncMetas[]
+    {
+        {GL_ALWAYS, "Always"},
+        {GL_NEVER, "Never"},
+        {GL_EQUAL, "Equal"},
+        {GL_NOTEQUAL, "NotEqual"}
+    };
 }
 
 #endif //MANGO_RENDER_H

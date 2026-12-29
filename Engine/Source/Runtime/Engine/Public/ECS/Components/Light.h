@@ -2,16 +2,10 @@
 #define MANGO_LIGHT_H
 
 #include <glm/vec3.hpp>
+#include "Render/LightType.h"
 
 namespace tomato
 {
-    enum class LightType
-    {
-        Point,
-        Spotlight,
-        Ring
-    };
-
     struct LightComponent
     {
         LightType type{LightType::Point};
