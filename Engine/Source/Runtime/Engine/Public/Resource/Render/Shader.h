@@ -16,9 +16,8 @@ namespace tomato
         constexpr static auto PrimitiveUnlitName = "Shader::Primitive::Unlit";
 
     private:
-        Shader(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath);
         Shader(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath,
-            ShaderFeature features = ShaderFeature::None);
+            ShaderFeature vsFeats = ShaderFeature::None, ShaderFeature fsFeats = ShaderFeature::None);
 
     public:
         ~Shader();
@@ -44,7 +43,7 @@ namespace tomato
     private:
         void Load(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath);
         void Load(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath,
-            ShaderFeature features = ShaderFeature::None);
+            ShaderFeature vsFeats = ShaderFeature::None, ShaderFeature fsFeats = ShaderFeature::None);
 
         GLuint programID_{0};
     };

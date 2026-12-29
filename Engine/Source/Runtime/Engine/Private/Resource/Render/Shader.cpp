@@ -126,9 +126,10 @@ namespace
 
 namespace tomato
 {
-    Shader::Shader(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath, const ShaderFeature features)
+    Shader::Shader(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath,
+        const ShaderFeature vsFeats, const ShaderFeature fsFeats)
     {
-        Load(vsPath, fsPath, features);
+        Load(vsPath, fsPath, vsFeats, fsFeats);
     }
 
     Shader::~Shader()
@@ -139,19 +140,28 @@ namespace tomato
 
     void Shader::Create()
     {
-        const auto add = [](const char* name, const std::string& file, const ShaderFeature features = ShaderFeature::None)
+        const auto add = [](const char* name, const std::string& file)
         {
             std::unique_ptr<Shader> shader{new Shader(
                 PathManager::RuntimeShader(file + ".vert"),
-                PathManager::RuntimeShader(file + ".frag"),
-                features)};
+                PathManager::RuntimeShader(file + ".frag"))};
+            AssetRegistry<Shader>::GetInstance().Register(name, std::move(shader));
+        };
+
+        const auto add_options = [](const char* name, const std::string& vsFile, const std::string& fsFile, const ShaderFeature vsFeats, const ShaderFeature fsFeats)
+        {
+            std::unique_ptr<Shader> shader{new Shader(
+                PathManager::RuntimeShader(vsFile + ".vert"),
+                PathManager::RuntimeShader(fsFile + ".frag"),
+                vsFeats, fsFeats)};
             AssetRegistry<Shader>::GetInstance().Register(name, std::move(shader));
         };
 
         add(PrimitiveName, "shader");
-        add(PrimitiveUnlitName, "shader", ShaderFeature::Unlit);
+        add_options(PrimitiveUnlitName, "shader", "shader", ShaderFeature::None, ShaderFeature::Unlit);
         add("SkyboxShader", "skybox");
-        add("ParticleShader", "billboarding");
+        // add("ParticleShader", "billboarding");
+        add_options("ParticleShader", "billboarding", "shader", ShaderFeature::None, ShaderFeature::Unlit);
         add("FontShader", "text");
         add("UIShader", "ui");
     }
@@ -206,15 +216,16 @@ namespace tomato
         glProgramUniformMatrix4fv(programID_, glGetUniformLocation(programID_, name), 1, GL_FALSE, glm::value_ptr(value));
     }
 
-    void Shader::Load(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath, const ShaderFeature features)
+    void Shader::Load(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath,
+        const ShaderFeature vsFeats, const ShaderFeature fsFeats)
     {
         GLuint vs = 0;
         GLuint fs = 0;
 
         try
         {
-            vs = CompileShader(GL_VERTEX_SHADER, vsPath, features);
-            fs = CompileShader(GL_FRAGMENT_SHADER, fsPath, features);
+            vs = CompileShader(GL_VERTEX_SHADER, vsPath, vsFeats);
+            fs = CompileShader(GL_FRAGMENT_SHADER, fsPath, fsFeats);
 
             // link shaders
             programID_ = glCreateProgram();
