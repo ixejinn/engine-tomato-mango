@@ -1,3 +1,4 @@
+#include <random>
 #include "State/NetTest/NetTestState.h"
 #include "State/NetTest/TestItemPool.h"
 #include "Engine/Engine.h"
@@ -9,7 +10,8 @@
 #include "Prefab/UIPrefab.h"
 #include "Utils/RegistryEntry.h"
 #include "State/Game/Environment/EnvironmentSchedule.h"
-#include <random>
+#include "State/Game/Environment/EnvironmentComponents.h"
+
 REGISTER_STATE(NetTestState)
 
 using namespace tomato;
@@ -75,6 +77,9 @@ void NetTestState::Init()
     env.seed = engine_.Network().IsClient()
         ? engine_.Network().GetMatchSeed()
         : std::random_device{}(); // alone
+    env.allowDebug = true;
+   
+    CreateUI();
 }
 
 void NetTestState::Update() {}
@@ -117,6 +122,8 @@ entt::entity NetTestState::CreatePlayerCharacter(const PlayerId id)
     // const entt::entity nameLabel = UIPrefab::CreateText(registry_, UIPrefab::GetCanvas(registry_, RenderMode::World), {0.f, 0.f}, name, {1.0f, 1.0f, 0.f, 1.f}, 0.5f);
     // registry_.emplace<TargetComponent>(nameLabel, TargetType::Object, TargetMotion::Chase, player, glm::vec3{ 0 }, glm::vec3{ 0, 1.f, 0 });
 
+    registry_.emplace<BaseStats>(player);
+
     return player;
 }
 
@@ -135,6 +142,15 @@ void NetTestState::SpawnTestItems()
             pool.Acquire(registry_, glm::vec3(x, -2.45f, spawn.position.z));
         }
     }
+}
+
+void NetTestState::CreateUI()
+{
+    const auto canvas = UIPrefab::CreateCanvas(registry_);
+    auto& envUI = registry_.ctx().emplace<EnvironmentUIContext>();
+
+    envUI.currentText = UIPrefab::CreateText(registry_, canvas, { 600, 450 }, "", {0.f, 1.f, 1.f, 1.f}, 40);
+    envUI.warningText = UIPrefab::CreateText(registry_, canvas, { 600.f, 400.f }, "NEXT", { 1.f, 1.f, 0.f, 0.f }, 40);
 }
 
 void NetTestState::OnTriggerEnter(const TriggerEnterEvent& event)

@@ -2,6 +2,7 @@
 #define ENVIRONMENTTYPES_H
 
 #include <cstdint>
+#include "entt/entt.hpp"
 #include "Simulation/Tick/TickFwd.h"
 
 inline constexpr tomato::Tick EnvironmentPhaseTicks{ 30 * 60 };
@@ -10,7 +11,7 @@ inline constexpr int EnvironmentWarningTicks{ 3 * 60 }; // 경고 시간
 
 enum class EnvironmentType : std::uint8_t
 {
-	Normal, IceAge, LogGravity, Typhoon, Blackout, Lightning, Rainbow, COUNT
+	Normal, IceAge, LowGravity, Typhoon, Blackout, Lightning, Rainbow, COUNT
 };
 
 enum class BlackoutMode : std::uint8_t
@@ -38,8 +39,14 @@ struct EnvironmentContext
 {
 	std::uint32_t seed{ 0 };
 	bool allowDebug{ false };
-	int forceType{ -1 };	// 디버그용, -1이면 스케줄대로
+	int forcedType{ -1 };	// 디버그용, -1이면 스케줄대로
 	EnvironmentState current{};
+};
+
+struct EnvironmentUIContext
+{
+	entt::entity currentText{ entt::null };
+	entt::entity warningText{ entt::null };
 };
 
 #endif // !ENVIRONMENTTYPES_H

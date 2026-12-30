@@ -20,6 +20,7 @@ public:
 private:
     entt::entity CreatePlayerCharacter(tomato::PlayerId id);
     void SpawnTestItems();
+    void CreateUI();
 
     void OnTriggerEnter(const tomato::TriggerEnterEvent& event);
 };
