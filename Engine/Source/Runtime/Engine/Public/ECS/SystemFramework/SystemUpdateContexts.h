@@ -17,6 +17,7 @@ namespace tomato
 {
     struct SimContext
     {
+        SimContext() : state(nullptr), tick{0} {}
         SimContext(State* s, Tick t) : state(s), tick(t) {}
 
         State* state;

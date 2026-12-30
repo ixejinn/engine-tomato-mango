@@ -24,6 +24,7 @@ namespace tomato
         registry_.on_destroy<HierarchyComponent>().template connect<&OnHierarchyComponentDestroyed>();
         registry_.on_destroy<SelectableComponent>().template connect<&OnSelectableComponentConstructed>();
 
+        registry_.ctx().emplace<SimContext>();
         registry_.ctx().emplace<RenderContext>();
         registry_.ctx().emplace<CollisionContext>();
         registry_.ctx().emplace<UIContext>();

@@ -66,6 +66,7 @@ namespace tomato
         auto& profiler = Profiler::GetInstance();
 
         ChangeState(tickClock);
+        auto* registry = &currState_->GetRegistry();
 
 #ifdef TOMATO_ENGINE
         runModeManager_.SetRunMode(RunMode::Editor, currState_.get());
@@ -76,7 +77,10 @@ namespace tomato
         while (!window_.ShouldClose() && isRunning_)
         {
             if (nextState_)
+            {
                 ChangeState(tickClock);
+                registry = &currState_->GetRegistry();
+            }
 
             EventDispatcher::Frame().Update();
             // std::cout << "       *========== " << tickClock.GetTick() << " ==========*\n";
@@ -96,12 +100,12 @@ namespace tomato
             {
                 // std::cout << "       Rollback " << lateT << "~" << currT << "\n";
                 SimContext rbSimCtx{ currState_.get(), lateT };
-                auto& registry = currState_->GetRegistry();
 
-                RollbackSmoothingSystem::CaptureRenderPositions(registry);
+
+                RollbackSmoothingSystem::CaptureRenderPositions(*registry);
                 Rollback(rbSimCtx);
                 Resimulate(rbSimCtx, currT);
-                RollbackSmoothingSystem::ComputeCorrectionOffsets(registry);
+                RollbackSmoothingSystem::ComputeCorrectionOffsets(*registry);
                 // std::cout << "       Rollback finish\n";
             }
             // ----------* Rollback and resimulate
@@ -109,7 +113,9 @@ namespace tomato
             ProcessInputEvents();
 
             // *---------- Simulate and render
-            SimContext simCtx{ currState_.get(), tickClock.GetTick() };
+            auto& simCtx = registry->ctx().get<SimContext>();
+            simCtx.tick = tickClock.GetTick();
+
             garbageCollectionSystem.Update(simCtx);
 
             FixedUpdate(tickClock, tickPolicy, simCtx);
@@ -332,15 +338,16 @@ namespace tomato
 
         currState_ = std::move(nextState_);
         currState_->Init();
-        // TMT_DEBUG << "Key for current State's factory function: " << std::type_index(typeid(*currState_)).name();
-
         if (!loaded)
             currState_->CreateDefaultEntities();
         loaded = false;
-        inputUI_.SetState(currState_.get());
 
         tc.ResetTick(PassKey<Engine>());
-        SimContext simCtx{ currState_.get(), tc.GetTick() };
+        auto& simCtx = currState_->GetRegistry().ctx().get<SimContext>();
+        simCtx.state = currState_.get();
+        simCtx.tick = tc.GetTick();
+        inputUI_.SetState(currState_.get());
+
         systemManager_.Update(TickPhase::PostUpdate, simCtx, RunMode::Game | RunMode::Editor);
         runModeManager_.PublishRunMode(currState_.get());
 
