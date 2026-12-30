@@ -4,8 +4,19 @@
 
 namespace tomato::Serialization
 {
+	// BlobShadow.h
+	void Save(json& data, entt::registry& registry, const BlobShadowComponent& shadow)
+	{
+		data["scale"] = shadow.radiusScale;
+	}
+
+	void Load(const json& data, entt::registry& registry, BlobShadowComponent& shadow)
+	{
+		shadow.radiusScale = data.at("scale").get<float>();
+	}
+
 	// Camera.h
-	void Save(json& data, entt::registry&, const CameraComponent& camera)
+	void Save(json& data, entt::registry& registry, const CameraComponent& camera)
 	{
 		data["mode"] = camera.mode;
 		data["degree"] = camera.degree;
@@ -13,7 +24,7 @@ namespace tomato::Serialization
 		data["zFar"] = camera.zFar;
 	}
 
-	void Load(const json& data, entt::registry&, CameraComponent& camera)
+	void Load(const json& data, entt::registry& registry, CameraComponent& camera)
 	{
 		camera.mode = data.value("mode", Perspective);
 		camera.degree = data.value("degree", 45.0f);
@@ -61,6 +72,29 @@ namespace tomato::Serialization
 		hierarchy.children.reserve(uuids.size());
 		for (const auto child : uuids)
 			hierarchy.children.push_back(GetEntityByUUID(registry, child));
+	}
+
+	// Light.h
+	void Save(json& data, entt::registry& registry, const LightComponent& light)
+	{
+		data["type"] = light.type;
+		data["range"] = light.range;
+		data["strength"] = light.strength;
+
+		data["direction"] = light.direction;
+		data["conAngleInner"] = light.coneAngleInner;
+		data["conAngleOuter"] = light.coneAngleOuter;
+
+	}
+	void Load(const json& data, entt::registry& registry, LightComponent& light)
+	{
+		light.type = data.at("type").get<LightType>();
+		light.range = data.at("range").get<float>();
+		light.strength = data.at("strength").get<float>();
+
+		light.direction = data["direction"];
+		light.coneAngleInner = data.at("conAngleInner").get<float>();
+		light.coneAngleOuter = data.at("conAngleOuter").get<float>();
 	}
 
 	// Movement.h

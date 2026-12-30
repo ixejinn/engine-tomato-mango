@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_COMPONENTSERIALIZER_H
+#ifndef MANGO_COMPONENTSERIALIZER_H
 #define MANGO_COMPONENTSERIALIZER_H
 
 #include <entt/fwd.hpp>
@@ -10,6 +10,10 @@ namespace tomato::Serialization
 	// ActiveTag.h
 	inline void Save(json&, entt::registry&, const ActiveTag&) {}
 	inline void Load(const json&, entt::registry&, ActiveTag&) {}
+
+	// BlobShadow.h
+	void Save(json&, entt::registry&, const BlobShadowComponent&);
+	void Load(const json&, entt::registry&, BlobShadowComponent&);
 
 	// Camera.h
 	void Save(json&, entt::registry&, const CameraComponent&);
@@ -43,6 +47,14 @@ namespace tomato::Serialization
 
 	void Save(json&, entt::registry&, const HierarchyComponent&);
 	void Load(const json&, entt::registry&, HierarchyComponent&);
+
+	// InputField.h
+	inline void Save(json&, entt::registry&, const InputFieldComponent&) {}
+	inline void Load(const json&, entt::registry&, InputFieldComponent&) {}
+
+	// Light.h
+	void Save(json&, entt::registry&, const LightComponent&);
+	void Load(const json&, entt::registry&, LightComponent&);
 
 	// Movement.h
 	void Save(json&, entt::registry&, const PlayerControlledComponent&);

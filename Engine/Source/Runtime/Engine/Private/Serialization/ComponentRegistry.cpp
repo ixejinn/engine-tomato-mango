@@ -1,4 +1,4 @@
-﻿#include "Serialization/ComponentRegistry.h"
+#include "Serialization/ComponentRegistry.h"
 
 #include "ECS/Components/ActiveTag.h"
 #include "ECS/Components/Visibility.h"
@@ -14,12 +14,16 @@
 #include "ECS/Components/Text.h"
 #include "ECS/Components/Target.h"
 #include "ECS/Components/Hierarchy.h"
+#include "ECS/Components/InputField.h"
 #include "ECS/Components/Character.h"
 #include "ECS/Components/Particle.h"
 #include "ECS/Components/EditorTag.h"
 #include "ECS/Components/Rollback.h"
+#include "ECS/Components/BlobShadow.h"
+#include "ECS/Components/Light.h"
 
 #include "Utils/Bitmask/BitmaskOperators.h"
+
 namespace tomato::Serialization
 {
 	void ComponentRegistry::Init()
@@ -58,9 +62,12 @@ namespace tomato::Serialization
 		RegisterComponent<SelectableComponent>("Selectable", ComponentCategory::UI);
 		RegisterComponent<MouseEventComponent>("Mouse Event", ComponentCategory::UI);
 		RegisterComponent<HierarchyComponent>("Hierarchy", ComponentCategory::Common, ComponentFlags::Hidden);
+		RegisterComponent<InputFieldComponent>("Input Field", ComponentCategory::Common, ComponentFlags::Hidden);
 		RegisterComponent<ParticleEmitterComponent>("Particle Effect", ComponentCategory::Particle);
 		RegisterComponent<ParticleSimulationComponent>("Particle Render", ComponentCategory::Particle, ComponentFlags::Hidden);
-		
+		RegisterComponent<BlobShadowComponent>("Blob Shadow", ComponentCategory::Common);
+		RegisterComponent<LightComponent>("Light", ComponentCategory::Common);
+
 		//Tag
 		RegisterComponent<ActiveTag>("TagActive", ComponentCategory::Tag, ComponentFlags::Hidden);
 		RegisterComponent<RootEntityTag>("TagRoot", ComponentCategory::Tag, ComponentFlags::Hidden);
@@ -85,13 +92,17 @@ namespace tomato::Serialization
 		RegisterInspector<FrictionComponent>("Friction", DrawFrictionInspector);
 		RegisterInspector<SurfaceComponent>("Surface", DrawSurfaceInspector);
 		RegisterInspector<RenderComponent>("Render", DrawRenderInspector);
+		RegisterInspector<StencilComponent>("Stencil", DrawStencilInspector);
 		RegisterInspector<UIComponent>("UI", DrawUIInspector);
 		RegisterInspector<CanvasComponent>("Canvas", DrawCanvasInspector);
 		RegisterInspector<RectTransformComponent>("Rect Transform", DrawRectTransformInspector);
 		RegisterInspector<TextComponent>("Text", DrawTextInspector);
 		RegisterInspector<TargetComponent>("Target", DrawTargetInspector);
 		RegisterInspector<SelectableComponent>("Selectable", DrawSelectableInspector);
+		RegisterInspector<InputFieldComponent>("Input Field", DrawInputFieldInspector);
 		RegisterInspector<ParticleEmitterComponent>("Particle Effect", DrawParticleInspector);
+		RegisterInspector<BlobShadowComponent>("Blob Shadow", DrawBlobShadowInspector);
+		RegisterInspector<LightComponent>("Light", DrawLightInspector);
 	}
 
 	const ComponentInfo* ComponentRegistry::FindComponentInfo(const std::string& name) const
