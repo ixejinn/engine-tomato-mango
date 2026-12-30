@@ -1,6 +1,7 @@
 #include "Server/MatchManager.h"
 #include <cstring>
 #include <chrono>
+#include <random>
 #include "Network/NetBitWriter.h"
 
 namespace tomato
@@ -607,6 +608,10 @@ namespace tomato
 				writer.WriteInt(static_cast<uint16_t>(0), std::numeric_limits<uint16_t>::max());
 				writer.WriteInt(static_cast<uint16_t>(TCPPacketType::MATCH_START), static_cast<uint16_t>(TCPPacketType::COUNT));
 				writer.WriteInt(startServerTime, std::numeric_limits<ServerTimeMs>::max());
+
+				const std::uint32_t matchSeed = std::random_device{}();
+				writer.WriteInt(matchSeed, std::numeric_limits<std::uint32_t>::max());
+				std::cout << "[server seed] " << matchSeed << '\n';
 				uint16_t size = writer.GetByteSize();
 
 				memcpy(buf.data(), &size, sizeof(uint16_t));

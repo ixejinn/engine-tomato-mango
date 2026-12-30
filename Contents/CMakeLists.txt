@@ -13,7 +13,7 @@ set(CONTENTS_SOURCES
         Source/State/Game/GameState.cpp
         Source/State/Game/WaveSystem.cpp
         Source/State/Game/WavePool.cpp
-        
+        Source/State/Game/Environment/EnvironmentRuleSystem.cpp
         
 		Source/State/Lobby/LobbyState.cpp
 		Source/Input/GameInput.h
@@ -24,7 +24,6 @@ set(CONTENTS_SOURCES
 		Source/State/NetTest/TestItemPool.cpp
 		Source/State/WaveTest/WaveTestState.h
 		Source/State/WaveTest/WaveTestState.cpp
-        Source/State/Game/Weather/EnvironmentSystem.cpp
 
 )
 

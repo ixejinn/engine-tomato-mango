@@ -29,6 +29,7 @@ namespace tomato
 		std::string GetServerAddress() const;
 		uint16_t GetServerPort() const;
 		uint16_t GetLocalUdpPort() const;
+		uint32_t GetMatchSeed() const;
 		std::vector<PeerInfo> GetPeers() const;
 		const std::optional<std::string>& GetHostIP() const { return rt_.GetHostIP(); }
 

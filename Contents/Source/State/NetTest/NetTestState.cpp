@@ -8,6 +8,8 @@
 #include "Prefab/Prefab.h"
 #include "Prefab/UIPrefab.h"
 #include "Utils/RegistryEntry.h"
+#include "State/Game/Environment/EnvironmentSchedule.h"
+#include <random>
 REGISTER_STATE(NetTestState)
 
 using namespace tomato;
@@ -68,6 +70,11 @@ void NetTestState::Init()
 
     //// 충돌 이벤트 연결
     EventDispatcher::Simulation().Connect<TriggerEnterEvent, &NetTestState::OnTriggerEnter>(*this);
+
+    auto& env = registry_.ctx().emplace<EnvironmentContext>();
+    env.seed = engine_.Network().IsClient()
+        ? engine_.Network().GetMatchSeed()
+        : std::random_device{}(); // alone
 }
 
 void NetTestState::Update() {}

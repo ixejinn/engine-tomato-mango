@@ -1,3 +1,4 @@
+#include <random>
 #include "GameState.h"
 #include "Engine/Engine.h"
 #include "Resource/AssetRegistry.h"
@@ -28,7 +29,7 @@
 #include "WavePool.h"
 #include "Wave/WaveEvent.h"
 
-#include "Weather/EnvironmentContext.h"
+#include "Environment/EnvironmentSchedule.h"
 
 #include "State/Lobby/LobbyState.h"
 REGISTER_STATE(GameState)
@@ -118,9 +119,10 @@ void GameState::Init()
                 engine_.SetNextState(std::make_unique<LobbyState>(engine_));
         };
 
-    /*registry_.ctx().emplace<EnvironmentContext>();
-    auto& env = registry_.ctx().get<EnvironmentContext>();
-    env.endTick = 60 * 10;*/
+    auto& env = registry_.ctx().emplace<EnvironmentContext>();
+    env.seed = engine_.Network().IsClient()
+        ? engine_.Network().GetMatchSeed()
+        : std::random_device{}(); // alone
 
 }
 

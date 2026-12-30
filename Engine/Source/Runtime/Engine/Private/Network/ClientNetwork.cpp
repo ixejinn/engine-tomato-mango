@@ -551,8 +551,8 @@ namespace tomato
         {
             ServerTimeMs serverStartTime{};
             reader.ReadInt(serverStartTime, std::numeric_limits<ServerTimeMs>::max());
+            reader.ReadInt(matchSeed_, std::numeric_limits<std::uint32_t>::max());
 
-            //@TODO : Calculate server tick, inform start tick to engine
             ServerTimeMs localSteadyTimeNow = static_cast<ServerTimeMs>(
                 duration_cast<std::chrono::milliseconds>(
                     std::chrono::steady_clock::now().time_since_epoch()).count());
@@ -560,7 +560,6 @@ namespace tomato
             ServerTimeMs estimatedServerNow = localSteadyTimeNow + serverTimeOffset_;
             ServerTimeMs remaining = serverStartTime - estimatedServerNow;
 
-            //@TODO
             if (remaining < 0)
             {
                 std::cout << "Invalid StartTime\n";
@@ -570,8 +569,8 @@ namespace tomato
                 duration_cast<std::chrono::milliseconds>(
                     std::chrono::steady_clock::now().time_since_epoch()).count()) + remaining;
 
-            //engine_.SetStartTimes(localStartTime);
-            std::cout << "[Now] " << localSteadyTimeNow << "\n[Start Time] " << localStartTime_ << '\n';
+            std::cout << "[Now] " << localSteadyTimeNow << "\n[Start Time] " << localStartTime_ << '\n'
+                << "[Seed] " << matchSeed_ << '\n';
             netState_ = ClientNetworkState::NSS_Starting;
         }
     }
