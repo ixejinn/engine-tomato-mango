@@ -1,7 +1,8 @@
 ﻿#ifndef MANGO_SYSTEMFWD_H
 #define MANGO_SYSTEMFWD_H
 
-namespace tomato {
+namespace tomato
+{
     class System;
 
     struct SimContext;

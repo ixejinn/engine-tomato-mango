@@ -4,6 +4,8 @@
 namespace tomato
 {
     struct CharacterInputActions;
+
+    struct LandingEvent;
 }
 
 #endif //MANGO_CHARACTERFWD_H

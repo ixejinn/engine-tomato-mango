@@ -1,33 +1,33 @@
 set(CONTENTS_HEADERS
+		Source/Input/GameInput.h
 		Source/UI/UIController.h
-        Source/State/Game/WaveManager.h
-        Source/State/Game/WavePool.h
-        Source/State/Game/WaveColliderPool.h
-        Source/State/Game/Wave/WaveEvent.h
-        Source/State/Game/Wave/WaveEventFwd.h
+
+		Source/Wave/Wave.h
+		Source/Wave/WaveSystem.h
+		Source/Wave/WavePool.h
+		Source/State/Lobby/LobbyState.h
+		Source/State/Game/GameState.h
+
+		Source/State/NetTest/NetTestState.h
+		Source/State/NetTest/TestItemPool.h
 )
 
 set(CONTENTS_SOURCES
         Source/Main.cpp
-		Source/UI/UIController.cpp
-        Source/State/Game/GameState.cpp
-        Source/State/Game/WaveSystem.cpp
-        Source/State/Game/WavePool.cpp
-        
-        
-		Source/State/Lobby/LobbyState.cpp
-		Source/Input/GameInput.h
 		Source/Input/GameInput.cpp
-		Source/State/NetTest/NetTestState.h
-		Source/State/NetTest/NetTestState.cpp
-		Source/State/NetTest/TestItemPool.h
-		Source/State/NetTest/TestItemPool.cpp
-		Source/State/WaveTest/WaveTestState.h
-		Source/State/WaveTest/WaveTestState.cpp
+		Source/UI/UIController.cpp
 
+		Source/Wave/WaveSystem.cpp
+		Source/Wave/WavePool.cpp
+		Source/State/Lobby/LobbyState.cpp
+		Source/State/Game/GameState.cpp
+
+		Source/State/NetTest/NetTestState.cpp
+		Source/State/NetTest/TestItemPool.cpp
 )
 
 add_executable(contents
+        ${CONTENTS_HEADERS}
         ${CONTENTS_SOURCES}
 )
 

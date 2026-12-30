@@ -15,12 +15,11 @@
 #include "Resource/PathManager.h"
 #include "State/Game/GameState.h"
 #include "State/Lobby/LobbyState.h"
-#include "State/WaveTest/WaveTestState.h"
 
 #include "Input/GameInput.h"
 #endif
 
-//#define TOMATO_GREENTEA
+#define TOMATO_GREENTEA
 
 using namespace tomato;
 

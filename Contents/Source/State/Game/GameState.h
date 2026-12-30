@@ -1,31 +1,26 @@
-#ifndef MANGO_MYSTATE_H
-#define MANGO_MYSTATE_H
+#ifndef MANGO_GAMESTATE_H
+#define MANGO_GAMESTATE_H
 
 #include "State/State.h"
-#include "Collision/CollisionEventFwd.h"
-#include "UI/UIController.h"
-#include "GameObject/Character/MovementMode.h"
+#include "Network/NetTypes.h"
+#include "GameObject/Character/CharacterFwd.h"
 
-#include "Wave/WaveEventFwd.h"
-
-class GameState : public tomato::State {
+class GameState : public tomato::State
+{
 public:
     explicit GameState(tomato::Engine& engine);
-    ~GameState() override;
+    ~GameState();
 
     void Init() override;
     void Update() override;
     void Exit() override;
 
+    void CreateDefaultEntities() override;
+
 private:
-    static void OnTriggerEnter(const tomato::TriggerEnterEvent& event);
-    static void OnTriggerExit(const tomato::TriggerExitEvent& event);
+    entt::entity CreatePlayerCharacter(tomato::PlayerId id);
 
-    static void OnWaveCollision(const WaveCollisionEvent& event);
-
-    void MakeWaveJump(const tomato::LandingEvent& event);
-
-    UIController uiController_;
+    void OnLandingEvent(const tomato::LandingEvent& event);
 };
 
-#endif //MANGO_MYSTATE_H
+#endif //MANGO_GAMESTATE_H

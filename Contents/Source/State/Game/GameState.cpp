@@ -1,208 +1,119 @@
-#include "GameState.h"
+#include "State/Game/GameState.h"
+#include "Wave/WavePool.h"
+
 #include "Engine/Engine.h"
-#include "Resource/AssetRegistry.h"
-#include "Resource/Audio/Audio.h"
-#include "Resource/Render/Mesh.h"
-#include "Resource/Render/Shader.h"
-#include "Resource/Render/Texture.h"
-#include "Resource/Render/ParticleEffect.h"
-#include "Resource/PathManager.h"
-#include "Input/PlayerInput.h"
-#include "Input/InputAction.h"
-#include "Input/KeyConstants.h"
-#include "Utils/Logger.h"
 #include "ECS/Components/Components.h"
 #include "ECS/Entity/Hierarchy.h"
-#include "Collision/CollisionEvent.h"
 #include "Event/EventDispatcher.h"
 #include "Prefab/Prefab.h"
-#include "Prefab/UIPrefab.h"
-#include "Serialization/ComponentSerializer.h"
-#include "ECS/Components/Nametag.h"
-#include "Particle/ParticleEmitterPool.h"
+#include "Resource/AssetRegistry.h"
+#include "Resource/Render/Mesh.h"
 #include "Utils/RegistryEntry.h"
-#include "Containers/EntityPool.h"
-
-#include "WaveComponent.h"
-#include "WaveCollisionComponent.h"
-#include "WavePool.h"
-#include "Wave/WaveEvent.h"
-
-#include "State/Lobby/LobbyState.h"
 REGISTER_STATE(GameState)
 
 using namespace tomato;
 
-GameState::GameState(Engine& engine) : State(engine) {}
+namespace
+{
+    struct PlayerSpawnSetting
+    {
+        glm::vec3 position;
+        glm::vec4 color;
+    };
 
+    constexpr PlayerSpawnSetting PLAYER_SPAWN_SETTINGS[] =
+    {
+        { glm::vec3( 1.5f, -1.f,  1.5f), glm::vec4(0.f,  1.f,  1.f,  1.f) },
+        { glm::vec3(-1.5f, -1.f,  1.5f), glm::vec4(0.f,  0.5f, 0.2f, 1.f) },
+        { glm::vec3( 1.5f, -1.f, -1.5f), glm::vec4(1.f,  0.6f, 0.f,  1.f) },
+        { glm::vec3(-1.5f, -1.f, -1.5f), glm::vec4(0.8f, 0.3f, 0.9f, 1.f) }
+    };
+}
+
+GameState::GameState(Engine& engine) : State(engine) {}
 GameState::~GameState() = default;
 
 void GameState::Init()
 {
-    Mesh::Create(Mesh::Primitive::OpenCylinder, 50, 10);
+    //// 리소스 등록
+    Mesh::Create(Mesh::Primitive::OpenCylinder, 50);
 
-    entt::entity player = Prefab::CreateCharacter(registry_, true, "Player");
-    auto& trfP0 = registry_.get<TransformComponent>(player);
-    trfP0.SetPosition(1, -1, 0);
+    //// 캐릭터 생성
+    std::vector<PlayerId> ids;
+    for (const auto& peer : engine_.Network().GetPeers())
+        ids.push_back(peer.id);
+    std::ranges::sort(ids);
 
-    auto& renderp0 = registry_.get<RenderComponent>(player);
-    renderp0.mesh = GetAssetID(Mesh::GetPrimitiveName(Mesh::Primitive::Sphere));
-    renderp0.color = { 0.f, 1.f, 1.f, 1.f };
-    auto& stencilP0 = registry_.emplace<StencilComponent>(player);
-    stencilP0.writeMask = 1 << 0;
-    stencilP0.ref = 1 << 0;
+    if (ids.empty())
+        ids.push_back(0); // 네트워크 매치가 아니면 로컬 플레이어 캐릭터만 생성
 
-    auto& channelp = registry_.get<PlayerControlledComponent>(player);
-    channelp.playerIdx = 0;
-    registry_.emplace<WaveCollisionComponent>(player);
-    entt::entity colObj = registry_.get<HierarchyComponent>(player).children[0];
-    auto& colp = registry_.get<ColliderComponent>(colObj);
-    colp.layer = CollisionLayer::Wave1;
-    auto& moveP0 = registry_.get<MovementComponent>(player);
-    // moveP0.control = InputControl::Accelerate;
+    for (const PlayerId id : ids)
+        CreatePlayerCharacter(id);
 
-    entt::entity player1 = Prefab::CreateCharacter(registry_, true, "Player");
-    auto& trfP1 = registry_.get<TransformComponent>(player1);
-    trfP1.SetPosition(-1, -1, 0);
-
-    auto& renderp1 = registry_.get<RenderComponent>(player1);
-    renderp1.mesh = GetAssetID(Mesh::GetPrimitiveName(Mesh::Primitive::Sphere));
-    renderp1.color = { 0.f, 0.5f, 0.2f, 1.f };
-    auto& stencilP1 = registry_.emplace<StencilComponent>(player1);
-    stencilP1.writeMask = 1 << 0;
-    stencilP1.ref = 1 << 0;
-
-    auto& channelp1 = registry_.get<PlayerControlledComponent>(player1);
-    channelp1.playerIdx = 1;
-    registry_.emplace<WaveCollisionComponent>(player1);
-    entt::entity colObj1 = registry_.get<HierarchyComponent>(player1).children[0];
-    auto& colp1 = registry_.get<ColliderComponent>(colObj1);
-    colp1.layer = CollisionLayer::Wave2;
-
-    // entt::entity box = Prefab::CreateWorldObject(registry_, true, false, true, "Box");
-    // auto& trfBox = registry_.get<TransformComponent>(box);
-    // trfBox.SetPosition(-0.5, -2.425, -0.1);
-
+    //// 파동 풀
     WavePool::EmplaceInContext(registry_);
+    engine_.SetRollbackComponent<WavePool>();
 
-    // Ground
-    entt::entity ground = Prefab::CreateGround(registry_);
-    auto& trfGnd = registry_.get<TransformComponent>(ground);
-    trfGnd.SetPosition(0, -3, 0);
-    trfGnd.SetScale(20, 0.1, 20);
-    auto& renderGnd = registry_.get<RenderComponent>(ground);
-    //renderGnd.color = { 0.639f, 0.8f, 0.639f, 1.f };
-    renderGnd.color = { 0.710f, 0.839f, 0.573f, 1.f };
-    auto& stencilGnd = registry_.emplace<StencilComponent>(ground);
-    stencilGnd.writeMask = 1 << 0;
-    stencilGnd.ref = 1 << 0;
-
-
-    engine_.collisionLayerMtx_.SetCollisionLayer(CollisionLayer::Wave1, CollisionLayer::Wave2, true);
-
-
-    auto& eventDispatcher = EventDispatcher::Simulation();
-    eventDispatcher.Connect<TriggerEnterEvent, &OnTriggerEnter>();
-//    eventDispatcher.Connect<TriggerExitEvent, &OnTriggerExit>();
-    eventDispatcher.Connect<WaveCollisionEvent, &OnWaveCollision>();
-    eventDispatcher.Connect<LandingEvent, &GameState::MakeWaveJump>(*this);
-
-    engine_.SetLobbyFactory([](Engine& e) { return std::make_unique<LobbyState>(e); });
-    auto btn = UIPrefab::CreateButton(registry_, "Exit", { 80.f, 40.f }, {770.f, 400.f});
-    auto& mouseEvt = registry_.get<MouseEventComponent>(btn);
-
-    mouseEvt.onClick =
-        [this](const MouseClickEvent& e)
-        {
-            engine_.Network().LeaveMatch();
-            if(engine_.GetNetMode() == NetMode::NM_Alone)
-                engine_.SetNextState(std::make_unique<LobbyState>(engine_));
-        };
+    //// 랜딩 이벤트와 파동 생성 연결
+    EventDispatcher::Simulation().Connect<LandingEvent, &GameState::OnLandingEvent>(*this);
 }
 
-void GameState::Update()
-{
-}
+void GameState::Update() {}
 
 void GameState::Exit()
-{}
-
-void GameState::OnTriggerEnter(const tomato::TriggerEnterEvent& event) {
-    entt::entity a = GetRootEntity(event.reg, event.a);
-    entt::entity b = GetRootEntity(event.reg, event.b);
-
-    if (event.reg->all_of<WaveColliderTag>(b))
-        EventDispatcher::Simulation().Enqueue(WaveCollisionEvent{a, event.reg});
-    else if (event.reg->all_of<WaveColliderTag>(a))
-        EventDispatcher::Simulation().Enqueue(WaveCollisionEvent{b, event.reg});
-
-    entt::entity root1 = GetRootEntity(event.reg, event.a);
-    entt::entity root2 = GetRootEntity(event.reg, event.b);
-
-//    {
-//        auto* testComp = event.reg->try_get<WaveCollisionComponent>(root1);
-//        if (testComp && event.reg->all_of<WaveColliderTag>(root2))
-//        {
-//            if (auto* render = event.reg->try_get<RenderComponent>(root1))
-//            {
-//                if (!testComp->color.has_value())
-//                    testComp->color = render->color;
-//                render->color = WaveCollisionComponent::COLLISION_COLOR;
-//            }
-//        }
-//    }
-//
-//    {
-//        auto* testComp = event.reg->try_get<WaveCollisionComponent>(root2);
-//        if (testComp && event.reg->all_of<WaveColliderTag>(root1))
-//        {
-//            if (auto* render = event.reg->try_get<RenderComponent>(root2))
-//            {
-//                if (!testComp->color.has_value())
-//                    testComp->color = render->color;
-//                render->color = WaveCollisionComponent::COLLISION_COLOR;
-//            }
-//        }
-//    }
+{
+    EventDispatcher::Simulation().Disconnect<LandingEvent, &GameState::OnLandingEvent>(*this);
 }
 
-void GameState::OnTriggerExit(const tomato::TriggerExitEvent& event)
+void GameState::CreateDefaultEntities()
 {
-    entt::entity root = GetRootEntity(event.reg, event.a);
-    if (auto* testComp = event.reg->try_get<WaveCollisionComponent>(root))
+    //// Ground
+    const entt::entity gnd = Prefab::CreateGround(registry_);
+    auto& trfGnd = registry_.get<TransformComponent>(gnd);
+    trfGnd.SetPosition(0, -3, 0);
+    trfGnd.SetScale(20, 0.1, 20);
+    registry_.get<RenderComponent>(gnd).color = {0.3f, 0.3f, 0.3f, 1.f};
+
+    auto& stencil = registry_.emplace<StencilComponent>(gnd);
+    stencil.func = GL_ALWAYS;
+    stencil.writeMask = 1 << 0;
+    stencil.ref = 1 << 0;
+}
+
+entt::entity GameState::CreatePlayerCharacter(PlayerId id)
+{
+    if (id >= std::size(PLAYER_SPAWN_SETTINGS))
     {
-        if (auto* render = event.reg->try_get<RenderComponent>(root))
-        {
-            if (testComp->color.has_value())
-                render->color = testComp->color.value();
-        }
+        TMT_WARN << "No spawn setting for player " << static_cast<int>(id);
+        return entt::null;
     }
 
-    root = GetRootEntity(event.reg, event.b);
-    if (auto* testComp = event.reg->try_get<WaveCollisionComponent>(root))
-    {
-        if (auto* render = event.reg->try_get<RenderComponent>(root))
-        {
-            if (testComp->color.has_value())
-                render->color = testComp->color.value();
-        }
-    }
+    const PlayerSpawnSetting& spawnSet = PLAYER_SPAWN_SETTINGS[id];
+
+    const entt::entity player = Prefab::CreateCharacter(registry_, true, "Player " + std::to_string(id));
+    registry_.get<TransformComponent>(player).SetPosition(spawnSet.position);
+    registry_.get<RenderComponent>(player).color = spawnSet.color;
+    registry_.get<PlayerControlledComponent>(player).playerIdx = id;
+
+    EmplaceComponentHierarchy<NoSaveTag>(registry_, player);
+    auto& stencil = registry_.emplace<StencilComponent>(player);
+    stencil.func = GL_ALWAYS;
+    stencil.writeMask = 1 << 0;
+    stencil.ref = 1 << 0;
+
+    return player;
 }
 
-void GameState::OnWaveCollision(const WaveCollisionEvent& event)
-{
-    std::cout << "wave collision\n";
-}
-
-void GameState::MakeWaveJump(const LandingEvent& event)
+void GameState::OnLandingEvent(const LandingEvent& event)
 {
     if (event.isLandedOnCharacter)
         return;
 
     if (event.remainingJumpCount == 0)
     {
-        auto playerPos = registry_.get<TransformComponent>(event.e).GetLocalPosition();
-        registry_.ctx().get<WavePool>()
-        .Acquire(registry_, event.e, glm::vec3(event.position.x, -2.9, event.position.z), 0.025f, 30.f);
+        auto& playerTrf = registry_.get<TransformComponent>(event.e);
+        auto playerFeet = playerTrf.GetWorldPosition();
+        playerFeet.y -= playerTrf.GetWorldScale().y * 0.5;
+        registry_.ctx().get<WavePool>().Acquire(registry_, event.e, playerFeet);
     }
 }

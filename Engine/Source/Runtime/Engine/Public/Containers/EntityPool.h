@@ -5,6 +5,7 @@
 #include "ECS/Components/ActiveTag.h"
 #include "ECS/Components/EditorTag.h"
 #include "ECS/Components/Rollback.h"
+#include "ECS/Components/Visibility.h"
 #include "Utils/PassKey.h"
 #include "Utils/Logger.h"
 #include "Prefab/Prefab.h"
@@ -49,11 +50,12 @@ namespace tomato
 	/**
 	 * @brief Fixed-size, rollback-ready entity pool.
 	 *
-	 * @warning 롤백은 해당 풀의 SnapshotTimeline을 등록해야 가능하다.
+	 * @warning 롤백은 EmplaceInContext를 호출하여 레지스트리의 컨텍스트로 등록 후,
+	 * Engine::SetRollbackComponent<EntityPool<T>>를 호출하여 SnapshotTimeline을 생성해야 가능하다.
 	 *
 	 * @tparam Traits 엔티티의 구성과 초기화 방식을 정의하는 타입. 아래의 static 멤버를 제공해야 한다.
 	 * 엔티티는 Prefab::CreateBaseEntity를 호출하여 생성한다.@n
-	 * NoSaveTag는 풀에서 부착하며, ActiveTag는 풀에서 관리한다.@n
+	 * NoSaveTag는 풀에서 부착하며, ActiveTag와 VisibilityComponent는 풀에서 관리한다.@n
 	 * 필수:
 	 * @code
 	 * static constexpr uint32_t N;
@@ -143,6 +145,8 @@ namespace tomato
 
 		const entt::entity entity = entries_[idx].entity;
 		registry.emplace<ActiveTag>(entity);
+
+		registry.get<VisibilityComponent>(entity).visible = true;
 		Traits::Reset(registry, entity, std::forward<Args>(args)...);
 
 		return entity;
