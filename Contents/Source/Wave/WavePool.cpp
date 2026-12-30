@@ -45,4 +45,8 @@ void WavePoolTraits::Reset(entt::registry& registry, const entt::entity e,
     auto& transform = registry.get<TransformComponent>(e);
     transform.SetPosition(pos + glm::vec3{0, waveComp.height * 0.5f, 0});
     transform.SetScale(waveComp.startRadius * 2, waveComp.height, waveComp.startRadius * 2);
+
+    glm::vec3 color = registry.get<RenderComponent>(owner).color;
+    registry.get<RenderComponent>(e).color = glm::vec4{color, 1};
+    registry.get<LightComponent>(e).color = color;
 }
