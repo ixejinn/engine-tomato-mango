@@ -49,7 +49,8 @@ void GameState::Init()
     renderp0.mesh = GetAssetID(Mesh::GetPrimitiveName(Mesh::Primitive::Sphere));
     renderp0.color = { 0.f, 1.f, 1.f, 1.f };
     auto& stencilP0 = registry_.emplace<StencilComponent>(player);
-    stencilP0.writeRef = 1 << 0;
+    stencilP0.writeMask = 1 << 0;
+    stencilP0.ref = 1 << 0;
 
     auto& channelp = registry_.get<PlayerControlledComponent>(player);
     channelp.playerIdx = 0;
@@ -68,7 +69,8 @@ void GameState::Init()
     renderp1.mesh = GetAssetID(Mesh::GetPrimitiveName(Mesh::Primitive::Sphere));
     renderp1.color = { 0.f, 0.5f, 0.2f, 1.f };
     auto& stencilP1 = registry_.emplace<StencilComponent>(player1);
-    stencilP1.writeRef = 1 << 0;
+    stencilP1.writeMask = 1 << 0;
+    stencilP1.ref = 1 << 0;
 
     auto& channelp1 = registry_.get<PlayerControlledComponent>(player1);
     channelp1.playerIdx = 1;
@@ -92,7 +94,8 @@ void GameState::Init()
     //renderGnd.color = { 0.639f, 0.8f, 0.639f, 1.f };
     renderGnd.color = { 0.710f, 0.839f, 0.573f, 1.f };
     auto& stencilGnd = registry_.emplace<StencilComponent>(ground);
-    stencilGnd.writeRef = 1 << 0;
+    stencilGnd.writeMask = 1 << 0;
+    stencilGnd.ref = 1 << 0;
 
 
     engine_.collisionLayerMtx_.SetCollisionLayer(CollisionLayer::Wave1, CollisionLayer::Wave2, true);

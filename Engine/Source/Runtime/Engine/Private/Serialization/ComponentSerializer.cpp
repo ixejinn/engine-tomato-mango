@@ -137,15 +137,15 @@ namespace tomato::Serialization
 	void Save(json& data, entt::registry&, const StencilComponent& stencil)
 	{
 		data["func"] = stencil.func;
-		data["writeRef"] = stencil.writeRef;
-		data["readRef"] = stencil.readRef;
+		data["writeRef"] = stencil.writeMask;
+		data["readRef"] = stencil.readMask;
 	}
 
 	void Load(const json& data, entt::registry&, StencilComponent& stencil)
 	{
 		stencil.func = data.value("func", GL_ALWAYS);
-		stencil.writeRef = data.value("writeRef", 0);
-		stencil.readRef = data.value("readRef", 0);
+		stencil.writeMask = data.value("writeRef", 0);
+		stencil.readMask = data.value("readRef", 0);
 	}
 
 	// Target.h

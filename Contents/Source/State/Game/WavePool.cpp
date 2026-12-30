@@ -30,9 +30,9 @@ void WavePoolTraits::Assemble(entt::registry& registry_, entt::entity wave)
     render.color.a = 0.8f;
 
     auto& stencil = registry_.emplace<StencilComponent>(wave);
-    stencil.func = GL_NOTEQUAL;
-    stencil.readRef = 1 << 0;
-    stencil.readRef = 1 << 0;
+    stencil.func = GL_EQUAL;
+    stencil.readMask = 1 << 0;
+    stencil.ref = 1 << 0;
 
     auto& waveCmp = registry_.emplace<WaveComponent>(wave);
 }

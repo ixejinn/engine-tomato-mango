@@ -90,9 +90,9 @@ namespace tomato
                     {
                         state.stencil.enabled = true;
                         state.stencil.func = stencil->func;
-                        state.stencil.ref = stencil->writeRef;
-                        state.stencil.readMask = stencil->readRef;
-                        state.stencil.writeMask = stencil->writeRef;
+                        state.stencil.ref = stencil->ref;
+                        state.stencil.readMask = stencil->readMask;
+                        state.stencil.writeMask = stencil->writeMask;
                         state.stencil.dppass = GL_REPLACE;
                     }
 
@@ -149,10 +149,10 @@ namespace tomato
                     if (auto* stencil = registry.try_get<StencilComponent>(drawItem.entity))
                     {
                         state.stencil.enabled = true;
-                        state.stencil.func = GL_NOTEQUAL;
-                        state.stencil.ref = stencil->writeRef;
-                        state.stencil.readMask = stencil->readRef;
-                        state.stencil.writeMask = stencil->writeRef;
+                        state.stencil.func = stencil->func;
+                        state.stencil.ref = stencil->ref;
+                        state.stencil.readMask = stencil->readMask;
+                        state.stencil.writeMask = stencil->writeMask;
                         state.stencil.dppass = GL_REPLACE;
                     }
 
