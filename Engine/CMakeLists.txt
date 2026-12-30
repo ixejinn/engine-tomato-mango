@@ -259,7 +259,12 @@ set(ENGINE_HEADERS
 		Source/Runtime/Engine/Public/ECS/Components/BlobShadow.h
 		Source/Runtime/Engine/Public/ECS/Systems/BlobShadowSystem.h
         Source/Runtime/Engine/Public/ECS/Components/InputField.h
- )
+		Source/Runtime/Engine/Public/ECS/Components/Light.h
+		Source/Runtime/Engine/Public/ECS/Systems/LightSystem.h
+		Source/Runtime/Engine/Public/Render/ShaderFeature.h
+		Source/Runtime/Engine/Public/Render/BlendMode.h
+		Source/Runtime/Engine/Public/Render/LightType.h
+)
 
 
 set(ENGINE_SOURCES
@@ -371,6 +376,7 @@ set(ENGINE_SOURCES
 		Source/Runtime/Engine/Private/Render/UniformBuffer.cpp
 		Source/Runtime/Engine/Private/Engine/RunModeManager.cpp
 		Source/Runtime/Engine/Private/ECS/Systems/BlobShadowSystem.cpp
+		Source/Runtime/Engine/Private/ECS/Systems/LightSystem.cpp
 )
 
 add_library(engine STATIC
@@ -427,10 +433,10 @@ target_link_libraries(engine
         ws2_32      # Winsock API
 )
 
-add_custom_command(TARGET engine POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_CURRENT_LIST_DIR}/Resources
-        $<TARGET_FILE_DIR:contents>/Resources/Engine
+add_custom_target(copy_engine_resources ALL
+		COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+		${CMAKE_CURRENT_LIST_DIR}/Resources
+		$<TARGET_FILE_DIR:contents>/Resources/Engine
 )
 
 target_compile_definitions(engine PRIVATE

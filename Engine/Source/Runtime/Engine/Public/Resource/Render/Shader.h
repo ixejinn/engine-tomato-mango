@@ -5,26 +5,25 @@
 #include <glm/fwd.hpp>
 #include <glad/glad.h>
 #include "Render/SortIndex.h"
+#include "Render/ShaderFeature.h"
 
 namespace tomato
 {
     class Shader : public SortIndexed<Shader>
     {
     public:
-        constexpr static auto PrimitiveName = "Shader::Primitive";
+        constexpr static auto PrimitiveName      = "Shader::Primitive";
+        constexpr static auto PrimitiveUnlitName = "Shader::Primitive::Unlit";
 
     private:
-        Shader();
-        Shader(const char* vsName, const char* fsName);
-        Shader(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath);
+        Shader(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath,
+            ShaderFeature vsFeats = ShaderFeature::None, ShaderFeature fsFeats = ShaderFeature::None);
 
     public:
         ~Shader();
 
         static void Cleanup() {}
         static void Create();
-        static void Create(const char* vsName, const char* fsName);
-        static void Create(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath);
 
         GLuint GetHandle() const { return programID_; }
         void Use() const;
@@ -42,16 +41,9 @@ namespace tomato
         void SetUniformMat4(const char* name, glm::mat4 value) const;
 
     private:
-        enum Type
-        {
-            Vertex,
-            Fragment,
-            Program
-        };
-
-        static void CheckCompileErrors(GLuint shader, Type type);
-
-        void ReadShaderSourceFile(const char* vsName, const char* fsName);
+        void Load(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath);
+        void Load(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath,
+            ShaderFeature vsFeats = ShaderFeature::None, ShaderFeature fsFeats = ShaderFeature::None);
 
         GLuint programID_{0};
     };

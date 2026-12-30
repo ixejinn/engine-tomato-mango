@@ -7,6 +7,7 @@
 #include "ECS/Forward/SystemFrameworkFwd.h"
 #include "ECS/Forward/TransformDirtyFwd.h"
 #include "ECS/Forward/UIDirtyFwd.h"
+#include "Render/ShaderFeature.h"
 #include "Serialization/ComponentInfo.h"
 
 namespace tomato {
@@ -23,6 +24,8 @@ namespace tomato {
     template<> struct is_bitmask<UI::Dirty>  : std::true_type {};
 
     template<> struct is_bitmask<RunMode>           : std::true_type {};
+
+    template<> struct is_bitmask<ShaderFeature>     : std::true_type {};
 
     template<> struct is_bitmask<Serialization::ComponentFlags> : std::true_type {};
 }

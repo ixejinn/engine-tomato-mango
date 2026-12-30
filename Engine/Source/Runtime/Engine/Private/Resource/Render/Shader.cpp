@@ -1,22 +1,136 @@
-﻿#include <glm/glm.hpp>
-#include <fstream>
+﻿#include <fstream>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#include <algorithm>
+#include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include "Resource/Render/Shader.h"
 #include "Resource/AssetRegistry.h"
+#include "Resource/PathManager.h"
+#include "Utils/Bitmask/BitmaskOperators.h"
 #include "Utils/Logger.h"
 
-namespace tomato {
-    Shader::Shader() {
-        ReadShaderSourceFile("Resources/Engine/Shaders/shader.vs", "Resources/Engine/Shaders/shader.fs");
-    }
-
-    Shader::Shader(const char* vsName, const char* fsName)
+namespace
+{
+    /**
+     * 셰이더 파일을 읽고, #include "다른 파일" 줄은 "다른 파일"의 내용으로 치환한다.
+     * @param files 읽은 파일 목록 (목록의 인덱스를 에러 메시지에 표시하기 위함)
+     * @warning #include로 상호 참조하면 무한 루프 발생
+     * @warning #include할 파일 이름은 ""로 감쌀 것
+     */
+    std::string LoadSource(const std::filesystem::path& path, std::vector<std::filesystem::path>& files)
     {
-        ReadShaderSourceFile(vsName, fsName);
+        std::ifstream file(path);
+        if (!file)
+            throw std::runtime_error("Failed to open shader: " + path.string());
+
+        const std::string fileIndex = std::to_string(files.size()); // 현재 파일 번호
+        files.push_back(path);
+
+        std::string result, line;
+        int lineNumber = 0;
+        while (std::getline(file, line))
+        {
+            ++lineNumber;
+
+            if (line.starts_with("#include"))
+            {
+                const auto begin = line.find('"') + 1;  // 파일이름 첫글자
+                const auto end = line.find('"', begin);     // 파일이름의 닫는 따옴표
+
+                // #line (다음 줄의 줄 번호) (파일 번호)
+                result += "#line 1 " + std::to_string(files.size()) + "\n";                     // 다음 파일의 번호
+                // #include 할 파일 내용을 result에 붙여넣음
+                result += LoadSource(path.parent_path() / line.substr(begin, end - begin), files);
+
+                result += "#line " + std::to_string(lineNumber + 1) + " " + fileIndex + "\n";   // 내 파일 번호로 복귀
+            }
+            else
+                result += line + '\n';
+        }
+
+        return result;
     }
 
-    Shader::Shader(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath)
-        : Shader(vsPath.string().c_str(), fsPath.string().c_str()) {}
+    using tomato::ShaderFeature;
+    using tomato::ShaderFeatureMacros;
+
+    /// source의 #version 줄 바로 아래에 features에 해당하는 #define을 삽입한다.
+    void InsertFeatureDefines(std::string& source, const ShaderFeature features)
+    {
+        if (features == ShaderFeature::None)
+            return;
+
+        const auto versionPos = source.find("#version");
+        if (versionPos == std::string::npos)
+            throw std::runtime_error("Cannot insert shader feature defines: #version not found");
+
+        const auto lineEnd = source.find('\n', versionPos);
+        if (lineEnd == std::string::npos)
+            throw std::runtime_error("Cannot insert shader feature defines: no line after #version");
+
+        // source 처음부터 #version 직전까지 \n 개수를 세어 #version이 몇 번째 줄인지 찾음
+        const auto versionLine =
+            std::count(source.begin(), source.begin() + static_cast<std::ptrdiff_t>(versionPos), '\n') + 1;
+
+        std::string defines;
+        for (const auto& [feature, name] : ShaderFeatureMacros)
+        {
+            if (tomato::HasFlag(features, feature))
+                defines += std::string("#define ") + name + "\n";
+        }
+        defines += "#line " + std::to_string(versionLine + 1) + " 0\n"; // root 파일은 0
+
+        // #define 줄의 \n 바로 뒤에 삽입
+        source.insert(lineEnd + 1, defines);
+    }
+
+    /**
+     * 셰이더를 컴파일한다.
+     * @return 실패하면 예외를 던진다.
+     */
+    GLuint CompileShader(GLenum type, const std::filesystem::path& path, const ShaderFeature features)
+    {
+        std::vector<std::filesystem::path> files;
+        std::string source = LoadSource(path, files);
+        InsertFeatureDefines(source, features);
+
+        const char* src = source.c_str();
+
+        const GLuint shader = glCreateShader(type);
+        glShaderSource(shader, 1, &src, nullptr);
+        glCompileShader(shader);
+
+        GLint success = GL_FALSE;
+        glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+        if (!success)
+        {
+            GLint length = 0;
+            glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &length);
+            std::string log(length, '\0');
+            glGetShaderInfoLog(shader, length, nullptr, log.data());
+            glDeleteShader(shader);
+
+            std::string message = "Compile error: " + path.string() + "\n";
+            for (int i = 0; i < files.size(); ++i)
+                message += " " + std::to_string(i) + " = " + files[i].string() + "\n";
+
+            throw std::runtime_error(message + log);
+        }
+
+        return shader;
+    }
+}
+
+namespace tomato
+{
+    Shader::Shader(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath,
+        const ShaderFeature vsFeats, const ShaderFeature fsFeats)
+    {
+        Load(vsPath, fsPath, vsFeats, fsFeats);
+    }
 
     Shader::~Shader()
     {
@@ -26,31 +140,30 @@ namespace tomato {
 
     void Shader::Create()
     {
-        std::unique_ptr<Shader> shaderPtr{new Shader};
-        AssetRegistry<Shader>::GetInstance().Register(PrimitiveName, std::move(shaderPtr));
+        const auto add = [](const char* name, const std::string& file)
+        {
+            std::unique_ptr<Shader> shader{new Shader(
+                PathManager::RuntimeShader(file + ".vert"),
+                PathManager::RuntimeShader(file + ".frag"))};
+            AssetRegistry<Shader>::GetInstance().Register(name, std::move(shader));
+        };
 
-        std::unique_ptr<Shader> skyboxShaderPtr{ new Shader{"Resources/Engine/Shaders/skybox.vs", "Resources/Engine/Shaders/skybox.fs"} };
-        AssetRegistry<Shader>::GetInstance().Register("SkyboxShader", std::move(skyboxShaderPtr));
+        const auto add_options = [](const char* name, const std::string& vsFile, const std::string& fsFile, const ShaderFeature vsFeats, const ShaderFeature fsFeats)
+        {
+            std::unique_ptr<Shader> shader{new Shader(
+                PathManager::RuntimeShader(vsFile + ".vert"),
+                PathManager::RuntimeShader(fsFile + ".frag"),
+                vsFeats, fsFeats)};
+            AssetRegistry<Shader>::GetInstance().Register(name, std::move(shader));
+        };
 
-        std::unique_ptr<Shader> particleShaderPtr{ new Shader{"Resources/Engine/Shaders/billboarding.vs", "Resources/Engine/Shaders/billboarding.fs"} };
-        AssetRegistry<Shader>::GetInstance().Register("ParticleShader", std::move(particleShaderPtr));
-
-        std::unique_ptr<Shader> fShaderPtr{ new Shader{"Resources/Engine/Shaders/text.vs", "Resources/Engine/Shaders/text.fs"} };
-        AssetRegistry<Shader>::GetInstance().Register("FontShader", std::move(fShaderPtr));
-
-        std::unique_ptr<Shader> uiShaderPtr{ new Shader{"Resources/Engine/Shaders/ui.vs", "Resources/Engine/Shaders/ui.fs"} };
-        AssetRegistry<Shader>::GetInstance().Register("UIShader", std::move(uiShaderPtr));
-    }
-
-    void Shader::Create(const char* vsName, const char* fsName)
-    {
-        std::unique_ptr<Shader> ptr{new Shader(vsName, fsName)};
-        AssetRegistry<Shader>::GetInstance().Register(fsName, std::move(ptr));
-    }
-
-    void Shader::Create(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath)
-    {
-        Create(vsPath.string().c_str(), fsPath.string().c_str());
+        add(PrimitiveName, "shader");
+        add_options(PrimitiveUnlitName, "shader", "shader", ShaderFeature::None, ShaderFeature::Unlit);
+        add("SkyboxShader", "skybox");
+        // add("ParticleShader", "billboarding");
+        add_options("ParticleShader", "billboarding", "shader", ShaderFeature::None, ShaderFeature::Unlit);
+        add("FontShader", "text");
+        add("UIShader", "ui");
     }
 
     void Shader::Use() const
@@ -103,97 +216,42 @@ namespace tomato {
         glProgramUniformMatrix4fv(programID_, glGetUniformLocation(programID_, name), 1, GL_FALSE, glm::value_ptr(value));
     }
 
-    void Shader::CheckCompileErrors(const GLuint shader, const Type type)
+    void Shader::Load(const std::filesystem::path& vsPath, const std::filesystem::path& fsPath,
+        const ShaderFeature vsFeats, const ShaderFeature fsFeats)
     {
-        int success;
-        char infoLog[512];
-
-        switch (type)
-        {
-            case Vertex:
-            case Fragment:
-                glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
-                if (!success)
-                {
-                    glGetShaderInfoLog(shader, 512, nullptr, infoLog);
-                    TMT_ERR << (type == Vertex ? "Vertex" : "Fragment") << " shader compile error\n"
-                            << infoLog;
-                }
-                break;
-
-            case Program:
-                glGetProgramiv(shader, GL_LINK_STATUS, &success);
-                if (!success)
-                {
-                    glGetProgramInfoLog(shader, 512, nullptr, infoLog);
-                    TMT_ERR << "Program link error\n"
-                            << infoLog;
-                }
-                break;
-        }
-    }
-
-    void Shader::ReadShaderSourceFile(const char* vsName, const char* fsName)
-    {
-        // Read shader source file
-        // for vertex shader
-        std::ifstream vsFile;
-        std::string vsSrcStr;
-
-        // for fragment shader
-        std::ifstream fsFile;
-        std::string fsSrcStr;
-
-        vsFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
-        fsFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
+        GLuint vs = 0;
+        GLuint fs = 0;
 
         try
         {
-            // Open files
-            vsFile.open(vsName);
-            fsFile.open(fsName);
+            vs = CompileShader(GL_VERTEX_SHADER, vsPath, vsFeats);
+            fs = CompileShader(GL_FRAGMENT_SHADER, fsPath, fsFeats);
 
-            // Read file's buffer contents into stream
-            std::stringstream vsSs, fsSs;
-            vsSs << vsFile.rdbuf();
-            fsSs << fsFile.rdbuf();
+            // link shaders
+            programID_ = glCreateProgram();
+            glAttachShader(programID_, vs);
+            glAttachShader(programID_, fs);
+            glLinkProgram(programID_);
 
-            // Close file handlers
-            vsFile.close();
-            fsFile.close();
+            GLint success = GL_FALSE;
+            glGetProgramiv(programID_, GL_LINK_STATUS, &success);
+            if (!success)
+            {
+                GLint length = 0;
+                glGetProgramiv(programID_, GL_INFO_LOG_LENGTH, &length);    // 에러 메시지 길이
+                std::string log(length, '\0');  // \0으로 length 만큼 채운 빈 문자열 생성
+                glGetProgramInfoLog(programID_, length, nullptr, log.data());
 
-            // Convert stream into string
-            vsSrcStr = vsSs.str();
-            fsSrcStr = fsSs.str();
+                throw std::runtime_error("Link error: " + vsPath.string() + " " + fsPath.string() + "\n" + log);
+            }
         }
-        catch (std::ifstream::failure& e)
+        catch (const std::exception& e)
         {
-            TMT_ERR << "Failed to open file or read error: " << e.what();
-            return;
+            TMT_ERR << e.what();
+
+            glDeleteProgram(programID_);
+            programID_ = 0;
         }
-
-        const char* vsSrc = vsSrcStr.c_str();
-        const char* fsSrc = fsSrcStr.c_str();
-
-        // Compile shaders
-        // vertex shader
-        GLuint vs = glCreateShader(GL_VERTEX_SHADER);
-        glShaderSource(vs, 1, &vsSrc, nullptr);
-        glCompileShader(vs);
-        CheckCompileErrors(vs, Vertex);
-
-        // fragment shader
-        GLuint fs = glCreateShader(GL_FRAGMENT_SHADER);
-        glShaderSource(fs, 1, &fsSrc, nullptr);
-        glCompileShader(fs);
-        CheckCompileErrors(fs, Fragment);
-
-        // link shaders
-        programID_ = glCreateProgram();
-        glAttachShader(programID_, vs);
-        glAttachShader(programID_, fs);
-        glLinkProgram(programID_);
-        CheckCompileErrors(programID_, Program);
 
         // Delete the shaders as they're linked into our program now and no longer necessary
         glDeleteShader(vs);

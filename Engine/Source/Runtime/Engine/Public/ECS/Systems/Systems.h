@@ -10,6 +10,7 @@
 #include "ECS/Systems/FrictionSystem.h"
 #include "ECS/Systems/GravitySystem.h"
 #include "ECS/Systems/IntegrationSystem.h"
+#include "ECS/Systems/LightSystem.h"
 #include "ECS/Systems/ParticleRenderSystem.h"
 #include "ECS/Systems/ParticleSimulationSystem.h"
 #include "ECS/Systems/PlayerCameraSystem.h"

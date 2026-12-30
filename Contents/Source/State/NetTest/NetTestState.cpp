@@ -105,9 +105,10 @@ entt::entity NetTestState::CreatePlayerCharacter(const PlayerId id)
 
     EmplaceHierarchyNoSaveTag(registry_, player);
 
-    auto name = engine_.Network().GetPeers()[id].name;
-    const entt::entity nameLabel = UIPrefab::CreateText(registry_, UIPrefab::GetCanvas(registry_, RenderMode::World), {0.f, 0.f}, name, {1.0f, 1.0f, 0.f, 1.f}, 0.5f);
-    registry_.emplace<TargetComponent>(nameLabel, TargetType::Object, TargetMotion::Chase, player, glm::vec3{ 0 }, glm::vec3{ 0, 1.f, 0 });
+    // 네트워크 피어 없으면 터짐
+    // auto name = engine_.Network().GetPeers()[id].name;
+    // const entt::entity nameLabel = UIPrefab::CreateText(registry_, UIPrefab::GetCanvas(registry_, RenderMode::World), {0.f, 0.f}, name, {1.0f, 1.0f, 0.f, 1.f}, 0.5f);
+    // registry_.emplace<TargetComponent>(nameLabel, TargetType::Object, TargetMotion::Chase, player, glm::vec3{ 0 }, glm::vec3{ 0, 1.f, 0 });
 
     return player;
 }

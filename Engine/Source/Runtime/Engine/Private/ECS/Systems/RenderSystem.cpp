@@ -59,7 +59,7 @@ namespace tomato
             .viewProj   = camera->viewProjMat,
             .view       = camera->view,
             .projection = camera->projection,
-            .lightPos   = glm::vec4(0, 10, 0, 1)
+            .lightDir   = glm::normalize(glm::vec4(0, 1, 0, 0))
         };
         viewUBO_.Update(viewData);
         viewUBO_.Bind();    // ViewGizmoRenderSystem에서 같은 바인딩 포인트를 기즈모 전용 버퍼로 바꾸기 때문에 다시 연결해야 함
@@ -137,11 +137,14 @@ namespace tomato
                 }
                     break;
 
-                case RenderPass::Transparent:
+                case RenderPass::Transparent:   // 반투명 ~ 투명, 발광
                 {
                     PipelineState state{PipelinePresets::Transparent};
                     if (render.doubleSided)
                         state.raster.cullEnabled = false;
+
+                    const BlendMode blendMode = (render.blendMode == BlendMode::Opaque) ? BlendMode::Translucent : render.blendMode;
+                    state.blend = GetBlendState(blendMode);
 
                     if (auto* stencil = registry.try_get<StencilComponent>(drawItem.entity))
                     {
@@ -211,20 +214,22 @@ namespace tomato
 
             // TODO: frustum culling
 
-            if (render.color.a < 1.f)
-                render.priority = RenderPriority::Transparent;
+            RenderPriority priority = render.priority;
+            if ((render.blendMode != BlendMode::Opaque || render.color.a < 1) && // 블렌드 모드가 필요
+                render.priority < RenderPriority::Transparent)                   // 블렌드 모드가 필요한데, Transparent보다 작은 경우
+                priority = RenderPriority::Transparent;
 
-            if (render.priority == RenderPriority::Transparent)
+            if (priority == RenderPriority::Transparent)
                 drawList_.emplace_back(
                         GetTransparentSortKey(
-                                render.priority,
+                                priority,
                                 glm::length2(trf.GetWorldPosition() - posCam),
                                 shader->GetSortIndex()),
                         e);
             else
                 drawList_.emplace_back(
                         GetOpaqueSortKey(
-                                render.priority,
+                                priority,
                                 shader->GetSortIndex(),
                                 texture->GetSortIndex(),
                                 mesh->GetSortIndex()),

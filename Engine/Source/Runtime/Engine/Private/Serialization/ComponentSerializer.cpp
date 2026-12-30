@@ -119,6 +119,7 @@ namespace tomato::Serialization
 		data["shader"] = render.shader;
 		data["texture"] = render.texture;
 		data["priority"] = render.priority;
+		data["blendMode"] = render.blendMode;
 		data["doubleSided"] = render.doubleSided;
 	}
 
@@ -129,6 +130,7 @@ namespace tomato::Serialization
 		render.shader = data.at("shader").get<AssetID>();
 		render.texture = data.at("texture").get<AssetID>();
 		render.priority = data.at("priority").get<RenderPriority>();
+		render.blendMode = data.value("blendMode", BlendMode::Opaque);
 		render.doubleSided = data.value("doubleSided", false);
 	}
 
