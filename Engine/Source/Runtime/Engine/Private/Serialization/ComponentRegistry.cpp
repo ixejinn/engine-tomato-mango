@@ -1,27 +1,7 @@
-﻿#include "Serialization/ComponentRegistry.h"
+#include "Serialization/ComponentRegistry.h"
 
-#include "ECS/Components/ActiveTag.h"
-#include "ECS/Components/Visibility.h"
-#include "ECS/Components/Camera.h"
-#include "ECS/Components/Transform.h"
-#include "ECS/Components/Movement.h"
-#include "ECS/Components/Velocity.h"
-#include "ECS/Components/Collision.h"
-#include "ECS/Components/PhysicsBody.h"
-#include "ECS/Components/Render.h"
-#include "ECS/Components/UI.h"
-#include "ECS/Components/UIEvents.h"
-#include "ECS/Components/Text.h"
-#include "ECS/Components/Target.h"
-#include "ECS/Components/Hierarchy.h"
-#include "ECS/Components/InputField.h"
-#include "ECS/Components/Character.h"
-#include "ECS/Components/Particle.h"
-#include "ECS/Components/EditorTag.h"
-#include "ECS/Components/Rollback.h"
-#include "ECS/Components/BlobShadow.h"
-#include "ECS/Components/Light.h"
-
+#include "ECS/Components/Components.h"
+#include "ECS/Components/DirectionalLight.h"
 #include "Utils/BitmaskOperators.h"
 
 namespace tomato::Serialization
@@ -67,6 +47,7 @@ namespace tomato::Serialization
 		RegisterComponent<ParticleSimulationComponent>("Particle Render", ComponentCategory::Particle, ComponentFlags::Hidden);
 		RegisterComponent<BlobShadowComponent>("Blob Shadow", ComponentCategory::Common);
 		RegisterComponent<LightComponent>("Light", ComponentCategory::Common);
+		RegisterComponent<DirectionalLightComponent>("Directional Light", ComponentCategory::Common, ComponentFlags::Essential);
 
 		//Tag
 		RegisterComponent<ActiveTag>("TagActive", ComponentCategory::Tag, ComponentFlags::Hidden);
@@ -103,6 +84,7 @@ namespace tomato::Serialization
 		RegisterInspector<ParticleEmitterComponent>("Particle Effect", DrawParticleInspector);
 		RegisterInspector<BlobShadowComponent>("Blob Shadow", DrawBlobShadowInspector);
 		RegisterInspector<LightComponent>("Light", DrawLightInspector);
+		RegisterInspector<DirectionalLightComponent>("Directional Light", DrawDirectionalLightInspector);
 	}
 
 	const ComponentInfo* ComponentRegistry::FindComponentInfo(const std::string& name) const

@@ -24,6 +24,7 @@ namespace tomato
 	struct EditorHiddenTag;
 	struct NonSelectableTag;
 	struct NoSaveTag;
+	struct EssentialTag;
 
 	// Hierarchy.h
 	struct RootEntityTag;
@@ -34,6 +35,7 @@ namespace tomato
 
 	// Light.h
 	struct LightComponent;
+	struct DirectionalLightComponent;
 
 	// Movement.h
 	struct PlayerControlledComponent;

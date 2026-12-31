@@ -1,7 +1,8 @@
-﻿#include <entt/entt.hpp>
+#include <entt/entt.hpp>
 #include "Prefab/Prefab.h"
 #include "GameObject/Character/CharacterConfig.h"
 #include "ECS/Components/Components.h"
+#include "ECS/Components/DirectionalLight.h" //private
 #include "ECS/Components/Gizmo.h"
 #include "ECS/Entity/Hierarchy.h"
 #include "ECS/Entity/Entity.h"
@@ -252,5 +253,14 @@ namespace tomato::Prefab
         registry.get<TransformComponent>(center).SetScale(0.1f, 0.1f, 0.1f);
 
         return center;
+    }
+
+    entt::entity CreateDirectionalLight(entt::registry& registry)
+    {
+        const entt::entity obj = CreateBaseEntity(registry, true, true, "Directional Light");
+        registry.emplace<DirectionalLightComponent>(obj);
+        registry.emplace<EssentialTag>(obj);
+
+        return obj;
     }
 }

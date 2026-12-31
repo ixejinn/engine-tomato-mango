@@ -31,10 +31,10 @@ namespace tomato
 	bool DrawParticleInspector(EditorContext&, entt::registry&, ParticleEmitterComponent&);
 	bool DrawBlobShadowInspector(EditorContext&, entt::registry&, BlobShadowComponent&);
 	bool DrawLightInspector(EditorContext&, entt::registry&, LightComponent&);
+	bool DrawDirectionalLightInspector(EditorContext&, entt::registry&, DirectionalLightComponent&);
 	
 	std::filesystem::path DrawLoadResourceButton(const char* title, const char* filter, const std::filesystem::path& initDir);
 	bool DrawVec3Control(const char* label, float* vec, float min = 0.f, float max = 0.f, int flags = 0);
 }
-
 
 #endif // MANGO_INSPECTORDRAW_H

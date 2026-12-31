@@ -331,14 +331,17 @@ namespace tomato
 	void HierarchyPanel::ShowMoreButton(EditorContext& editorCtx)
 	{
 		int t_entitynum = (int)editorCtx.selectedEntity;
-
+		
 		auto& reg = editorCtx.currentState->GetRegistry();
-		if (ImGui::MenuItem("Delete"))
+		if(!reg.all_of<EssentialTag>(editorCtx.selectedEntity))
 		{
-//			DestroyHierarchySubtree(reg, editorCtx.selectedEntity);
-            reg.emplace<PendingDestroyComponent>(editorCtx.selectedEntity, editorCtx.tick);
-			editorCtx.selectedEntity = entt::null;
-			editorCtx.sceneDirty = true;
+			if (ImGui::MenuItem("Delete"))
+			{
+				//DestroyHierarchySubtree(reg, editorCtx.selectedEntity);
+				reg.emplace<PendingDestroyComponent>(editorCtx.selectedEntity, editorCtx.tick);
+				editorCtx.selectedEntity = entt::null;
+				editorCtx.sceneDirty = true;
+			}
 		}
 
 		ImGui::Separator();
