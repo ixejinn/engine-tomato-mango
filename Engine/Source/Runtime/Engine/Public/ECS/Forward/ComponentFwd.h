@@ -1,10 +1,13 @@
-﻿#ifndef MANGO_COMPONENTFWD_H
+#ifndef MANGO_COMPONENTFWD_H
 #define MANGO_COMPONENTFWD_H
 
 namespace tomato
 {
 	// ActiveTag.h
 	struct ActiveTag;
+
+	// BlobShadow.h
+	struct BlobShadowComponent;
 
 	// Camera.h
 	struct CameraComponent;
@@ -25,6 +28,12 @@ namespace tomato
 	// Hierarchy.h
 	struct RootEntityTag;
 	struct HierarchyComponent;
+
+	// InputField.h
+	struct InputFieldComponent;
+
+	// Light.h
+	struct LightComponent;
 
 	// Movement.h
 	struct PlayerControlledComponent;

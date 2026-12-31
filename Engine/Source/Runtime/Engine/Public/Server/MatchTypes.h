@@ -15,7 +15,7 @@ namespace tomato
 	namespace MatchConstants
 	{
 		// inline constexpr uint8_t		MAX_MATCH_PLAYER = 3;  Engine/GameplayConfig.h의 MaxMatchPlayers 사용하도록 수정
-		inline constexpr float			MatchWaitTime      = 20.0f;
+		inline constexpr float			MatchWaitTime      = 10.0f;
 		inline constexpr float			ConnectTimeoutSec  = 10.0f;
 		inline constexpr float			TickSyncTimeoutSec = 3.0f;
 		inline constexpr ServerTimeMs	StartServerTime    = 10000;

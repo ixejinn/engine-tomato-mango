@@ -1,4 +1,4 @@
-﻿#include "InspectorDraw.h"
+#include "InspectorDraw.h"
 
 #include <entt/entt.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -343,6 +343,13 @@ namespace tomato
 		return changed;
 	}
 
+	bool DrawStencilInspector(EditorContext& eCtx, entt::registry& reg, StencilComponent& stencil)
+	{
+		bool changed = false;
+
+		return changed;
+	}
+
 	bool DrawHierarchyInspector(EditorContext& eCtx, entt::registry& reg, HierarchyComponent& hier)
 	{
 		ImGui::SeparatorText("root");
@@ -359,6 +366,13 @@ namespace tomato
 			ImGui::Text(std::to_string(entt::to_integral(child)).c_str());
 
 		return true;
+	}
+
+	bool DrawInputFieldInspector(EditorContext& eCtx, entt::registry& reg, InputFieldComponent& inputField)
+	{
+		bool changed = false;
+
+		return changed;
 	}
 
 	bool DrawUIInspector(EditorContext& eCtx, entt::registry& reg, UIComponent& ui)
@@ -1042,6 +1056,69 @@ namespace tomato
 		ImGui::NewLine();
 		return changed;
 	}
+
+	bool DrawBlobShadowInspector(EditorContext& eCtx, entt::registry& reg, BlobShadowComponent& shadow)
+	{
+		bool changed = false;
+
+		ImGui::SeparatorText("Radius Scale");
+		if (ImGui::DragFloat("##radiusScale", &shadow.radiusScale, 0.01f, 0.f, 2.f, "%.3f"))
+			changed = true;
+
+		ImGui::NewLine();
+
+		return changed;
+	}
+
+	bool DrawLightInspector(EditorContext& eCtx, entt::registry& reg, LightComponent& light)
+	{
+		bool changed = false;
+
+		ImGui::SeparatorText("Type");
+		const char* typePreview = LightTypeMetas[(uint8_t)light.type].name;
+		if (ImGui::BeginCombo("##lightType", typePreview))
+		{
+			for (const auto& info : LightTypeMetas)
+			{
+				if (ImGui::Selectable(info.name, light.type == info.type))
+				{
+					light.type = info.type;
+					changed = true;
+				}
+			}
+			ImGui::EndCombo();
+		}
+
+		ImGui::SeparatorText("Range");
+		if (ImGui::DragFloat("##Range", &light.range, 0.1f, 0.f, 100.f, "%g"))
+			changed = true;
+
+		ImGui::SeparatorText("Color");
+		if (ImGui::ColorEdit4("##lightColor", glm::value_ptr(light.color)))
+			changed = true;
+
+		ImGui::SeparatorText("Light Strength");
+		if (ImGui::DragFloat("##lightStrength", &light.strength, 0.01f, 0.f, 1.f, "%0.2f"))
+			changed = true;
+
+		if (light.type == LightType::Spotlight)
+		{
+			if(DrawVec3Control("Direction", glm::value_ptr(light.direction), 0.f, 0.f))
+				changed = true;
+
+			ImGui::SeparatorText("Angle Inner");
+			if(ImGui::DragFloat("##angleInner", &light.coneAngleInner, 1.f, 0.0f, 90.f, "%g"))
+				changed = true;
+
+			ImGui::SeparatorText("Angle Outer");
+			if (ImGui::DragFloat("##angleOuter", &light.coneAngleOuter, 1.f, 0.0f, 90.f, "%g"))
+				changed = true;
+		}
+
+		ImGui::NewLine();
+		return changed;
+	}
+
 
 	std::filesystem::path DrawLoadResourceButton(const char* title, const char* filter, const std::filesystem::path& initDir)
 	{

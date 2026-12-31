@@ -7,6 +7,7 @@ set(CONTENTS_HEADERS
 		Source/Wave/WavePool.h
 		Source/State/Lobby/LobbyState.h
 		Source/State/Game/GameState.h
+		Source/State/Game/Weather/EnvironmentSystem.h
 
 		Source/State/NetTest/NetTestState.h
 		Source/State/NetTest/TestItemPool.h
@@ -21,6 +22,7 @@ set(CONTENTS_SOURCES
 		Source/Wave/WavePool.cpp
 		Source/State/Lobby/LobbyState.cpp
 		Source/State/Game/GameState.cpp
+		Source/State/Game/Weather/EnvironmentSystem.cpp
 
 		Source/State/NetTest/NetTestState.cpp
 		Source/State/NetTest/TestItemPool.cpp
