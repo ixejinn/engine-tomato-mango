@@ -15,11 +15,11 @@
 #include "Resource/PathManager.h"
 #include "State/Game/GameState.h"
 #include "State/Lobby/LobbyState.h"
-
+#include "State/NetTest/NetTestState.h"
 #include "Input/GameInput.h"
 #endif
 
-#define TOMATO_GREENTEA
+//#define TOMATO_GREENTEA
 
 using namespace tomato;
 
@@ -43,7 +43,7 @@ int main() {
     engine.SetNextState(std::make_unique<GameState>(engine));
 
 #else //TOMATO_GREENTEA
-    engine.SetNextState(std::make_unique<LobbyState>(engine));
+    engine.SetNextState(std::make_unique<NetTestState>(engine));
 
 #endif //TOMATO_GREENTEA
 

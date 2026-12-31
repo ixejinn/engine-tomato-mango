@@ -1,3 +1,4 @@
+#include <random>
 #include "State/NetTest/NetTestState.h"
 #include "State/NetTest/TestItemPool.h"
 #include "Engine/Engine.h"
@@ -8,6 +9,10 @@
 #include "Prefab/Prefab.h"
 #include "Prefab/UIPrefab.h"
 #include "Utils/RegistryEntry.h"
+#include "Wave/WavePool.h"
+#include "Environment/EnvironmentSchedule.h"
+#include "Environment/EnvironmentComponents.h"
+
 REGISTER_STATE(NetTestState)
 
 using namespace tomato;
@@ -45,6 +50,8 @@ NetTestState::~NetTestState() = default;
 
 void NetTestState::Init()
 {
+    Mesh::Create(Mesh::Primitive::OpenCylinder, 50);
+
     //// 캐릭터 생성
     std::vector<PlayerId> ids;
     for (const auto& peer : engine_.Network().GetPeers())
@@ -60,6 +67,10 @@ void NetTestState::Init()
         EmplaceHierarchyNoSaveTag(registry_, character);
     }
 
+    // 파동 풀
+    WavePool::EmplaceInContext(registry_);
+    engine_.SetRollbackComponent<WavePool>();
+
     //// 아이템 풀
     TestItemPool::EmplaceInContext(registry_);
     engine_.SetRollbackComponent<TestItemPool>();
@@ -68,6 +79,15 @@ void NetTestState::Init()
 
     //// 충돌 이벤트 연결
     EventDispatcher::Simulation().Connect<TriggerEnterEvent, &NetTestState::OnTriggerEnter>(*this);
+    EventDispatcher::Simulation().Connect<LandingEvent, &NetTestState::OnLandingEvent>(*this);
+
+    auto& env = registry_.ctx().emplace<EnvironmentContext>();
+    env.seed = engine_.Network().IsClient()
+        ? engine_.Network().GetMatchSeed()
+        : std::random_device{}(); // alone
+    env.allowDebug = true;
+   
+    CreateUI();
 }
 
 void NetTestState::Update() {}
@@ -75,6 +95,7 @@ void NetTestState::Update() {}
 void NetTestState::Exit()
 {
     EventDispatcher::Simulation().Disconnect<TriggerEnterEvent, &NetTestState::OnTriggerEnter>(*this);
+    EventDispatcher::Simulation().Disconnect<LandingEvent, &NetTestState::OnLandingEvent>(*this);
 }
 
 void NetTestState::CreateDefaultEntities()
@@ -84,7 +105,12 @@ void NetTestState::CreateDefaultEntities()
     auto& trfGnd = registry_.get<TransformComponent>(gnd);
     trfGnd.SetPosition(0, -3, 0);
     trfGnd.SetScale(20, 0.1, 20);
-    registry_.get<RenderComponent>(gnd).color = {0.719f, 0.839f, 0.573f, 1.f};
+    registry_.get<RenderComponent>(gnd).color = { 0.3f, 0.3f, 0.3f, 1.f };
+
+    auto& stencil = registry_.emplace<StencilComponent>(gnd);
+    stencil.func = GL_ALWAYS;
+    stencil.writeMask = 1 << 0;
+    stencil.ref = 1 << 0;
 }
 
 entt::entity NetTestState::CreatePlayerCharacter(const PlayerId id)
@@ -110,6 +136,8 @@ entt::entity NetTestState::CreatePlayerCharacter(const PlayerId id)
     // const entt::entity nameLabel = UIPrefab::CreateText(registry_, UIPrefab::GetCanvas(registry_, RenderMode::World), {0.f, 0.f}, name, {1.0f, 1.0f, 0.f, 1.f}, 0.5f);
     // registry_.emplace<TargetComponent>(nameLabel, TargetType::Object, TargetMotion::Chase, player, glm::vec3{ 0 }, glm::vec3{ 0, 1.f, 0 });
 
+    registry_.emplace<BaseStats>(player);
+
     return player;
 }
 
@@ -128,6 +156,15 @@ void NetTestState::SpawnTestItems()
             pool.Acquire(registry_, glm::vec3(x, -2.45f, spawn.position.z));
         }
     }
+}
+
+void NetTestState::CreateUI()
+{
+    const auto canvas = UIPrefab::CreateCanvas(registry_);
+    auto& envUI = registry_.ctx().emplace<EnvironmentUIContext>();
+
+    envUI.currentText = UIPrefab::CreateText(registry_, canvas, { 600, 450 }, "", {0.f, 1.f, 1.f, 1.f}, 40);
+    envUI.warningText = UIPrefab::CreateText(registry_, canvas, { 600.f, 400.f }, "NEXT", { 1.f, 1.f, 0.f, 0.f }, 40);
 }
 
 void NetTestState::OnTriggerEnter(const TriggerEnterEvent& event)
@@ -156,4 +193,18 @@ void NetTestState::OnTriggerEnter(const TriggerEnterEvent& event)
 
     registry_.ctx().get<TestItemPool>().Release(registry_, item);
     std::cout << "[NetTest] Item released (entity: " << entt::to_integral(item) << ")\n";
+}
+
+void NetTestState::OnLandingEvent(const LandingEvent& event)
+{
+    if (event.isLandedOnCharacter)
+        return;
+
+    if (event.remainingJumpCount == 0)
+    {
+        auto& playerTrf = registry_.get<TransformComponent>(event.e);
+        auto playerFeet = playerTrf.GetWorldPosition();
+        playerFeet.y -= playerTrf.GetWorldScale().y * 0.5;
+        registry_.ctx().get<WavePool>().Acquire(registry_, event.e, playerFeet);
+    }
 }

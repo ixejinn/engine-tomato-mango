@@ -20,8 +20,10 @@ public:
 private:
     entt::entity CreatePlayerCharacter(tomato::PlayerId id);
     void SpawnTestItems();
+    void CreateUI();
 
     void OnTriggerEnter(const tomato::TriggerEnterEvent& event);
+    void OnLandingEvent(const tomato::LandingEvent& event);
 };
 
 #endif //MANGO_NETTESTSTATE_H

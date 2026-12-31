@@ -98,6 +98,12 @@ namespace tomato
 		return n ? n->GetLocalUdpPort() : 0;
 	}
 
+	uint32_t NetworkAPI::GetMatchSeed() const
+	{
+		auto* n = Net();
+		return n ? n->GetMatchSeed() : 0;
+	}
+
 	std::vector<PeerInfo> NetworkAPI::GetPeers() const
 	{
 		auto* n = Net();

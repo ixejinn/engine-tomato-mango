@@ -1,14 +1,21 @@
 #include "State/Game/GameState.h"
-#include "Wave/WavePool.h"
+#include <random>
 
 #include "Engine/Engine.h"
 #include "ECS/Components/Components.h"
 #include "ECS/Entity/Hierarchy.h"
 #include "Event/EventDispatcher.h"
 #include "Prefab/Prefab.h"
+#include "Prefab/UIPrefab.h"
 #include "Resource/AssetRegistry.h"
 #include "Resource/Render/Mesh.h"
 #include "Utils/RegistryEntry.h"
+#include "Containers/EntityPool.h"
+
+#include "State/Lobby/LobbyState.h"
+#include "Wave/WavePool.h"
+#include "Environment/EnvironmentSchedule.h"
+
 REGISTER_STATE(GameState)
 
 using namespace tomato;
@@ -56,6 +63,26 @@ void GameState::Init()
 
     //// 랜딩 이벤트와 파동 생성 연결
     EventDispatcher::Simulation().Connect<LandingEvent, &GameState::OnLandingEvent>(*this);
+    //engine_.collisionLayerMtx_.SetCollisionLayer(CollisionLayer::Wave1, CollisionLayer::Wave2, true);
+
+    //engine_.SetLobbyFactory([](Engine& e) { return std::make_unique<LobbyState>(e); });
+    //auto btn = UIPrefab::CreateButton(registry_, "Exit", { 80.f, 40.f }, {770.f, 400.f});
+    //auto& mouseEvt = registry_.get<MouseEventComponent>(btn);
+
+    //mouseEvt.onClick =
+    //    [this](const MouseClickEvent& e)
+    //    {
+    //        engine_.Network().LeaveMatch();
+    //        if(engine_.GetNetMode() == NetMode::NM_Alone)
+    //            engine_.SetNextState(std::make_unique<LobbyState>(engine_));
+    //    };
+
+    //auto& env = registry_.ctx().emplace<EnvironmentContext>();
+    //env.seed = engine_.Network().IsClient()
+    //    ? engine_.Network().GetMatchSeed()
+    //    : std::random_device{}(); // alone
+    //env.allowDebug = true;
+
 }
 
 void GameState::Update() {}

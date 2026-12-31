@@ -83,6 +83,7 @@ namespace tomato
         ClientNetworkState GetNetState() const { return netState_; }
         bool IsPlaying() const { return netState_ == ClientNetworkState::NSS_Playing && !pendingReset_; }
         std::vector<PeerInfo> GetPeerInfos() const;
+        std::uint32_t GetMatchSeed() const { return matchSeed_; }
 
         bool SetName(const std::string& name);
         const std::string& GetName() const { return name_; }
@@ -120,6 +121,7 @@ namespace tomato
         std::string name_{};
         PlayerId playerID_;
         MatchId matchID_{ 0 };
+        std::uint32_t matchSeed_{ 0 };
 
         bool pendingReset_{ false };
         std::atomic<bool> serverLost_{ false }; // recv 스레드
