@@ -2,8 +2,10 @@
 #define MANGO_INPUTACTION_H
 
 #include <cstdint>
+#include "Utils/BitmaskOperators.h"
 
-namespace tomato {
+namespace tomato
+{
     /**
      * @brief A logical player action.
      *
@@ -19,6 +21,8 @@ namespace tomato {
     {
         None    = 0
     };
+
+    template<> struct is_bitmask<InputAction> : std::true_type {};
 }
 
 #endif //MANGO_INPUTACTION_H

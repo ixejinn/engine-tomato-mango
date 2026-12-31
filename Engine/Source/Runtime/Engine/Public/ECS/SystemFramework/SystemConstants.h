@@ -2,6 +2,7 @@
 #define MANGO_SYSTEMCONSTANTS_H
 
 #include <cstdint>
+#include "Utils/BitmaskOperators.h"
 
 namespace tomato
 {
@@ -13,6 +14,8 @@ namespace tomato
         Editor      = 1 << 1,
         Rollback    = 1 << 2
     };
+
+    template<> struct is_bitmask<RunMode> : std::true_type {};
 
     /// Fixed-timestep phases executed once per simulation tick.
     enum class TickPhase : uint8_t

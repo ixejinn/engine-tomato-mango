@@ -10,7 +10,7 @@
 #include "ECS/SystemFramework/SystemUpdateContexts.h"
 #include "ECS/Entity/Entity.h"
 
-#include "Utils/Bitmask/BitmaskOperators.h"
+#include "Utils/BitmaskOperators.h"
 #include "Profiler/CPUProfiler.h"
 namespace tomato
 {

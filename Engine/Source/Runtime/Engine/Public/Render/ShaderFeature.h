@@ -2,6 +2,7 @@
 #define MANGO_SHADERFEATURE_H
 
 #include <cstdint>
+#include "Utils/BitmaskOperators.h"
 
 namespace tomato
 {
@@ -10,6 +11,8 @@ namespace tomato
         None  = 0,
         Unlit = 1 << 0  // 조명, 그림자 효과 제외
     };
+
+    template<> struct is_bitmask<ShaderFeature> : std::true_type {};
 
     struct ShaderFeatureMacro
     {

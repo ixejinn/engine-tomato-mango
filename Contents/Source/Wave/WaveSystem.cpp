@@ -8,7 +8,7 @@
 #include "State/State.h"
 #include "Simulation/SimulationConfig.h"
 #include "Utils/RegistryEntry.h"
-REGISTER_SYSTEM(tomato::TickPhase::Update, tomato::RunMode::Game, WaveSystem)
+REGISTER_SYSTEM(tomato::TickPhase::Update, tomato::RunMode::Game | tomato::RunMode::Rollback, WaveSystem)
 
 using namespace tomato;
 

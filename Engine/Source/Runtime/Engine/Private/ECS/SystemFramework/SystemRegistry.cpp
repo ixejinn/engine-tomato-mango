@@ -2,7 +2,7 @@
 #include "ECS/SystemFramework/SystemManager.h"
 #include "ECS/SystemFramework/ChangeRunModeEvent.h"
 #include "ECS/Systems/Systems.h"
-#include "Utils/Bitmask/BitmaskOperators.h"
+#include "Utils/BitmaskOperators.h"
 #include "Event/EventDispatcher.h"
 #include "Collision/CollisionEvent.h"
 #include "GameObject/Character/CharacterMovement.h"

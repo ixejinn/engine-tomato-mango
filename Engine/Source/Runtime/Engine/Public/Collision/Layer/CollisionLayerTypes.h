@@ -2,6 +2,7 @@
 #define MANGO_COLLISIONLAYERTYPES_H
 
 #include <cstdint>
+#include "Utils/BitmaskOperators.h"
 #include "Serialization/Json.h"
 
 namespace tomato
@@ -41,6 +42,8 @@ X(Wave2,   1 << 2, "Wave2")
         TMT_COLLISION_LAYER_LIST(X)
 #undef X
     };
+
+    template<> struct is_bitmask<CollisionLayerFlag> : std::true_type {};
 
     inline CollisionLayerFlag GetCollisionLayerFlag(const CollisionLayer layer)
     {

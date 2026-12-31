@@ -24,7 +24,7 @@
 
 #include "Utils/Utf.h"
 #include "Utils/Logger.h"
-#include "Utils/Bitmask/BitmaskOperators.h"
+#include "Utils/BitmaskOperators.h"
 
 namespace tomato
 {

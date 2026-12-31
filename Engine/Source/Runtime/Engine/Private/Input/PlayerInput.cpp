@@ -3,7 +3,7 @@
 #include "Input/InputEvents.h"
 #include "Input/KeyStateMap.h"
 #include "Input/InputMappingContext.h"
-#include "Utils/Bitmask/BitmaskOperators.h"
+#include "Utils/BitmaskOperators.h"
 
 namespace tomato
 {

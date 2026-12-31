@@ -2,7 +2,7 @@
 #include "ECS/SystemFramework/SystemRegistry.h"
 #include "ECS/SystemFramework/SystemUpdateContexts.h"
 #include "ECS/Systems/System.h"
-#include "Utils/Bitmask/BitmaskOperators.h"
+#include "Utils/BitmaskOperators.h"
 
 namespace tomato
 {

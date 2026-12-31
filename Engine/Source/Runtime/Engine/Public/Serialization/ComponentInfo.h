@@ -4,6 +4,7 @@
 #include <string>
 #include <functional>
 #include <entt/fwd.hpp>
+#include "Utils/BitmaskOperators.h"
 #include "Serialization/Json.h"
 
 namespace tomato
@@ -13,7 +14,6 @@ namespace tomato
 
 namespace tomato::Serialization
 {
-
 #define TMT_COMPONENT_CATEGORY_LIST(X)	\
 	X(Common, "Common")					\
 	X(UI, "UI")							\
@@ -102,4 +102,10 @@ namespace tomato::Serialization
 		ComponentEditorInfo editor;
 	};
 }
+
+namespace tomato
+{
+    template<> struct is_bitmask<Serialization::ComponentFlags> : std::true_type {};
+}
+
 #endif // !MANGO_COMPONENTINFO_H

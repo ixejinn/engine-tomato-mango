@@ -1,6 +1,7 @@
 #include "ECS/Components/UI.h"
 #include "ECS/Components/UIDirty.h"
-#include "Utils/Bitmask/BitmaskOperators.h"
+#include "Utils/BitmaskOperators.h"
+
 namespace tomato
 {
 	void RectTransformComponent::SetPosition(const glm::vec2& pos)

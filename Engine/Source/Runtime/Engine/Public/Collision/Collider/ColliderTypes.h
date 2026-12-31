@@ -2,6 +2,7 @@
 #define MANGO_COLLIDERTYPES_H
 
 #include <cstdint>
+#include "Utils/BitmaskOperators.h"
 #include "Serialization/Json.h"
 
 namespace tomato
@@ -18,6 +19,8 @@ namespace tomato
 #undef X
         COUNT
     };
+
+    template<> struct is_bitmask<ColliderType> : std::true_type {};
 
     struct ColliderTypeMeta
     {

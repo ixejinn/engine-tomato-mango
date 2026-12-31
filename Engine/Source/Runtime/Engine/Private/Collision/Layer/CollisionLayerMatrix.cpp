@@ -1,6 +1,6 @@
 #include <ranges>
-#include "../../../Public/Collision/Layer/CollisionLayerMatrix.h"
-#include "Utils/Bitmask/BitmaskOperators.h"
+#include "Collision/Layer/CollisionLayerMatrix.h"
+#include "Utils/BitmaskOperators.h"
 
 namespace tomato {
     CollisionLayerMatrix::CollisionLayerMatrix() {

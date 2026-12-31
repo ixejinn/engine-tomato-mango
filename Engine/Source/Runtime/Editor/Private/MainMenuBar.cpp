@@ -20,7 +20,7 @@
 
 #include "Serialization/ComponentSerializer.h"
 
-#include "Utils/Bitmask/BitmaskOperators.h"
+#include "Utils/BitmaskOperators.h"
 #include "Utils/FileDialog.h"
 #include "Resource/PathManager.h"
 

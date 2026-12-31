@@ -5,7 +5,7 @@
 #include <entt/entt.hpp>
 #include "ECS/Components/Transform.h"
 #include "ECS/Components/TransformDirty.h"
-#include "Utils/Bitmask/BitmaskOperators.h"
+#include "Utils/BitmaskOperators.h"
 #include "Math/Angle.h"
 
 namespace tomato

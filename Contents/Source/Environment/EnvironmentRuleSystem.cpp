@@ -4,7 +4,7 @@
 #include "ECS/Components/Components.h"
 #include "Utils/RegistryEntry.h"
 #include "Environment/EnvironmentComponents.h"
-REGISTER_SYSTEM(tomato::TickPhase::PreUpdate, tomato::RunMode::Game, EnvironmentRuleSystem)
+REGISTER_SYSTEM(tomato::TickPhase::PreUpdate, tomato::RunMode::Game | tomato::RunMode::Rollback, EnvironmentRuleSystem)
 
 void EnvironmentRuleSystem::Update(tomato::SimContext& simCtx)
 {

@@ -3,10 +3,12 @@
 
 #include <type_traits>
 #include <ostream>
-#include "BitmaskDefines.h"
 
 namespace tomato
 {
+    template<typename T>
+    struct is_bitmask : std::false_type {};
+
     template<typename T>
     concept Bitmask = std::is_enum_v<T> && is_bitmask<T>::value;
 

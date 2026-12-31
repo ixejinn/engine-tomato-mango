@@ -26,7 +26,7 @@
 #include "ECS/Components/Particle.h"
 
 #include "Utils/FileDialog.h"
-#include "Utils/Bitmask/BitmaskOperators.h"
+#include "Utils/BitmaskOperators.h"
 
 namespace tomato
 {

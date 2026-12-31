@@ -7,7 +7,7 @@
 #include "ECS/Components/TransformDirty.h"
 #include "Collision/CollisionConstants.h"
 #include "ECS/Entity/Hierarchy.h"
-#include "Utils/Bitmask/BitmaskOperators.h"
+#include "Utils/BitmaskOperators.h"
 #include "GameObject/Character/CharacterConfig.h"
 
 namespace tomato

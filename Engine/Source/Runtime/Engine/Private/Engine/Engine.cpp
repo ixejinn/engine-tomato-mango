@@ -16,7 +16,7 @@
 #include "Serialization/ComponentSerializer.h"
 #include "Serialization/ComponentRegistry.h"
 #include "Editor.h"
-#include "Utils/Bitmask/BitmaskOperators.h"
+#include "Utils/BitmaskOperators.h"
 #include "Utils/Logger.h"
 #include "Utils/PassKey.h"
 #include "Profiler/Profiler.h"

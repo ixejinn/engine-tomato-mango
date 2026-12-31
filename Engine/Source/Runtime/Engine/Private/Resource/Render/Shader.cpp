@@ -9,7 +9,7 @@
 #include "Resource/Render/Shader.h"
 #include "Resource/AssetRegistry.h"
 #include "Resource/PathManager.h"
-#include "Utils/Bitmask/BitmaskOperators.h"
+#include "Utils/BitmaskOperators.h"
 #include "Utils/Logger.h"
 
 namespace

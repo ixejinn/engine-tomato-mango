@@ -1,4 +1,4 @@
-#include "Serialization/ComponentRegistry.h"
+﻿#include "Serialization/ComponentRegistry.h"
 
 #include "ECS/Components/ActiveTag.h"
 #include "ECS/Components/Visibility.h"
@@ -22,7 +22,7 @@
 #include "ECS/Components/BlobShadow.h"
 #include "ECS/Components/Light.h"
 
-#include "Utils/Bitmask/BitmaskOperators.h"
+#include "Utils/BitmaskOperators.h"
 
 namespace tomato::Serialization
 {

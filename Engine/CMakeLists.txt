@@ -24,8 +24,7 @@ set(ENGINE_HEADERS
         Source/Runtime/Engine/Public/Collision/CollisionConstants.h
         Source/Runtime/Engine/Public/Collision/CollisionEvent.h
 		Source/Runtime/Engine/Public/Collision/Layer/CollisionLayerMatrix.h
-		Source/Runtime/Engine/Private/Utils/Bitmask/BitmaskOperators.h
-		Source/Runtime/Engine/Private/Utils/Bitmask/BitmaskDefines.h
+        Source/Runtime/Engine/Public/Utils/BitmaskOperators.h
         Source/Runtime/Engine/Public/ECS/Components/Collision.h
         Source/Runtime/Core/Public/Containers/MemoryPool.h
         Source/Runtime/Core/Public/Utils/Logger.h
