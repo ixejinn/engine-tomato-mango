@@ -5,9 +5,9 @@
 
 struct BaseStats
 {
-	float friction{ 1 };
-	float accel{ 20 };
-	float speed{ 3 };
+	float friction{ 5.f };
+	float accel{ 20.f };
+	float speed{ 3.f };
 
 	tomato::InputControl control{ tomato::InputControl::Direct };
 };

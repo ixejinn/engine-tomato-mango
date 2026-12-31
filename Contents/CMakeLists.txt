@@ -13,8 +13,8 @@ set(CONTENTS_SOURCES
         Source/State/Game/GameState.cpp
         Source/State/Game/WaveSystem.cpp
         Source/State/Game/WavePool.cpp
-        Source/State/Game/Environment/EnvironmentRuleSystem.cpp
-        Source/State/Game/Environment/EnvironmentVisualSystem.cpp
+        Source/Environment/EnvironmentRuleSystem.cpp
+        Source/Environment/EnvironmentVisualSystem.cpp
         
 		Source/State/Lobby/LobbyState.cpp
 		Source/Input/GameInput.h

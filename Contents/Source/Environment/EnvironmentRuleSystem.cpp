@@ -3,7 +3,7 @@
 #include "ECS/SystemFramework/SystemUpdateContexts.h"
 #include "ECS/Components/Components.h"
 #include "Utils/RegistryEntry.h"
-#include "State/Game/Environment/EnvironmentComponents.h"
+#include "Environment/EnvironmentComponents.h"
 REGISTER_SYSTEM(tomato::TickPhase::PreUpdate, tomato::RunMode::Game, EnvironmentRuleSystem)
 
 void EnvironmentRuleSystem::Update(tomato::SimContext& simCtx)
@@ -14,25 +14,29 @@ void EnvironmentRuleSystem::Update(tomato::SimContext& simCtx)
 		return;
 
 	EnvironmentType pre = environment->current.type;
-	environment->current = EnvironmentSchedule::Evaluate(environment->seed, simCtx.tick, environment->forcedType);
+	environment->current =
+		EnvironmentSchedule::Evaluate(environment->seed, simCtx.tick, environment->forcedType);
 
 	auto playerView = registry.view<tomato::ActiveTag, tomato::CharacterTag,
 		tomato::FrictionComponent, tomato::VelocityComponent, tomato::MovementComponent, BaseStats>();
-	for (auto [player, friction, velocity, movement, baseStats] :playerView.each())
+	for (auto [player, friction, velocity, movement, base] :playerView.each())
 	{
-		float frictionMultiplier = 1.f;
+		float groundFriction = base.friction;
+		float accel = base.accel;
+		float speed = base.speed;
+		auto control = base.control;
 
+		/* 환경 적용 */
 		if (environment->current.type == EnvironmentType::IceAge)
 		{
-			frictionMultiplier = 0.2f;
-			baseStats.control = tomato::InputControl::Accelerate;
+			groundFriction *= 0.2f;
+			accel *= 0.3f;
+			control = tomato::InputControl::Accelerate;
 		}
-		else
-			baseStats.control = tomato::InputControl::Direct;
 
-		friction.groundFriction = 5.f * baseStats.friction * frictionMultiplier;
-		velocity.acceleration = baseStats.accel;
-		velocity.horizontalSpeed = baseStats.speed;
-		movement.control = baseStats.control;
+		friction.groundFriction = groundFriction;
+		velocity.acceleration = accel;
+		velocity.horizontalSpeed = speed;
+		movement.control = control;
 	}
 }

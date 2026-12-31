@@ -9,8 +9,8 @@
 #include "Prefab/Prefab.h"
 #include "Prefab/UIPrefab.h"
 #include "Utils/RegistryEntry.h"
-#include "State/Game/Environment/EnvironmentSchedule.h"
-#include "State/Game/Environment/EnvironmentComponents.h"
+#include "Environment/EnvironmentSchedule.h"
+#include "Environment/EnvironmentComponents.h"
 
 REGISTER_STATE(NetTestState)
 
