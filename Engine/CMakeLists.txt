@@ -208,6 +208,7 @@ set(ENGINE_HEADERS
         Source/Runtime/Engine/Public/Profiler/ExecutionTime.h
 		Source/Runtime/Engine/Public/Profiler/ProfilerConfig.h
 		Source/Runtime/Engine/Public/Engine/EngineConfig.h
+        Source/Runtime/Engine/Private/ECS/Components/DirectionalLight.h
 		Source/Runtime/Engine/Private/ECS/Components/TransformDirty.h
 		Source/Runtime/Engine/Private/ECS/Components/UIDirty.h
 		Source/Runtime/Engine/Public/ECS/Forward/TransformDirtyFwd.h
@@ -264,7 +265,7 @@ set(ENGINE_HEADERS
 		Source/Runtime/Engine/Public/Render/ShaderFeature.h
 		Source/Runtime/Engine/Public/Render/BlendMode.h
 		Source/Runtime/Engine/Public/Render/LightType.h
-)
+ )
 
 
 set(ENGINE_SOURCES

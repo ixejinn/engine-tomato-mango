@@ -56,6 +56,9 @@ namespace tomato::Serialization
 	void Save(json&, entt::registry&, const LightComponent&);
 	void Load(const json&, entt::registry&, LightComponent&);
 
+	inline void Save(json&, entt::registry&, const DirectionalLightComponent&) {}
+	inline void Load(const json&, entt::registry&, DirectionalLightComponent&) {}
+
 	// Movement.h
 	void Save(json&, entt::registry&, const PlayerControlledComponent&);
 	void Load(const json&, entt::registry&, PlayerControlledComponent&);

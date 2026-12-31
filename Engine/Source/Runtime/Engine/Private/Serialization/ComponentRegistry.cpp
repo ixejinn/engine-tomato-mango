@@ -21,7 +21,7 @@
 #include "ECS/Components/Rollback.h"
 #include "ECS/Components/BlobShadow.h"
 #include "ECS/Components/Light.h"
-
+#include "ECS/Components/DirectionalLight.h"
 #include "Utils/Bitmask/BitmaskOperators.h"
 
 namespace tomato::Serialization
@@ -67,6 +67,7 @@ namespace tomato::Serialization
 		RegisterComponent<ParticleSimulationComponent>("Particle Render", ComponentCategory::Particle, ComponentFlags::Hidden);
 		RegisterComponent<BlobShadowComponent>("Blob Shadow", ComponentCategory::Common);
 		RegisterComponent<LightComponent>("Light", ComponentCategory::Common);
+		RegisterComponent<DirectionalLightComponent>("Directional Light", ComponentCategory::Common, ComponentFlags::Essential);
 
 		//Tag
 		RegisterComponent<ActiveTag>("TagActive", ComponentCategory::Tag, ComponentFlags::Hidden);
@@ -103,6 +104,7 @@ namespace tomato::Serialization
 		RegisterInspector<ParticleEmitterComponent>("Particle Effect", DrawParticleInspector);
 		RegisterInspector<BlobShadowComponent>("Blob Shadow", DrawBlobShadowInspector);
 		RegisterInspector<LightComponent>("Light", DrawLightInspector);
+		RegisterInspector<DirectionalLightComponent>("Directional Light", DrawDirectionalLightInspector);
 	}
 
 	const ComponentInfo* ComponentRegistry::FindComponentInfo(const std::string& name) const

@@ -47,6 +47,9 @@ namespace tomato
         // View gizmo
         Prefab::CreateGizmo(registry_);
 
+        // Directional Light
+        renderCtx.directionalLight = Prefab::CreateDirectionalLight(registry_);
+        
         //// Set collision context
         auto& collisionCtx = registry_.ctx().get<CollisionContext>();
         collisionCtx.layerMtx = &engine.collisionLayerMtx_;

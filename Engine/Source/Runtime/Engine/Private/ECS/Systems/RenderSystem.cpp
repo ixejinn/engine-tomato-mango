@@ -1,4 +1,4 @@
-﻿#include <algorithm>
+#include <algorithm>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include "ECS/Systems/RenderSystem.h"
@@ -11,6 +11,7 @@
 #include "ECS/Components/ActiveTag.h"
 #include "ECS/Components/Visibility.h"
 #include "ECS/Components/Gizmo.h"
+#include "ECS/Components/DirectionalLight.h"
 #include "ECS/SystemFramework/SystemUpdateContexts.h"
 #include "Resource/AssetHash.h"
 #include "Resource/AssetRegistry.h"
@@ -54,12 +55,13 @@ namespace tomato
         }
 
         // Update view uniform buffer (View 블록을 선언한 모든 셰이더에서 공통으로 사용)
+        glm::vec3 direction = registry.get<DirectionalLightComponent>(renderCtx.directionalLight).direction;
         const ViewUniforms viewData
         {
             .viewProj   = camera->viewProjMat,
             .view       = camera->view,
             .projection = camera->projection,
-            .lightDir   = glm::normalize(glm::vec4(0, 1, 0, 0))
+            .lightDir   = glm::normalize(glm::vec4(direction, 0))
         };
         viewUBO_.Update(viewData);
         viewUBO_.Bind();    // ViewGizmoRenderSystem에서 같은 바인딩 포인트를 기즈모 전용 버퍼로 바꾸기 때문에 다시 연결해야 함

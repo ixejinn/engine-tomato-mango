@@ -21,6 +21,7 @@
 
 #include "State/State.h"
 #include "ECS/Components/Components.h"
+#include "ECS/Components/DirectionalLight.h"
 #include "ECS/Entity/Hierarchy.h"
 #include "ECS/Entity/Entity.h"
 
@@ -1119,6 +1120,17 @@ namespace tomato
 		return changed;
 	}
 
+	bool DrawDirectionalLightInspector(EditorContext& eCtx, entt::registry& registry, DirectionalLightComponent& directionalLight)
+	{
+		bool changed = false;
+
+		if (DrawVec3Control("Direction", glm::value_ptr(directionalLight.direction), 0.f, 0.f))
+			changed = true;
+
+		ImGui::NewLine();
+
+		return changed;
+	}
 
 	std::filesystem::path DrawLoadResourceButton(const char* title, const char* filter, const std::filesystem::path& initDir)
 	{
@@ -1191,7 +1203,7 @@ namespace tomato
 
 		float v_min = min == 0 ? std::numeric_limits<float>::lowest() : min;
 		float v_max = max == 0 ? std::numeric_limits<float>::max() : max;
-		if (ImGui::DragFloat3(tmpLabel.c_str(), vec, 1.f, v_min, v_max, "%g", flags))
+		if (ImGui::DragFloat3(tmpLabel.c_str(), vec, 0.1f, v_min, v_max, "%g", flags))
 			return true;
 
 		ImGui::PopItemWidth();

@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_PREFAB_H
+#ifndef MANGO_PREFAB_H
 #define MANGO_PREFAB_H
 
 #include <string>
@@ -63,6 +63,8 @@ namespace tomato::Prefab
     entt::entity CreateSkybox(entt::registry& reg);
 
     entt::entity CreateGizmo(entt::registry& registry);
+
+    entt::entity CreateDirectionalLight(entt::registry& registry);
 }
 
 #endif //MANGO_PREFAB_H
